@@ -1,0 +1,46 @@
+# Milestone progress
+
+Updated 21 December 2026. M0 is approved. M1 is implemented on the development site and awaits review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+
+| # | Feature | Milestone | Status |
+| --- | --- | --- | --- |
+| 1 | Setup | M0 | Environment verified. App is installed, database responds, M0 found one Company and no POS Profiles. M1 added the first POS Profile and baseline account and payment mappings. |
+| 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
+| 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
+| 4 | Dashboard | M6 | Pending implementation. |
+| 5 | Inventory | M2 | Pending configuration and implementation. |
+| 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
+| 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
+| 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
+| 9 | Customers | M2 | Pending configuration and views. Collections and reports continue in M5/M6. |
+| 10 | Vendors | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
+| 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
+| 12 | Expenses | M5 | Pending entry, approval and posting verification. |
+| 13 | Reports | M6 | Pending report selection, implementation and export verification. |
+| 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
+| 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |
+| 16 | Printing | M4 | Pending print formats and device validation. Hardware models await confirmation. |
+| 17 | Data migration | M7 | Pending Excel templates, fake-data rehearsal and validation. Real import pending client data. |
+| 18 | Testing | M7 | Full test matrix pending. Milestone checks are planned alongside implementation. |
+| 19 | Bug fixing and UAT | M7 | Pending release workflows, defect fixes, UAT checklist and owner sign-off. |
+| 20 | Deployment | M8 | Pending deployment kit and restore rehearsal. Live deployment pending VM and domain. |
+| 21 | Training and docs | M8 | Pending screenshot guides and handover. |
+
+M0 checks performed were Bench version and site-app checks, read-only database queries, installed source inspection, the complete BRD review and public mockup page and asset review. M0 did not run transaction, browser, printing, performance, migration, backup or restore tests. M0 made no code or site configuration changes.
+
+## M1 review
+
+- The shop shell uses standard Desk routes. Cashier sees Sell, Return and Customers. Inventory Manager sees Buy and Stock. Accountant sees Money and Reports. Shop Manager sees the operational tiles and sales report. Administrator can open the full shop shell and settings.
+- The existing company `stk` retains BDT and Sales Invoice POS mode. The baseline `Bike Parts Counter` uses Stores and a walk-in customer, cash by default, and separate bank, bKash and Nagad ledger accounts. VAT is off in this profile. Retail, wholesale and buying price lists are ready for item prices in M2. The defaults for shop users are dd-mm-yyyy, Asia/Dhaka, an eight-hour session expiry and password policy enabled.
+- M1 adds the role profiles and permission rules without assigning staff accounts. Stock, Sales Invoice and accounting voucher submission remains disabled for the new roles while their workflow controls are pending. No GL or Stock Ledger entries were created.
+- `bench --site bike_parts.skl migrate`, `bench build`, and the seven M1 Bench integration tests passed. The tests covered persisted setup, repeat initialization, translation, role-specific links, report and document access, and the real Desk boot payload. Chromium verified the Bangla Cashier tiles at mobile width, the return list and POS routes, denied Shop Settings access, and the System Manager Shop Settings form at desktop width. A separate fresh-site install remains unverified.
+- Shop return thresholds are editable now. M4 will apply them to returns. Bank institution details, user assignments, print assets, and production backup and restore depend on their respective inputs and milestones.
+
+### Review in Desk
+
+1. Sign in as Administrator and open the **Bike Parts** app or `/desk/bike-shop`. All eight tiles should be visible.
+2. In the page menu, open **Shop Settings**. Check company `stk`, profile **Bike Parts Counter**, BDT 5,000 and seven days. Open the profile and check its payment modes and stock settings. The page menu also links to **Download Backups**.
+3. Assign the **Cashier** Role Profile to a development user. Sign in as that user and open Desk. Verify Sell, Return and Customers, and verify access to Shop Settings is denied. To see the Bangla labels, set the user's Language to বাংলা (Bangla) and reload Desk.
+4. Use an **Inventory Manager** development user to open Buy and confirm it lands on Purchase Receipt. Use an **Accountant** development user to open Reports and confirm it lands on General Ledger.
+
+[Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

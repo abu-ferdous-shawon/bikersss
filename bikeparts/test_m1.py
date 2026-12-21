@@ -1,0 +1,111 @@
+import frappe
+from frappe.boot import get_bootinfo
+from frappe.client import get as get_document
+from frappe.desk.desk_page import get as get_page
+from frappe.desk.query_report import get_report_doc
+from frappe.tests import IntegrationTestCase
+from frappe.translate import get_all_translations
+from frappe.utils import cint
+
+from bikeparts.navigation import HOME, SHELL, get_tiles
+from bikeparts.setup import PROFILE, WALK_IN, configure_shop
+from bikeparts.shop_roles import ACCOUNTANT, CASHIER, MANAGER, STOCK
+
+
+class TestM1(IntegrationTestCase):
+	def as_role(self, role):
+		frappe.set_user("Administrator")
+		user = frappe.get_doc(
+			doctype="User",
+			email=f"m1-{frappe.generate_hash(length=10)}@example.invalid",
+			first_name="M1 Test",
+			user_type="System User",
+			send_welcome_email=0,
+			roles=[{"role": role}],
+		).insert()
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(user.name)
+
+	def test_setup_is_persisted_and_safe_to_repeat(self):
+		shop = frappe.get_single("Shop Settings")
+		self.assertTrue(frappe.db.get_single_value("Shop Settings", "company"))
+		self.assertEqual(shop.pos_profile, PROFILE)
+		profile = frappe.get_doc("POS Profile", shop.pos_profile)
+		self.assertEqual((profile.currency, profile.customer), ("BDT", WALK_IN))
+		self.assertEqual(profile.company, shop.company)
+		self.assertTrue(profile.update_stock and profile.validate_stock_on_save)
+		self.assertFalse(profile.allow_partial_payment or profile.allow_rate_change or profile.allow_discount_change)
+		self.assertFalse(profile.taxes_and_charges)
+
+		modes = {row.mode_of_payment: row.default for row in profile.payments}
+		self.assertEqual(modes, {"Cash": 1, "Bank Transfer": 0, "bKash": 0, "Nagad": 0})
+		accounts = {
+			frappe.db.get_value("Mode of Payment Account", {"parent": mode, "company": shop.company}, "default_account")
+			for mode in modes
+		}
+		self.assertEqual(len(accounts), 4)
+		self.assertNotIn(None, accounts)
+		before = profile.modified
+		configure_shop()
+		self.assertEqual(frappe.db.get_value("POS Profile", PROFILE, "modified"), before)
+
+	def test_locale_and_bangla(self):
+		system = frappe.get_single("System Settings")
+		self.assertEqual((system.date_format, system.time_zone, system.session_expiry), ("dd-mm-yyyy", "Asia/Dhaka", "08:00"))
+		self.assertTrue(cint(system.enable_password_policy))
+		self.assertEqual(get_all_translations("bn")["Sell:Bike Shop"], "বিক্রি")
+
+	def test_cashier_tiles_and_direct_permissions(self):
+		self.as_role(CASHIER)
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["sell", "return", "customers"])
+		self.assertEqual(get_page("point-of-sale").name, "point-of-sale")
+		self.assertEqual(get_page(HOME).name, HOME)
+		self.assertTrue(frappe.has_permission("Customer", "create"))
+		self.assertTrue(frappe.has_permission("Sales Invoice", "print"))
+		for doctype, action in (
+			("Sales Invoice", "submit"), ("Sales Invoice", "cancel"), ("Sales Invoice", "export"),
+			("Sales Invoice", "delete"), ("Stock Entry", "write"), ("Purchase Order", "create"), ("Account", "read"),
+		):
+			self.assertFalse(frappe.has_permission(doctype, action))
+		with self.assertRaises(frappe.PermissionError):
+			get_document("Shop Settings")
+		with self.assertRaises(frappe.PermissionError):
+			get_report_doc("General Ledger")
+
+	def test_inventory_role_can_prepare_receipt_and_cannot_post_stock(self):
+		self.as_role(STOCK)
+		buy, stock = get_tiles()
+		self.assertEqual(buy, {"id": "buy", "route": ["List", "Purchase Receipt"]})
+		self.assertEqual(stock["id"], "stock")
+		self.assertTrue(frappe.has_permission("Purchase Receipt", "create"))
+		self.assertFalse(frappe.has_permission("Stock Reconciliation", "submit"))
+		with self.assertRaises(frappe.PermissionError):
+			get_page("point-of-sale")
+
+	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
+		self.as_role(MANAGER)
+		self.assertEqual([tile["id"] for tile in get_tiles()], [
+			"sell", "return", "buy", "stock", "customers", "vendors", "reports",
+		])
+		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
+		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
+
+	def test_accountant_can_access_gl_and_payment_drafts(self):
+		self.as_role(ACCOUNTANT)
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["money", "reports"])
+		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
+		self.assertTrue(frappe.has_permission("Payment Entry", "create"))
+		self.assertFalse(frappe.has_permission("Payment Entry", "submit"))
+		with self.assertRaises(frappe.PermissionError):
+			get_page("point-of-sale")
+
+	def test_operational_desk_uses_only_shop_shell(self):
+		self.as_role(CASHIER)
+		boot = get_bootinfo()
+		self.assertEqual(boot.home_page, HOME)
+		self.assertEqual(list(boot.module_sidebars), [SHELL])
+		self.assertEqual(boot.canonical_shell["DocType"]["Sales Invoice"], SHELL)
+		self.assertEqual(
+			{app["app_name"] for app in boot.app_data if app["on_apps_screen"]},
+			{"bikeparts"},
+		)

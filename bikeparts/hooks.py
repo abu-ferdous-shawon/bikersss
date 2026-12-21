@@ -272,3 +272,20 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+required_apps = ["erpnext"]
+
+after_install = "bikeparts.setup.install"
+after_migrate = "bikeparts.setup.configure_shop"
+setup_wizard_complete = "bikeparts.setup.configure_shop"
+
+boot_session = "bikeparts.navigation.configure_desk"
+
+add_to_apps_screen = [
+	{
+		"name": "bikeparts",
+		"title": "Bike Parts",
+		"route": "/desk/bike-shop",
+		"has_permission": "bikeparts.navigation.can_open_shop",
+	},
+]

@@ -1,0 +1,27 @@
+Bike Parts,বাইক পার্টস
+Bike Shop,বাইকের যন্ত্রাংশের দোকান
+Sell,বিক্রি,Bike Shop
+Return,ফেরত,Bike Shop
+Buy,কেনা,Bike Shop
+Stock,মজুত,Bike Shop
+Customers,ক্রেতা,Bike Shop
+Vendors,সরবরাহকারী,Bike Shop
+Money,টাকা-পয়সা,Bike Shop
+Reports,প্রতিবেদন,Bike Shop
+Shop Settings,দোকানের সেটিংস
+Company,প্রতিষ্ঠান
+POS Profile,বিক্রয় কাউন্টারের প্রোফাইল
+Return Approval,ফেরতের অনুমোদন
+Return Approval Amount,ফেরত অনুমোদনের টাকার সীমা
+Return Approval Age (Days),ফেরত অনুমোদনের সময়সীমা (দিন)
+Business,ব্যবসা
+Payments and tax,পরিশোধ ও কর
+Products and expenses,পণ্য ও খরচ
+Users and security,ব্যবহারকারী ও নিরাপত্তা
+Ask your administrator to give you access to the shop.,দোকান ব্যবহারের অনুমতি পেতে প্রশাসকের সঙ্গে যোগাযোগ করুন।
+Choose a company with BDT as its default currency.,বাংলাদেশি টাকা মুদ্রা হিসেবে নির্ধারিত আছে এমন একটি প্রতিষ্ঠান বেছে নিন।
+Choose a POS Profile for the selected company.,বাছাই করা প্রতিষ্ঠানের জন্য একটি বিক্রয় কাউন্টারের প্রোফাইল বেছে নিন।
+Enter a return approval amount and age of zero or higher.,ফেরত অনুমোদনের টাকার সীমা ও দিনের সংখ্যা শূন্য বা তার বেশি দিন।
+"Create a leaf Stores warehouse for {0}, then run shop setup again.",{0} প্রতিষ্ঠানের জন্য একটি মজুতের গুদাম তৈরি করে আবার দোকানের সেটআপ চালান।
+"Complete the default cash account, cost center, and account groups for {0}.",{0} প্রতিষ্ঠানের নগদ হিসাব ও ব্যয়কেন্দ্র এবং হিসাবের শ্রেণি নির্ধারণ করুন।
+Download Backups,ব্যাকআপ ডাউনলোড করুন
