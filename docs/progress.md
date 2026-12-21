@@ -1,6 +1,6 @@
 # Milestone progress
 
-Updated 21 December 2026. M0 is approved. M1 is implemented on the development site and awaits review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+Updated 21 December 2026. M0 and M1 are approved. M2 product registration is ready for the first UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Updated 21 December 2026. M0 is approved. M1 is implemented on the development s
 | 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
-| 5 | Inventory | M2 | Pending configuration and implementation. |
+| 5 | Inventory | M2 | Product registration implemented and ready for UI review. Barcodes, compatibility, prices, pictures, stock levels and stock operations are pending. |
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
@@ -42,5 +42,16 @@ M0 checks performed were Bench version and site-app checks, read-only database q
 2. In the page menu, open **Shop Settings**. Check company `stk`, profile **Bike Parts Counter**, BDT 5,000 and seven days. Open the profile and check its payment modes and stock settings. The page menu also links to **Download Backups**.
 3. Assign the **Cashier** Role Profile to a development user. Sign in as that user and open Desk. Verify Sell, Return and Customers, and verify access to Shop Settings is denied. To see the Bangla labels, set the user's Language to বাংলা (Bangla) and reload Desk.
 4. Use an **Inventory Manager** development user to open Buy and confirm it lands on Purchase Receipt. Use an **Accountant** development user to open Reports and confirm it lands on General Ledger.
+
+## M2 first review — Product registration
+
+The **Stock** tile opens the standard Item list. **Add Item** opens a short form for SKU, name, category, unit and optional brand. Items are registered as stock, sales and purchase items. The form starts at **Nos**, and registering an item leaves its initial quantity at zero. Creation uses the existing Item permissions.
+
+1. Sign in as **Administrator** or **Inventory Manager** and open **Bike Shop → Stock → Add Item**.
+2. Enter a new test SKU such as `TEST-PAD-001` and a name such as **Test Brake Pad**. Type **Products** in **Product Category** and press **Tab**. Keep **Nos** as the unit and leave **Brand** empty if there is no brand yet.
+3. Click **Save Product**. Check that the Item list refreshes and shows your test product. Search by the SKU if the list has active filters.
+4. Try the same SKU again. Expect a message asking for a different SKU and only one saved product.
+
+The development-site migration, app asset build and 10 integration tests passed. The catalog tests include the Inventory Manager’s save, duplicate prevention, input validation and a Cashier’s denied direct create request. Chromium verified the Inventory Manager’s save, the Item list refresh, and the duplicate SKU message.
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

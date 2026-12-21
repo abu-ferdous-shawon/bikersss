@@ -25,3 +25,14 @@ Enter a return approval amount and age of zero or higher.,ফেরত অনু
 "Create a leaf Stores warehouse for {0}, then run shop setup again.",{0} প্রতিষ্ঠানের জন্য একটি মজুতের গুদাম তৈরি করে আবার দোকানের সেটআপ চালান।
 "Complete the default cash account, cost center, and account groups for {0}.",{0} প্রতিষ্ঠানের নগদ হিসাব ও ব্যয়কেন্দ্র এবং হিসাবের শ্রেণি নির্ধারণ করুন।
 Download Backups,ব্যাকআপ ডাউনলোড করুন
+Add Product,পণ্য যোগ করুন
+SKU,পণ্যের কোড (SKU)
+Product Name,পণ্যের নাম
+Product Category,পণ্যের বিভাগ
+Unit of Measure,পরিমাপের একক
+Brand,ব্র্যান্ড
+Save Product,পণ্য সংরক্ষণ করুন
+Product saved.,পণ্য সংরক্ষিত হয়েছে।
+Enter both a SKU and a product name.,পণ্যের কোড এবং নাম লিখুন।
+Choose a category that has no subcategories.,উপবিভাগ নেই এমন একটি বিভাগ বেছে নিন।
+This SKU is already in use. Enter a different SKU.,এই পণ্যের কোডটি আগে ব্যবহার হয়েছে। অন্য কোড লিখুন।
