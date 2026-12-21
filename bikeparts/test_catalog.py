@@ -1,11 +1,12 @@
 import frappe
+from erpnext.stock.utils import scan_barcode
 from frappe.tests import IntegrationTestCase
 
-from bikeparts.catalog import add_product
+from bikeparts.catalog import add_barcode, add_product
 from bikeparts.shop_roles import CASHIER, STOCK
 
 
-class TestProductRegistration(IntegrationTestCase):
+class TestCatalog(IntegrationTestCase):
 	def sign_in_as(self, role):
 		user = frappe.get_doc(
 			doctype="User",
@@ -53,3 +54,45 @@ class TestProductRegistration(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			add_product(sku, "Test Brake Pad", "Products", "Nos")
 		self.assertFalse(frappe.db.exists("Item", sku))
+
+	def test_inventory_manager_adds_barcode_to_existing_product(self):
+		token = frappe.generate_hash(length=8)
+		sku = add_product(f"TEST-BARCODE-{token}", "Test Brake Pad", "Products", "Nos")
+		barcode = f"00{token}"
+		self.sign_in_as(STOCK)
+		add_barcode(sku, f" {barcode} ")
+		add_barcode(sku, f"SECOND-{token}")
+
+		item = frappe.get_doc("Item", sku)
+		self.assertEqual([row.barcode for row in item.barcodes], [barcode, f"SECOND-{token}"])
+		self.assertFalse(frappe.db.exists("Stock Ledger Entry", {"item_code": sku}))
+		self.addCleanup(frappe.cache.delete_value, f"erpnext:barcode_scan:{barcode}")
+		self.assertEqual(scan_barcode(barcode)["item_code"], sku)
+
+	def test_duplicate_barcode_cannot_be_added_to_same_or_different_product(self):
+		token = frappe.generate_hash(length=8)
+		first = add_product(f"TEST-BARCODE-A-{token}", "Test Brake Pad", "Products", "Nos")
+		second = add_product(f"TEST-BARCODE-B-{token}", "Test Oil Seal", "Products", "Nos")
+		barcode = f"TEST-BARCODE-{token}"
+		add_barcode(first, barcode)
+
+		for item in (first, second):
+			with self.subTest(item=item), self.assertRaisesRegex(frappe.ValidationError, "already registered"):
+				add_barcode(item, barcode)
+		self.assertEqual(frappe.db.count("Item Barcode", {"barcode": barcode}), 1)
+		self.assertFalse(frappe.get_doc("Item", second).barcodes)
+
+	def test_blank_barcode_is_rejected(self):
+		sku = add_product(f"TEST-BARCODE-{frappe.generate_hash(length=8)}", "Test Brake Pad", "Products", "Nos")
+		with self.assertRaisesRegex(frappe.ValidationError, "Scan or enter a barcode"):
+			add_barcode(sku, " ")
+		self.assertFalse(frappe.get_doc("Item", sku).barcodes)
+
+	def test_cashier_cannot_add_barcode_directly(self):
+		token = frappe.generate_hash(length=8)
+		sku = add_product(f"TEST-BARCODE-{token}", "Test Brake Pad", "Products", "Nos")
+		self.sign_in_as(CASHIER)
+
+		with self.assertRaises(frappe.PermissionError):
+			add_barcode(sku, f"TEST-BARCODE-{token}")
+		self.assertFalse(frappe.get_doc("Item", sku).barcodes)

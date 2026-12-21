@@ -28,3 +28,18 @@ def add_product(sku: str, product_name: str, category: str, unit: str, brand: st
 
 	item.insert(set_name=sku)
 	return item.name
+
+
+@frappe.whitelist(methods=["POST"])
+def add_barcode(item_name: str, barcode: str) -> None:
+	item = frappe.get_doc("Item", item_name, for_update=True, check_permission="write")
+	barcode = strip(barcode)
+	if not barcode:
+		frappe.throw(_("Scan or enter a barcode."))
+	if frappe.db.exists("Item Barcode", {"barcode": barcode}):
+		frappe.throw(_("This barcode is already registered. Scan or enter a different barcode."))
+
+	# An empty barcode UOM lets ERPNext use the product's stock unit.
+	item.append("barcodes", {"barcode": barcode})
+	item.save()
+	frappe.db.after_commit.add(lambda: frappe.cache.delete_value(f"erpnext:barcode_scan:{barcode}"))

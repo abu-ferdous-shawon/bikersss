@@ -1,6 +1,6 @@
 # Milestone progress
 
-Updated 21 December 2026. M0 and M1 are approved. M2 product registration is ready for the first UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+Updated 21 December 2026. M0 and M1 are approved. M2 barcode registration is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Updated 21 December 2026. M0 and M1 are approved. M2 product registration is rea
 | 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
-| 5 | Inventory | M2 | Product registration implemented and ready for UI review. Barcodes, compatibility, prices, pictures, stock levels and stock operations are pending. |
+| 5 | Inventory | M2 | Product and barcode registration implemented. Barcode registration is ready for UI review. Compatibility, prices, pictures, stock levels and stock operations are pending. |
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
@@ -53,5 +53,14 @@ The **Stock** tile opens the standard Item list. **Add Item** opens a short form
 4. Try the same SKU again. Expect a message asking for a different SKU and only one saved product.
 
 The development-site migration, app asset build and 10 integration tests passed. The catalog tests include the Inventory Manager’s save, duplicate prevention, input validation and a Cashier’s denied direct create request. Chromium verified the Inventory Manager’s save, the Item list refresh, and the duplicate SKU message.
+
+## M2 second review — Barcode registration
+
+1. Sign in as **Administrator** or **Inventory Manager**. Open **Bike Shop → Stock** and select a saved product.
+2. Click **Add Barcode**. Scan the product barcode or type a test code such as `001234567890`, then click **Save Barcode**.
+3. Check the **Barcodes** table on the Item. The code should appear once and keep both leading zeroes.
+4. Try adding the same code again to this product or to another product. Expect the duplicate message and one registered barcode.
+
+The form uses standard ERPNext Item Barcode rows and Item write permissions. The 14 integration tests passed, including ERPNext scan lookup, blank and duplicate input, and Cashier permission checks. Chromium verified saving a barcode with leading zeroes, reloading the Item, and rejecting a duplicate. The development site’s cache was refreshed to load the Item form script.
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

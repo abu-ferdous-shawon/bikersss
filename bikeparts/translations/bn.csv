@@ -36,3 +36,11 @@ Product saved.,পণ্য সংরক্ষিত হয়েছে।
 Enter both a SKU and a product name.,পণ্যের কোড এবং নাম লিখুন।
 Choose a category that has no subcategories.,উপবিভাগ নেই এমন একটি বিভাগ বেছে নিন।
 This SKU is already in use. Enter a different SKU.,এই পণ্যের কোডটি আগে ব্যবহার হয়েছে। অন্য কোড লিখুন।
+Add Barcode,বারকোড যোগ করুন
+Barcode,বারকোড
+Scan the product barcode or type it.,পণ্যের বারকোড স্ক্যান করুন অথবা লিখুন।
+Save Barcode,বারকোড সংরক্ষণ করুন
+Barcode saved.,বারকোড সংরক্ষিত হয়েছে।
+"Save your changes to this product first, then add the barcode.",আগে পণ্যের পরিবর্তনগুলো সংরক্ষণ করুন। তারপর বারকোড যোগ করুন।
+Scan or enter a barcode.,বারকোড স্ক্যান করুন অথবা লিখুন।
+This barcode is already registered. Scan or enter a different barcode.,এই বারকোডটি আগে নিবন্ধিত হয়েছে। অন্য বারকোড স্ক্যান করুন অথবা লিখুন।
