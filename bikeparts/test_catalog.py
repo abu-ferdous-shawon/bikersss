@@ -1,8 +1,13 @@
+from unittest.mock import patch
+
 import frappe
 from erpnext.stock.utils import scan_barcode
 from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, today
 
 from bikeparts.catalog import add_barcode, add_product
+from bikeparts.pricing import get_product_prices, save_product_prices
+from bikeparts.setup import RETAIL
 from bikeparts.shop_roles import CASHIER, STOCK
 
 
@@ -96,3 +101,47 @@ class TestCatalog(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			add_barcode(sku, f"TEST-BARCODE-{token}")
 		self.assertFalse(frappe.get_doc("Item", sku).barcodes)
+
+	def test_inventory_manager_can_save_and_update_stock_unit_prices(self):
+		sku = add_product(f"TEST-PRICE-{frappe.generate_hash(length=8)}", "Test Brake Pad", "Products", "Nos")
+		future_price = frappe.get_doc(
+			doctype="Item Price",
+			item_code=sku,
+			price_list=RETAIL,
+			uom="Nos",
+			valid_from=add_days(today(), 7),
+			price_list_rate=110,
+		).insert()
+		self.sign_in_as(STOCK)
+
+		save_product_prices(sku, buying=50, retail=85, wholesale=70)
+		self.assertEqual(get_product_prices(sku), {"buying": 50, "retail": 85, "wholesale": 70})
+		save_product_prices(sku, buying=0, retail=90)
+		self.assertEqual(get_product_prices(sku), {"buying": 0, "retail": 90, "wholesale": 70})
+		self.assertEqual(frappe.db.count("Item Price", {"item_code": sku}), 4)
+		self.assertEqual(frappe.db.get_value("Item Price", future_price.name, "price_list_rate"), 110)
+		self.assertFalse(frappe.db.exists("Stock Ledger Entry", {"item_code": sku}))
+
+	def test_failed_price_save_rolls_back_earlier_changes(self):
+		sku = add_product(f"TEST-PRICE-{frappe.generate_hash(length=8)}", "Test Brake Pad", "Products", "Nos")
+		with (
+			patch.dict("bikeparts.pricing.PRICE_LISTS", {"wholesale": "Missing Test Price List"}),
+			self.assertRaisesRegex(frappe.ValidationError, "Enable the Missing Test Price List"),
+		):
+			save_product_prices(sku, buying=50, wholesale=70)
+		self.assertFalse(frappe.db.exists("Item Price", {"item_code": sku}))
+
+	def test_negative_price_is_rejected(self):
+		sku = add_product(f"TEST-PRICE-{frappe.generate_hash(length=8)}", "Test Brake Pad", "Products", "Nos")
+		with self.assertRaisesRegex(frappe.ValidationError, "Enter a price of zero or higher"):
+			save_product_prices(sku, retail=-1)
+		self.assertFalse(frappe.db.exists("Item Price", {"item_code": sku}))
+
+	def test_cashier_cannot_use_product_price_editor_directly(self):
+		sku = add_product(f"TEST-PRICE-{frappe.generate_hash(length=8)}", "Test Brake Pad", "Products", "Nos")
+		self.sign_in_as(CASHIER)
+		with self.assertRaises(frappe.PermissionError):
+			get_product_prices(sku)
+		with self.assertRaises(frappe.PermissionError):
+			save_product_prices(sku, retail=80)
+		self.assertFalse(frappe.db.exists("Item Price", {"item_code": sku}))

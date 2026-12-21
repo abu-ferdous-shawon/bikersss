@@ -6,6 +6,8 @@ from bikeparts.shop_roles import install_roles
 
 PROFILE = "Bike Parts Counter"
 RETAIL = "Bike Parts Retail"
+WHOLESALE = "Bike Parts Wholesale"
+BUYING = "Bike Parts Buying"
 WALK_IN = "Bike Parts Walk-in"
 EXPENSE_CATEGORIES = ("Rent", "Electricity", "Internet", "Salary", "Transport", "Maintenance", "Other")
 
@@ -83,13 +85,13 @@ def setup_locale():
 
 
 def setup_selling_defaults():
-	for name, buying, selling in ((RETAIL, 0, 1), ("Bike Parts Wholesale", 0, 1), ("Bike Parts Buying", 1, 0)):
+	for name, buying, selling in ((RETAIL, 0, 1), (WHOLESALE, 0, 1), (BUYING, 1, 0)):
 		if not frappe.db.exists("Price List", name):
 			frappe.get_doc(
 				doctype="Price List", price_list_name=name, currency="BDT", buying=buying, selling=selling,
 			).insert()
 
-	for group, price_list in ((RETAIL, RETAIL), ("Bike Parts Wholesale", "Bike Parts Wholesale")):
+	for group, price_list in ((RETAIL, RETAIL), (WHOLESALE, WHOLESALE)):
 		if not frappe.db.exists("Customer Group", group):
 			frappe.get_doc(
 				doctype="Customer Group", customer_group_name=group, default_price_list=price_list,

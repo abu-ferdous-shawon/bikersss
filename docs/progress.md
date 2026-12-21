@@ -1,6 +1,6 @@
 # Milestone progress
 
-Updated 21 December 2026. M0 and M1 are approved. M2 barcode registration is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+Updated 21 December 2026. M0 and M1 are approved. M2 product pricing is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Updated 21 December 2026. M0 and M1 are approved. M2 barcode registration is rea
 | 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
-| 5 | Inventory | M2 | Product and barcode registration implemented. Barcode registration is ready for UI review. Compatibility, prices, pictures, stock levels and stock operations are pending. |
+| 5 | Inventory | M2 | Product registration, barcode registration and base pricing are implemented. Base pricing is ready for UI review. Compatibility, pictures, stock levels and stock operations are pending. |
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
@@ -62,5 +62,16 @@ The development-site migration, app asset build and 10 integration tests passed.
 4. Try adding the same code again to this product or to another product. Expect the duplicate message and one registered barcode.
 
 The form uses standard ERPNext Item Barcode rows and Item write permissions. The 14 integration tests passed, including ERPNext scan lookup, blank and duplicate input, and Cashier permission checks. Chromium verified saving a barcode with leading zeroes, reloading the Item, and rejecting a duplicate. The development site’s cache was refreshed to load the Item form script.
+
+## M2 third review — Product pricing
+
+1. Sign in as **Administrator** or **Inventory Manager**. Open **Bike Shop → Stock** and open a saved test product.
+2. Open the Item’s **Pricing** tab and click **Set Product Prices** above the price table. Enter **50.25** for buying, **85.50** for retail and **70** for wholesale, then click **Save Prices**.
+3. Reopen the dialog to confirm the three rates are saved. Change retail to **90.25** and save again. Reopen to confirm buying and wholesale retained their values.
+4. Check the table in the **Pricing** tab for the corresponding standard Item Price records. The editor uses the product’s stock unit and the three BDT lists set up in M1.
+
+A blank field leaves that tier untouched. The editor handles general prices that are already effective and have no expiry. Party, batch, quantity and separately scheduled prices are managed through standard Item Price records.
+
+The 18 integration tests passed, including updates, a zero rate, rejection of negative rates, permissions, and rollback when a price list is unavailable. Chromium verified that the Pricing tab shows the button at mobile width, and that users can save and reopen the three rates on desktop. Leaving wholesale blank kept its saved rate. This change uses the installed Item Price schema and Desk’s form script loader.
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

@@ -44,3 +44,14 @@ Barcode saved.,বারকোড সংরক্ষিত হয়েছে।
 "Save your changes to this product first, then add the barcode.",আগে পণ্যের পরিবর্তনগুলো সংরক্ষণ করুন। তারপর বারকোড যোগ করুন।
 Scan or enter a barcode.,বারকোড স্ক্যান করুন অথবা লিখুন।
 This barcode is already registered. Scan or enter a different barcode.,এই বারকোডটি আগে নিবন্ধিত হয়েছে। অন্য বারকোড স্ক্যান করুন অথবা লিখুন।
+Set Product Prices,পণ্যের দাম নির্ধারণ করুন
+Buying Price (BDT),ক্রয়মূল্য (টাকা)
+Retail Price (BDT),খুচরা মূল্য (টাকা)
+Wholesale Price (BDT),পাইকারি মূল্য (টাকা)
+Save Prices,দাম সংরক্ষণ করুন
+Product prices saved.,পণ্যের দাম সংরক্ষিত হয়েছে।
+"Enter at least one buying, retail, or wholesale price.",অন্তত একটি ক্রয়মূল্য বা খুচরা বা পাইকারি মূল্য লিখুন।
+Enter a price of zero or higher.,শূন্য বা তার বেশি মূল্য লিখুন।
+Enable the {0} price list and set its currency to BDT.,{0} মূল্যতালিকা চালু করুন এবং মুদ্রা হিসেবে বাংলাদেশি টাকা বেছে নিন।
+There is more than one general price in {0}. Review the Item Price records.,{0} মূল্যতালিকায় একাধিক সাধারণ দাম আছে। পণ্যের মূল্য রেকর্ডগুলো দেখুন।
+"Save your changes to this product first, then set the prices.",আগে পণ্যের পরিবর্তনগুলো সংরক্ষণ করুন। তারপর দাম নির্ধারণ করুন।
