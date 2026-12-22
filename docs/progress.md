@@ -1,0 +1,99 @@
+# Milestone progress
+
+Updated 22 December 2026. M0 and M1 are approved. M2 inventory and customer workflows are ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+
+| # | Feature | Milestone | Status |
+| --- | --- | --- | --- |
+| 1 | Setup | M0 | Environment verified. App is installed, database responds, M0 found one Company and no POS Profiles. M1 added the first POS Profile and baseline account and payment mappings. |
+| 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
+| 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
+| 4 | Dashboard | M6 | Pending implementation. |
+| 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
+| 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
+| 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
+| 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
+| 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
+| 10 | Vendors | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
+| 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
+| 12 | Expenses | M5 | Pending entry, approval and posting verification. |
+| 13 | Reports | M6 | Pending report selection, implementation and export verification. |
+| 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
+| 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |
+| 16 | Printing | M4 | Pending print formats and device validation. Hardware models await confirmation. |
+| 17 | Data migration | M7 | Pending Excel templates, fake-data rehearsal and validation. Real import pending client data. |
+| 18 | Testing | M7 | Full test matrix pending. Milestone checks are planned alongside implementation. |
+| 19 | Bug fixing and UAT | M7 | Pending release workflows, defect fixes, UAT checklist and owner sign-off. |
+| 20 | Deployment | M8 | Pending deployment kit and restore rehearsal. Live deployment pending VM and domain. |
+| 21 | Training and docs | M8 | Pending screenshot guides and handover. |
+
+M0 checks performed were Bench version and site-app checks, read-only database queries, installed source inspection, the complete BRD review and public mockup page and asset review. M0 did not run transaction, browser, printing, performance, migration, backup or restore tests. M0 made no code or site configuration changes.
+
+## M1 review
+
+- The shop shell uses standard Desk routes. Cashier sees Sell, Return and Customers. Inventory Manager sees Buy and Stock. Accountant sees Money and Reports. Shop Manager sees the operational tiles and sales report. Administrator can open the full shop shell and settings.
+- The existing company `stk` retains BDT and Sales Invoice POS mode. The baseline `Bike Parts Counter` uses Stores and a walk-in customer, cash by default, and separate bank, bKash and Nagad ledger accounts. VAT is off in this profile. Retail, wholesale and buying price lists are ready for item prices in M2. The defaults for shop users are dd-mm-yyyy, Asia/Dhaka, an eight-hour session expiry and password policy enabled.
+- M1 adds the role profiles and permission rules without assigning staff accounts. Stock, Sales Invoice and accounting voucher submission remains disabled for the new roles while their workflow controls are pending. No GL or Stock Ledger entries were created.
+- `bench --site bike_parts.skl migrate`, `bench build`, and the seven M1 Bench integration tests passed. The tests covered persisted setup, repeat initialization, translation, role-specific links, report and document access, and the real Desk boot payload. Chromium verified the Bangla Cashier tiles at mobile width, the return list and POS routes, denied Shop Settings access, and the System Manager Shop Settings form at desktop width. A separate fresh-site install remains unverified.
+- Shop return thresholds are editable now. M4 will apply them to returns. Bank institution details, user assignments, print assets, and production backup and restore depend on their respective inputs and milestones.
+
+### Review in Desk
+
+1. Sign in as Administrator and open the **Bike Parts** app or `/desk/bike-shop`. All eight tiles should be visible.
+2. In the page menu, open **Shop Settings**. Check company `stk`, profile **Bike Parts Counter**, BDT 5,000 and seven days. Open the profile and check its payment modes and stock settings. The page menu also links to **Download Backups**.
+3. Assign the **Cashier** Role Profile to a development user. Sign in as that user and open Desk. Verify Sell, Return and Customers, and verify access to Shop Settings is denied. To see the Bangla labels, set the user's Language to বাংলা (Bangla) and reload Desk.
+4. Use an **Inventory Manager** development user to open Buy and confirm it lands on Purchase Receipt. Use an **Accountant** development user to open Reports and confirm it lands on General Ledger.
+
+## M2 first review — Product registration
+
+The **Stock** tile opens the standard Item list. **Add Item** opens a short form for SKU, name, category, unit and optional brand. Items are registered as stock, sales and purchase items. The form starts at **Nos**, and registering an item leaves its initial quantity at zero. Creation uses the existing Item permissions.
+
+1. Sign in as **Administrator** or **Inventory Manager** and open **Bike Shop → Stock → Add Item**.
+2. Enter a new test SKU such as `TEST-PAD-001` and a name such as **Test Brake Pad**. Type **Products** in **Product Category** and press **Tab**. Keep **Nos** as the unit and leave **Brand** empty if there is no brand yet.
+3. Click **Save Product**. Check that the Item list refreshes and shows your test product. Search by the SKU if the list has active filters.
+4. Try the same SKU again. Expect a message asking for a different SKU and only one saved product.
+
+The development-site migration, app asset build and 10 integration tests passed. The catalog tests include the Inventory Manager’s save, duplicate prevention, input validation and a Cashier’s denied direct create request. Chromium verified the Inventory Manager’s save, the Item list refresh, and the duplicate SKU message.
+
+## M2 second review — Barcode registration
+
+1. Sign in as **Administrator** or **Inventory Manager**. Open **Bike Shop → Stock** and select a saved product.
+2. Click **Add Barcode**. Scan the product barcode or type a test code such as `001234567890`, then click **Save Barcode**.
+3. Check the **Barcodes** table on the Item. The code should appear once and keep both leading zeroes.
+4. Try adding the same code again to this product or to another product. Expect the duplicate message and one registered barcode.
+
+The form uses standard ERPNext Item Barcode rows and Item write permissions. The 14 integration tests passed, including ERPNext scan lookup, blank and duplicate input, and Cashier permission checks. Chromium verified saving a barcode with leading zeroes, reloading the Item, and rejecting a duplicate. The development site’s cache was refreshed to load the Item form script.
+
+## M2 third review — Product pricing
+
+1. Sign in as **Administrator** or **Inventory Manager**. Open **Bike Shop → Stock** and open a saved test product.
+2. Open the Item’s **Pricing** tab and click **Set Product Prices** above the price table. Enter **50.25** for buying, **85.50** for retail and **70** for wholesale, then click **Save Prices**.
+3. Reopen the dialog to confirm the three rates are saved. Change retail to **90.25** and save again. Reopen to confirm buying and wholesale retained their values.
+4. Check the table in the **Pricing** tab for the corresponding standard Item Price records. The editor uses the product’s stock unit and the three BDT lists set up in M1.
+
+A blank field leaves that tier untouched. The editor handles general prices that are already effective and have no expiry. Party, batch, quantity and separately scheduled prices are managed through standard Item Price records.
+
+The 18 integration tests passed, including updates, a zero rate, rejection of negative rates, permissions, and rollback when a price list is unavailable. Chromium verified that the Pricing tab shows the button at mobile width, and that users can save and reopen the three rates on desktop. Leaving wholesale blank kept its saved rate. This change uses the installed Item Price schema and Desk’s form script loader.
+
+## M2 inventory review
+
+1. Open **Bike Shop → Stock** as an Inventory Manager. The **Products** screen shows **Add Product**, **Low Stock**, **Count Stock**, and the damage and loss actions. Category, brand, unit and voucher lists are in the page menu.
+2. Open a saved product. Use **Add Barcode** or **Set Minimum Stock** beside the product details. For compatibility, add the make and model in **Motorcycle Compatibility**. Upload a photo with **Image**. Open **Pricing** for the three shop prices.
+3. Choose **Count Stock**, select a product, type the counted quantity and reason, then save the draft. Use the corresponding short form for damage and loss. A loss draft can issue from sellable or damaged stock.
+4. Review the resulting ERPNext draft. A user with **Shop Stock Approver** can submit it. Compare the resulting quantity with **Low Stock** and the Item’s **Inventory** tab.
+
+The mockup’s product list informed the visible product actions and smaller entry forms. Native voucher forms remain available for review, batches, valuation exceptions and multi-item adjustments.
+
+Compatibility is stored on the Item and separate from the part’s brand. The app sync installed the new child table, stock types, warehouse, and approval role on the development site. ERPNext posts all stock and valuation changes through submitted vouchers. Browser checks, photo uploads and device testing remain for manual UI review. Vendors remain separate M2 work.
+
+
+## M2 customer review
+
+1. As a Cashier or Shop Manager, open **Bike Shop → Customers → Add Customer**. Enter a test name, choose Retail or Wholesale, and add a mobile number and email. Save and verify the customer and primary contact details.
+2. As Administrator or Shop Manager, register a wholesale customer with a BDT 5,000 credit limit and confirm the Retail or Wholesale choice sets the standard customer group. Reopen the customer to confirm the company credit limit.
+3. On a saved Customer, use **Sales History**, **Returns**, and **Unpaid Invoices**. The due amount sums positive outstanding amounts on submitted BDT sales invoices that the user can read.
+4. With submitted sales test data and an Accountant or Administrator, open **Payment History** or **Customer Statement**. The statement opens the standard printable General Ledger scoped to the customer. **Receive Payment** opens a standard Payment Entry draft when there is an unpaid invoice. Payment posting and reconciliation are part of M5.
+
+The 23 integration tests passed. Customer tests cover cashier registration with a linked Contact, admin wholesale and credit-limit setup, and denied registration for inventory-only users. The revised screens and a payment draft against a submitted invoice await browser review.
+
+
+[Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

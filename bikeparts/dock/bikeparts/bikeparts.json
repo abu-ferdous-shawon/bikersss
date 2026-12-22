@@ -1,0 +1,9 @@
+{
+ "app": "bikeparts",
+ "doctype": "Dock",
+ "items": [
+  {"title": "Bike Shop", "link_type": "Sidebar", "link_to": "Bike Shop", "icon": "storefront-soft"}
+ ],
+ "name": "bikeparts",
+ "standard": 1
+}

@@ -52,8 +52,8 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_js = {"Item": "public/js/item.js", "Customer": "public/js/customer.js"}
+doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/customer_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -272,3 +272,27 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+required_apps = ["erpnext"]
+
+after_migrate = "bikeparts.setup.configure_shop"
+
+boot_session = "bikeparts.navigation.configure_desk"
+
+add_to_apps_screen = [
+	{
+		"name": "bikeparts",
+		"title": "Bike Parts",
+		"route": "/desk/bike-shop",
+		"has_permission": "bikeparts.navigation.can_open_shop",
+	},
+]
+
+after_install = ["bikeparts.setup.install", "bikeparts.inventory.install"]
+setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
+
+doc_events = {
+	"Item": {"validate": "bikeparts.inventory.validate_item"},
+	"Stock Entry": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
+	"Stock Reconciliation": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
+}
