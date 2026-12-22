@@ -18,3 +18,13 @@ These are proposed defaults from the build instructions and decisions from BRD Â
 | Warranty | No warranty handling at launch. | Confirm the desired receipt wording and how warranty inquiries are handled today. |
 | Purchase cost | Use standard receipts and valuation. ERPNext last purchase rate can also update when a PO or purchase invoice is submitted. | Confirm whether the displayed cost means last receipt rate, a buying list price or inventory valuation. Confirm timing, currency, UOM, landed cost and returns treatment. |
 | Reporting | Submitted and permission-scoped records. Today, month and year in the site time zone. | Confirm tax inclusion, refund presentation and report date ranges. Agree on sample catalog size and test device for the POS search target. |
+
+## Decisions to carry into M1 and M2
+
+| Topic | Audit proposal | Owner decision |
+| --- | --- | --- |
+| Accountant party access | Read-only Customers and Suppliers for balances and existing history. | Confirm the read-only tiles. |
+| Stock approval | Shop Manager and Inventory Manager prepare drafts. Grant Shop Stock Approver explicitly to designated staff. Keep damage quarantined until authorized write-off. | Confirm who can approve, whether self-approval is permitted and when damaged stock is written off. |
+| Supplier defaults | Capture name, contact name, phone and email, using a configured leaf supplier group and shop currency where needed. | Confirm supplier grouping and whether street address or tax registration is required at launch. |
+| Stock setup | Validate a sellable and damaged warehouse for the shop, independently of whether the Sell tile is live. | Confirm actual warehouses and any existing serial/batch products or other stock workflows to preserve. |
+| Fresh-site verification | Use a disposable test site when authorized, then verify the existing-site upgrade separately. | Confirm any persistent test site to reuse and authorize destructive restore rehearsal separately when its stage arrives. |

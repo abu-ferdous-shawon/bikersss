@@ -288,10 +288,12 @@ add_to_apps_screen = [
 	},
 ]
 
-after_install = ["bikeparts.setup.install", "bikeparts.inventory.install"]
+after_install = ["bikeparts.setup.install", "bikeparts.inventory.install", "bikeparts.fields.apply"]
+app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
+	"Customer": {"validate": "bikeparts.customers.validate_credit_limit"},
 	"Item": {"validate": "bikeparts.inventory.validate_item"},
 	"Stock Entry": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
 	"Stock Reconciliation": {"before_submit": "bikeparts.inventory.validate_stock_posting"},

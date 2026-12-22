@@ -21,17 +21,21 @@ def get_tiles():
 			("sell", SELLING_ROLES, ["point-of-sale"]),
 			("return", SELLING_ROLES, ["List", "Sales Invoice"]),
 			("buy", (MANAGER, STOCK), ["List", purchase]),
-			("stock", (MANAGER, STOCK), ["List", "Item"]),
+			("products", (MANAGER, STOCK), ["List", "Item"]),
+			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
 			("customers", SELLING_ROLES, ["List", "Customer"]),
-			("vendors", (MANAGER,), ["List", "Supplier"]),
+			("suppliers", (MANAGER,), ["List", "Supplier"]),
 			("money", (ACCOUNTANT,), ["List", "Payment Entry"]),
 			("reports", (MANAGER, ACCOUNTANT), ["query-report", report]),
+			("settings", (), ["Form", "Shop Settings"]),
 		)
 		if (admin or roles.intersection(allowed)) and can_open_route(route)
 	]
 
 
 def can_open_route(route):
+	if route[0] == "Form":
+		return frappe.has_permission(route[1], "read")
 	if route[0] == "List":
 		return frappe.has_permission(route[1], "read")
 	if route[0] == "query-report":
@@ -45,11 +49,12 @@ def configure_desk(bootinfo):
 		return
 
 	bootinfo.bikeparts_tiles = get_tiles()
+	bootinfo.home_page = HOME
 	if "System Manager" in frappe.get_roles():
 		bootinfo.bikeparts_settings = frappe.has_permission("Shop Settings")
 		return
-
-	bootinfo.home_page = HOME
+	bootinfo.desk_settings["search_bar"] = 0
+	bootinfo.bikeparts_hide_search = True
 	if SHELL not in bootinfo.module_sidebars:
 		return
 

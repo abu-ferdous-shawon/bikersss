@@ -44,3 +44,13 @@ Source links refer to the sibling checkouts on the detected bench.
 | [Frappe page hook loading](../../frappe/frappe/core/doctype/page/page.py), [Document events and class extension](../../frappe/frappe/model/document.py), [fixture loader](../../frappe/frappe/utils/fixtures.py) and [app installer](../../frappe/frappe/installer.py) | `page_js` can attach app JS to the standard page. The POS controller is loaded through the page bundle, so verify initialization order. Use document events or class extension for server validation on standard save, submit and cancel paths. Use fixtures/install/migrate entry points for reproducibility. |
 
 Use runtime and regression tests before relying on a shop-specific flow. M0 verified source and read-only site state.
+
+## M0 rework mapping
+
+BRD §4.5, §6 and §9 map to standard Item, Item Barcode, Item Price, Bin, Item Reorder, Stock Reconciliation and Stock Entry, with the existing compatibility child table and custom shop transactions for one-save catalog entry and stock draft review. The buying list price is separate from stock valuation. Barcode printing, bulk import and formal reports retain their later milestones.
+
+BRD §4.6 and §4.7 map to standard Customer, Customer Group, Contact, Supplier and Supplier Group. M2 adds simple registration and permission-scoped activity over submitted sales, purchases, returns and historical payments. Existing customer credit limits remain standard. Payment posting and full ledger/statement reports are M5/M6.
+
+BRD §4.11 and §5 map to standard setup records, Role Profile, User Permission and Custom DocPerm, with app-owned Shop Settings, fixtures and an existing-site reconciliation patch. BRD §8–9 map to the existing custom Desk home, scoped native form/list customization and Bangla translations. The proposed role routes are in [screens.md](screens.md). The field inventory is in [field_map.md](field_map.md).
+
+Installed source checkpoints for the rework include Frappe `boot.py` (boot session hook), `permissions.py` (Administrator bypass and Custom DocPerm), `utils/fixtures.py` (fixture import), and ERPNext's Item, Item Price, Customer, Supplier, Stock Entry and Stock Reconciliation schemas and controllers.

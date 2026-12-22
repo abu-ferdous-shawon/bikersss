@@ -2,7 +2,7 @@ from math import isfinite
 
 import frappe
 from frappe import _
-from frappe.utils import flt, strip, validate_email_address
+from frappe.utils import cint, flt, strip, validate_email_address
 
 from bikeparts.setup import RETAIL, WHOLESALE
 from bikeparts.shop_roles import MANAGER
@@ -55,3 +55,15 @@ def get_customer_activity(customer_name: str) -> dict:
 		rows = frappe.get_list("Sales Invoice", filters=filters, fields=["outstanding_amount"], limit=0)
 		info["invoice_dues"] = sum(flt(row.outstanding_amount) for row in rows)
 	return info
+def validate_credit_limit(doc, method=None):
+	def limits(customer):
+		if not customer:
+			return set()
+		return {
+			(row.company, flt(row.credit_limit), cint(row.get("bypass_credit_limit_check")))
+			for row in customer.credit_limits
+		}
+
+	if limits(doc) != limits(doc.get_doc_before_save()):
+		if not {MANAGER, "System Manager"} & set(frappe.get_roles()):
+			frappe.throw(_("Ask the Shop Manager to change the credit limit."), frappe.PermissionError)
