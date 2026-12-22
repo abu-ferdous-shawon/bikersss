@@ -52,8 +52,8 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Item": "public/js/item.js"}
-doctype_list_js = {"Item": "public/js/item_list.js"}
+doctype_js = {"Item": "public/js/item.js", "Customer": "public/js/customer.js"}
+doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/customer_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}

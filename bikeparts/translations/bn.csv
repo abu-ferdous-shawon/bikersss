@@ -87,3 +87,22 @@ Set up the Shop Damaged warehouse first.,আগে ক্ষতিগ্রস�
 Set Minimum Stock,সর্বনিম্ন মজুত নির্ধারণ করুন
 Minimum stock saved.,সর্বনিম্ন মজুত সংরক্ষিত হয়েছে।
 Save your changes to this product first.,আগে পণ্যের পরিবর্তনগুলো সংরক্ষণ করুন।
+Add Customer,ক্রেতা যোগ করুন
+Price Tier,মূল্যের ধরন
+Retail,খুচরা
+Wholesale,পাইকারি
+Credit Limit (BDT),বাকির সীমা (টাকা)
+Save Customer,ক্রেতা সংরক্ষণ করুন
+Customer saved.,ক্রেতা সংরক্ষিত হয়েছে।
+Enter a customer name and choose Retail or Wholesale.,ক্রেতার নাম লিখুন এবং খুচরা বা পাইকারি বেছে নিন।
+Enter a credit limit of zero or higher.,শূন্য বা তার বেশি বাকির সীমা লিখুন।
+Set the company in Shop Settings first.,আগে দোকানের সেটিংসে প্রতিষ্ঠান বেছে নিন।
+Unpaid invoices: {0},বাকি চালান {0}
+Sales History,বিক্রির ইতিহাস
+Returns,ফেরত
+Unpaid Invoices,বাকি চালান
+Payment History,পরিশোধের ইতিহাস
+Customer Statement,ক্রেতার হিসাব বিবরণী
+Receive Payment,পরিশোধ গ্রহণ করুন
+Unpaid Invoice,বাকি চালান
+Open Payment Draft,পরিশোধের খসড়া খুলুন

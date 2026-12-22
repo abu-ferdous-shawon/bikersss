@@ -1,6 +1,6 @@
 # Milestone progress
 
-Updated 22 December 2026. M0 and M1 are approved. M2 inventory is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+Updated 22 December 2026. M0 and M1 are approved. M2 inventory and customer workflows are ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Updated 22 December 2026. M0 and M1 are approved. M2 inventory is ready for UI r
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
-| 9 | Customers | M2 | Pending configuration and views. Collections and reports continue in M5/M6. |
+| 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Vendors | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
 | 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
 | 12 | Expenses | M5 | Pending entry, approval and posting verification. |
@@ -83,7 +83,17 @@ The 18 integration tests passed, including updates, a zero rate, rejection of ne
 
 The mockup’s product list informed the visible product actions and smaller entry forms. Native voucher forms remain available for review, batches, valuation exceptions and multi-item adjustments.
 
-Compatibility is stored on the Item and separate from the part’s brand. The app sync installed the new child table, stock types, warehouse, and approval role on the development site. ERPNext posts all stock and valuation changes through submitted vouchers. Browser checks, photo uploads and device testing remain for manual UI review. Customers and Vendors remain separate M2 work.
+Compatibility is stored on the Item and separate from the part’s brand. The app sync installed the new child table, stock types, warehouse, and approval role on the development site. ERPNext posts all stock and valuation changes through submitted vouchers. Browser checks, photo uploads and device testing remain for manual UI review. Vendors remain separate M2 work.
+
+
+## M2 customer review
+
+1. As a Cashier or Shop Manager, open **Bike Shop → Customers → Add Customer**. Enter a test name, choose Retail or Wholesale, and add a mobile number and email. Save and verify the customer and primary contact details.
+2. As Administrator or Shop Manager, register a wholesale customer with a BDT 5,000 credit limit and confirm the Retail or Wholesale choice sets the standard customer group. Reopen the customer to confirm the company credit limit.
+3. On a saved Customer, use **Sales History**, **Returns**, and **Unpaid Invoices**. The due amount sums positive outstanding amounts on submitted BDT sales invoices that the user can read.
+4. With submitted sales test data and an Accountant or Administrator, open **Payment History** or **Customer Statement**. The statement opens the standard printable General Ledger scoped to the customer. **Receive Payment** opens a standard Payment Entry draft when there is an unpaid invoice. Payment posting and reconciliation are part of M5.
+
+The 23 integration tests passed. Customer tests cover cashier registration with a linked Contact, admin wholesale and credit-limit setup, and denied registration for inventory-only users. The revised screens and a payment draft against a submitted invoice await browser review.
 
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)
