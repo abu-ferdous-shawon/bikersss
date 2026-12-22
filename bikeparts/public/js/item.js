@@ -1,11 +1,14 @@
 frappe.ui.form.on("Item", {
 	refresh(frm) {
+		const itemNameField = frm.get_field("item_name")?.$wrapper;
+		itemNameField?.next(".bikeparts-product-actions").remove();
 		const prices = frm.get_field("prices_html")?.$wrapper;
 		prices?.prev(".bikeparts-price-action").remove();
 		const shopUser = frappe.boot.bikeparts_tiles?.some((tile) => tile.id === "stock");
 		if (!shopUser || frappe.boot.read_only || frm.is_new() || !frm.has_perm("write")) return;
+		frm.toggle_display("image", true);
 
-		frm.add_custom_button(__("Add Barcode"), () => {
+		const addBarcode = () => {
 			if (frm.is_dirty()) {
 				frappe.msgprint(__("Save your changes to this product first, then add the barcode."));
 				return;
@@ -42,7 +45,16 @@ frappe.ui.form.on("Item", {
 				},
 			});
 			dialog.show();
-		});
+		};
+		if (itemNameField) {
+			const actions = $("<div>", { class: "bikeparts-product-actions d-flex flex-wrap mb-3" }).insertAfter(itemNameField);
+			for (const [label, onClick] of [
+				[__("Add Barcode"), addBarcode],
+				[__("Set Minimum Stock"), () => showStockMinimum(frm)],
+			]) {
+				frappe.ui.button({ label, variant: "outline", css_class: "mr-2 mb-2" }).appendTo(actions).on("click", onClick);
+			}
+		}
 
 		if (prices && frappe.model.can_create("Item Price") && frappe.model.can_write("Item Price")) {
 			const action = $("<div>", { class: "bikeparts-price-action mb-3" }).insertBefore(prices);
@@ -95,6 +107,34 @@ async function showProductPrices(frm) {
 				if (frm.doc.name === itemName && !frm.is_dirty()) frm.reload_doc();
 			} catch {
 				// Desk shows the server error. Keep the rates available for correction.
+			} finally {
+				dialog.enable_primary_action();
+			}
+		},
+	});
+	dialog.show();
+}
+
+async function showStockMinimum(frm) {
+	if (frm.is_dirty()) {
+		frappe.msgprint(__("Save your changes to this product first."));
+		return;
+	}
+	const itemName = frm.doc.name;
+	const minimum = await frappe.xcall("bikeparts.inventory.get_stock_minimum", { item_name: itemName }, "GET");
+	const dialog = new frappe.ui.Dialog({
+		title: __("Set Minimum Stock"),
+		fields: [{ fieldname: "minimum", label: __("Minimum"), fieldtype: "Float", default: minimum, reqd: 1 }],
+		primary_action_label: __("Save"),
+		async primary_action(values) {
+			dialog.disable_primary_action();
+			try {
+				await frappe.xcall("bikeparts.inventory.set_stock_minimum", { item_name: itemName, minimum: values.minimum });
+				dialog.hide();
+				frappe.show_alert({ message: __("Minimum stock saved."), indicator: "green" });
+				if (frm.doc.name === itemName && !frm.is_dirty()) frm.reload_doc();
+			} catch {
+				// Desk displays validation errors.
 			} finally {
 				dialog.enable_primary_action();
 			}

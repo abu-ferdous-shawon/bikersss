@@ -1,6 +1,6 @@
 # Milestone progress
 
-Updated 21 December 2026. M0 and M1 are approved. M2 product pricing is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+Updated 22 December 2026. M0 and M1 are approved. M2 inventory is ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Updated 21 December 2026. M0 and M1 are approved. M2 product pricing is ready fo
 | 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
-| 5 | Inventory | M2 | Product registration, barcode registration and base pricing are implemented. Base pricing is ready for UI review. Compatibility, pictures, stock levels and stock operations are pending. |
+| 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
@@ -73,5 +73,17 @@ The form uses standard ERPNext Item Barcode rows and Item write permissions. The
 A blank field leaves that tier untouched. The editor handles general prices that are already effective and have no expiry. Party, batch, quantity and separately scheduled prices are managed through standard Item Price records.
 
 The 18 integration tests passed, including updates, a zero rate, rejection of negative rates, permissions, and rollback when a price list is unavailable. Chromium verified that the Pricing tab shows the button at mobile width, and that users can save and reopen the three rates on desktop. Leaving wholesale blank kept its saved rate. This change uses the installed Item Price schema and Desk’s form script loader.
+
+## M2 inventory review
+
+1. Open **Bike Shop → Stock** as an Inventory Manager. The **Products** screen shows **Add Product**, **Low Stock**, **Count Stock**, and the damage and loss actions. Category, brand, unit and voucher lists are in the page menu.
+2. Open a saved product. Use **Add Barcode** or **Set Minimum Stock** beside the product details. For compatibility, add the make and model in **Motorcycle Compatibility**. Upload a photo with **Image**. Open **Pricing** for the three shop prices.
+3. Choose **Count Stock**, select a product, type the counted quantity and reason, then save the draft. Use the corresponding short form for damage and loss. A loss draft can issue from sellable or damaged stock.
+4. Review the resulting ERPNext draft. A user with **Shop Stock Approver** can submit it. Compare the resulting quantity with **Low Stock** and the Item’s **Inventory** tab.
+
+The mockup’s product list informed the visible product actions and smaller entry forms. Native voucher forms remain available for review, batches, valuation exceptions and multi-item adjustments.
+
+Compatibility is stored on the Item and separate from the part’s brand. The app sync installed the new child table, stock types, warehouse, and approval role on the development site. ERPNext posts all stock and valuation changes through submitted vouchers. Browser checks, photo uploads and device testing remain for manual UI review. Customers and Vendors remain separate M2 work.
+
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)

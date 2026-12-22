@@ -111,3 +111,12 @@ Then stop for my approval.
 6. **Stop and wait for my review.**
 
 If I need to change something myself, give file-by-file, find-and-replace instructions. Check what already exists before assuming it has not been done. If a milestone is slipping, tell me early and propose what to reorder; do not silently cut scope.
+## Shop screen acceptance criteria
+
+Use the mockup’s Products, Inventory, POS, and Dashboard flows as the usability reference. The shop workspace stays in Desk and uses standard records underneath. Build shop-facing controls around the tasks staff actually perform.
+
+- Name screens and actions as staff would say them. Use **Products**, **Add Product**, **Count Stock**, and **Low Stock**. Put daily actions in the visible screen content and reserve menus for setup, reports, and advanced tools.
+- Start a routine task with a small form showing the required inputs. Prefill the shop company and warehouse from validated settings. For stock work, ask for the product, quantity and reason, then show the saved draft for review and approval.
+- Keep one main action per form, keep buttons visible on phone widths, and make important results and errors legible without opening a technical report. Show plain-language instructions for the next step when a task requires approval.
+- Use the same workflow and labels in English and Bangla. Check with the actual staff role at desktop and mobile widths before closing a milestone. Verify the full path from the home tile to the result and account for errors and permissions.
+- Keep administration and specialist stock tasks accessible through their standard forms. Use the standard voucher and permission checks for every write and submit. Never edit sibling apps. Leave changes unstaged for the owner to commit and push.

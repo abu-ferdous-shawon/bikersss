@@ -1,0 +1,12 @@
+{
+ "doctype": "DocType",
+ "name": "Motorcycle Compatibility",
+ "module": "bikeparts",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": ["motorcycle_make", "motorcycle_model"],
+ "fields": [
+  {"fieldname": "motorcycle_make", "fieldtype": "Data", "label": "Motorcycle Make", "in_list_view": 1, "reqd": 1},
+  {"fieldname": "motorcycle_model", "fieldtype": "Data", "label": "Motorcycle Model", "in_list_view": 1, "reqd": 1}
+ ]
+}

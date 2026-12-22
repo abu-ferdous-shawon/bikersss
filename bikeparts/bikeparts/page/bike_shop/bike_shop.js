@@ -38,7 +38,10 @@ frappe.pages["bike-shop"].on_page_load = function (wrapper) {
 	}
 
 	if (frappe.boot.bikeparts_settings) {
-		page.add_menu_item(__("Shop Settings"), () => frappe.set_route("Form", "Shop Settings"));
+		frappe.ui
+			.button({ label: __("Shop Settings"), icon: "settings", variant: "outline" })
+			.appendTo(page.main)
+			.on("click", () => frappe.set_route("Form", "Shop Settings"));
 		page.add_menu_item(__("Download Backups"), () => frappe.set_route("backups"));
 	}
 };

@@ -6,3 +6,5 @@
 # Patches added in this section will be executed after doctypes are migrated
 bikeparts.patches.install_shop_shell
 bikeparts.patches.restrict_role_defaults
+
+bikeparts.patches.install_inventory
