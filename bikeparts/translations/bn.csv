@@ -5,7 +5,9 @@ Return,ফেরত,Bike Shop
 Buy,কেনা,Bike Shop
 Stock,মজুত,Bike Shop
 Customers,ক্রেতা,Bike Shop
-Vendors,সরবরাহকারী,Bike Shop
+Suppliers,সরবরাহকারী,Bike Shop
+Products,পণ্য,Bike Shop
+Settings,সেটিংস,Bike Shop
 Money,টাকা-পয়সা,Bike Shop
 Reports,প্রতিবেদন,Bike Shop
 Shop Settings,দোকানের সেটিংস
@@ -106,3 +108,8 @@ Customer Statement,ক্রেতার হিসাব বিবরণী
 Receive Payment,পরিশোধ গ্রহণ করুন
 Unpaid Invoice,বাকি চালান
 Open Payment Draft,পরিশোধের খসড়া খুলুন
+Price Type,মূল্যের ধরন
+Damaged Stock,ক্ষতিগ্রস্ত পণ্য
+Lost Stock,হারানো পণ্য
+Home,হোম
+Ask the Shop Manager to change the credit limit.,বাকির সীমা পরিবর্তন করতে দোকানের ম্যানেজারকে বলুন।

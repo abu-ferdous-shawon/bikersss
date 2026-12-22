@@ -145,3 +145,12 @@ class TestCatalog(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			save_product_prices(sku, retail=80)
 		self.assertFalse(frappe.db.exists("Item Price", {"item_code": sku}))
+	def test_add_product_is_all_or_nothing(self):
+		token = frappe.generate_hash(length=8)
+		self.sign_in_as(STOCK)
+		add_product(f"ONE-{token}", "Test Pad", "Products", "Nos", barcode=f"B-{token}",
+			cost_price=50, retail_price=80, wholesale_price=70, minimum_stock=3)
+		self.assertEqual(get_product_prices(f"ONE-{token}"), {"buying": 50, "retail": 80, "wholesale": 70})
+		with self.assertRaises(frappe.ValidationError):
+			add_product(f"TWO-{token}", "Test Pad", "Products", "Nos", barcode=f"B-{token}")
+		self.assertFalse(frappe.db.exists("Item", f"TWO-{token}"))

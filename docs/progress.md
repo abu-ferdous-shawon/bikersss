@@ -1,11 +1,11 @@
 # Milestone progress
 
-Updated 22 December 2026. M0 and M1 are approved. M2 inventory and customer workflows are ready for UI review. The target is `bike_parts.skl` on `/home/shawon/office/my-bench`, with `bikeparts` 0.0.1, Frappe 16.67.1, ERPNext 16.63.0 and MariaDB 11.8.6.
+M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-bench`, `bike_parts.skl`, bikeparts 0.0.1, Frappe 16.67.1 and ERPNext 16.63.0. The checkout started with an unstaged edit to `agent.md`. Current navigation source still uses Vendors and sends Stock to Item. No feature code or site data was changed during this audit. M1 and M2 require rework and new acceptance checks. The implementation notes and run results below describe the previous baseline only.
 
 | # | Feature | Milestone | Status |
 | --- | --- | --- | --- |
 | 1 | Setup | M0 | Environment verified. App is installed, database responds, M0 found one Company and no POS Profiles. M1 added the first POS Profile and baseline account and payment mappings. |
-| 2 | Architecture | M0 | Planning, source review, requirement mapping and gaps documented and approved. |
+| 2 | Architecture | M0 | Rework audit documented and awaiting approval. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
@@ -13,7 +13,7 @@ Updated 22 December 2026. M0 and M1 are approved. M2 inventory and customer work
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
-| 10 | Vendors | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
+| 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
 | 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
 | 12 | Expenses | M5 | Pending entry, approval and posting verification. |
 | 13 | Reports | M6 | Pending report selection, implementation and export verification. |

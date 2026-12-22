@@ -2,9 +2,16 @@ import frappe
 from frappe import _
 from frappe.utils import strip
 
+from bikeparts.inventory import set_stock_minimum
+from bikeparts.pricing import save_product_prices
+
 
 @frappe.whitelist(methods=["POST"])
-def add_product(sku: str, product_name: str, category: str, unit: str, brand: str | None = None) -> str:
+def add_product(
+	sku: str, product_name: str, category: str, unit: str, brand: str | None = None,
+	barcode: str | None = None, cost_price: float | None = None, retail_price: float | None = None,
+	wholesale_price: float | None = None, minimum_stock: float | None = None,
+) -> str:
 	sku, product_name = strip(sku), strip(product_name)
 	item = frappe.get_doc(
 		doctype="Item",
@@ -26,7 +33,19 @@ def add_product(sku: str, product_name: str, category: str, unit: str, brand: st
 	if frappe.db.exists("Item", {"item_code": sku}):
 		frappe.throw(_("This SKU is already in use. Enter a different SKU."))
 
-	item.insert(set_name=sku)
+	frappe.db.savepoint("bikeparts_add_product")
+	try:
+		item.insert(set_name=sku)
+		if strip(barcode or ""):
+			add_barcode(item.name, barcode)
+		prices = {"buying": cost_price, "retail": retail_price, "wholesale": wholesale_price}
+		if any(rate is not None for rate in prices.values()):
+			save_product_prices(item.name, **prices)
+		if minimum_stock:
+			set_stock_minimum(item.name, minimum_stock)
+	except Exception:
+		frappe.db.rollback(save_point="bikeparts_add_product")
+		raise
 	return item.name
 
 

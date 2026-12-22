@@ -74,9 +74,9 @@ class TestM1(IntegrationTestCase):
 
 	def test_inventory_role_can_prepare_receipt_and_cannot_post_stock(self):
 		self.as_role(STOCK)
-		buy, stock = get_tiles()
+		buy, products, stock = get_tiles()
 		self.assertEqual(buy, {"id": "buy", "route": ["List", "Purchase Receipt"]})
-		self.assertEqual(stock["id"], "stock")
+		self.assertEqual(products["id"], "products")
 		self.assertTrue(frappe.has_permission("Purchase Receipt", "create"))
 		self.assertFalse(frappe.has_permission("Stock Reconciliation", "submit"))
 		with self.assertRaises(frappe.PermissionError):
@@ -85,7 +85,7 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"sell", "return", "buy", "stock", "customers", "vendors", "reports",
+			"sell", "return", "buy", "products", "stock", "customers", "suppliers", "reports",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
@@ -99,6 +99,9 @@ class TestM1(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			get_page("point-of-sale")
 
+	def test_administrator_gets_settings_tile(self):
+		self.assertIn("settings", [tile["id"] for tile in get_tiles()])
+
 	def test_operational_desk_uses_only_shop_shell(self):
 		self.as_role(CASHIER)
 		boot = get_bootinfo()
@@ -109,3 +112,4 @@ class TestM1(IntegrationTestCase):
 			{app["app_name"] for app in boot.app_data if app["on_apps_screen"]},
 			{"bikeparts"},
 		)
+		self.assertFalse(boot.desk_settings["search_bar"])
