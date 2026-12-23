@@ -15,6 +15,9 @@ frappe.ui.form.on("Supplier", {
 			frappe.route_options = { ...(activity.company && { company: activity.company }), ...filters };
 			frappe.set_route("List", doctype);
 		};
+		if (activity.contact_name && activity.contact_name !== frm.doc.supplier_name) {
+			$("<p>").text(__("Contact person: {0}", [activity.contact_name])).appendTo(actions);
+		}
 		if (activity.bill_dues != null) {
 			$("<p>").text(__("Unpaid bills: {0}", [format_currency(activity.bill_dues, "BDT")])).appendTo(actions);
 		}

@@ -13,6 +13,7 @@
 					title: __("Add Supplier"),
 					fields: [
 						{ fieldname: "supplier_name", label: __("Supplier Name"), fieldtype: "Data", reqd: 1 },
+						{ fieldname: "contact_name", label: __("Contact Person"), fieldtype: "Data" },
 						{ fieldname: "mobile", label: __("Mobile Number"), fieldtype: "Data", options: "Phone" },
 						{ fieldname: "email", label: __("Email"), fieldtype: "Data", options: "Email" },
 					],

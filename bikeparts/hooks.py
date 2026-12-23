@@ -52,8 +52,16 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Item": "public/js/item.js", "Customer": "public/js/customer.js"}
-doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/customer_list.js"}
+doctype_js = {
+    "Item": "public/js/item.js",
+    "Customer": "public/js/customer.js",
+    "Supplier": "public/js/supplier.js",
+}
+doctype_list_js = {
+    "Item": "public/js/item_list.js",
+    "Customer": "public/js/customer_list.js",
+    "Supplier": "public/js/supplier_list.js",
+}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -275,7 +283,10 @@ doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/cust
 
 required_apps = ["erpnext"]
 
-after_migrate = "bikeparts.setup.configure_shop"
+after_migrate = [
+    "bikeparts.setup.configure_shop",
+    "bikeparts.wording.apply",
+]
 
 extend_bootinfo = "bikeparts.navigation.configure_desk"
 
@@ -288,7 +299,12 @@ add_to_apps_screen = [
 	},
 ]
 
-after_install = ["bikeparts.setup.install", "bikeparts.inventory.install", "bikeparts.fields.apply"]
+after_install = [
+    "bikeparts.setup.install",
+    "bikeparts.inventory.install",
+    "bikeparts.fields.apply",
+    "bikeparts.wording.apply",
+]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 

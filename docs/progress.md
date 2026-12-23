@@ -1,5 +1,12 @@
 # Milestone progress
 
+## Step 0 hand-edit verification · 23 December 2026
+
+- Reviewed the wording lifecycle hooks and Supplier form/list hooks against the installed Frappe 16.67.1 source, and the primary Contact flow against ERPNext 16.63.0. Restored the required Supplier Name input that was dropped when Contact Person was added.
+- On Bench `/home/shawon/office/my-bench`, `bench --site bike_parts.skl migrate` and `bench build` exited successfully. `bench --site bike_parts.skl run-tests --app bikeparts` passed all 29 integration tests in 9.336 seconds, including Manager registration, contact-person persistence, and denied Inventory Manager registration.
+- A site translation lookup resolved Item to Product and Purchase Invoice to Supplier Bill. Both Supplier scripts passed the JavaScript syntax check. A mocked dialog run verified the required name, optional contact inputs, and registration payload. The diff whitespace check passed.
+- Authenticated browser checks by role, language and viewport and a fresh-site installation remain unverified. Item 1 wording, including the POS opening dialog, awaits approval to start.
+
 M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-bench`, `bike_parts.skl`, bikeparts 0.0.1, Frappe 16.67.1 and ERPNext 16.63.0. The checkout started with an unstaged edit to `agent.md`. Current navigation source still uses Vendors and sends Stock to Item. No feature code or site data was changed during this audit. M1 and M2 require rework and new acceptance checks. The implementation notes and run results below describe the previous baseline only.
 
 | # | Feature | Milestone | Status |

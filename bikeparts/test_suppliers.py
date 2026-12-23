@@ -24,3 +24,11 @@ class TestSuppliers(IntegrationTestCase):
 		self.sign_in_as(STOCK)
 		with self.assertRaises(frappe.PermissionError):
 			register_supplier("Restricted Supplier")
+
+	def test_contact_person_is_saved(self):
+		self.sign_in_as(MANAGER)
+		name = register_supplier(
+			f"Test Supplier {frappe.generate_hash(length=8)}", "01700000000", contact_name="Karim"
+		)
+		contact = frappe.db.get_value("Supplier", name, "supplier_primary_contact")
+		self.assertEqual(frappe.db.get_value("Contact", contact, "first_name"), "Karim")
