@@ -6,8 +6,8 @@
  "track_changes": 1,
  "field_order": ["company", "pos_profile", "returns_section", "return_approval_amount", "return_approval_days"],
  "fields": [
-  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
-  {"fieldname": "pos_profile", "fieldtype": "Link", "label": "POS Profile", "options": "POS Profile"},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Shop Business", "options": "Company", "reqd": 1},
+  {"fieldname": "pos_profile", "fieldtype": "Link", "label": "Checkout Setup", "options": "POS Profile"},
   {"fieldname": "returns_section", "fieldtype": "Section Break", "label": "Return Approval"},
   {"fieldname": "return_approval_amount", "fieldtype": "Currency", "label": "Return Approval Amount", "default": "5000", "reqd": 1},
   {"fieldname": "return_approval_days", "fieldtype": "Int", "label": "Return Approval Age (Days)", "default": "7", "reqd": 1}

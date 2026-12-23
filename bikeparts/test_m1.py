@@ -1,5 +1,7 @@
+from unittest.mock import patch
+
 import frappe
-from frappe.boot import get_bootinfo
+from frappe.sessions import get as get_session_boot
 from frappe.client import get as get_document
 from frappe.desk.desk_page import get as get_page
 from frappe.desk.query_report import get_report_doc
@@ -90,6 +92,15 @@ class TestM1(IntegrationTestCase):
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
 
+	def test_manager_can_manage_products_and_prepare_stock_drafts(self):
+		self.as_role(MANAGER)
+		for doctype in ("Item", "Item Price", "Stock Entry", "Stock Reconciliation"):
+			self.assertTrue(frappe.has_permission(doctype, "create"), doctype)
+			self.assertTrue(frappe.has_permission(doctype, "write"), doctype)
+		for doctype in ("Stock Entry", "Stock Reconciliation"):
+			self.assertFalse(frappe.has_permission(doctype, "submit"), doctype)
+			self.assertFalse(frappe.has_permission(doctype, "cancel"), doctype)
+
 	def test_accountant_can_access_gl_and_payment_drafts(self):
 		self.as_role(ACCOUNTANT)
 		self.assertEqual([tile["id"] for tile in get_tiles()], ["money", "reports"])
@@ -104,7 +115,8 @@ class TestM1(IntegrationTestCase):
 
 	def test_operational_desk_uses_only_shop_shell(self):
 		self.as_role(CASHIER)
-		boot = get_bootinfo()
+		with patch.object(frappe.local, "request", None, create=True):
+			boot = get_session_boot()
 		self.assertEqual(boot.home_page, HOME)
 		self.assertEqual(list(boot.module_sidebars), [SHELL])
 		self.assertEqual(boot.canonical_shell["DocType"]["Sales Invoice"], SHELL)

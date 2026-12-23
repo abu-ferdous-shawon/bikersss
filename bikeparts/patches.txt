@@ -10,3 +10,5 @@ bikeparts.patches.restrict_role_defaults
 bikeparts.patches.install_inventory
 bikeparts.patches.apply_shop_fields
 bikeparts.patches.apply_shop_lists
+bikeparts.patches.apply_shop_fields #2
+bikeparts.patches.grant_manager_stock_access

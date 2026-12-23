@@ -4,7 +4,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import setup_custom_perms
 from frappe.utils import cint, flt, strip
 
-from bikeparts.shop_roles import STOCK
+from bikeparts.shop_roles import MANAGER, STOCK
 
 APPROVER = "Shop Stock Approver"
 DAMAGE = "Shop Damaged Stock"
@@ -58,7 +58,7 @@ def validate_item(doc, method=None):
 	roles = frappe.get_roles()
 	if (
 		frappe.session.user != "Administrator"
-		and (STOCK in roles or APPROVER in roles)
+		and set(roles).intersection((MANAGER, STOCK, APPROVER))
 		and cint(doc.allow_negative_stock)
 		and doc.has_value_changed("allow_negative_stock")
 	):
