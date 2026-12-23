@@ -112,6 +112,7 @@ def get_stock_context():
 
 @frappe.whitelist(methods=["GET"])
 def get_stock_alerts():
+	frappe.only_for([MANAGER, STOCK, "System Manager"])
 	warehouse = get_stock_context()["warehouse"]
 	items = frappe.get_list("Item", filters={"disabled": 0, "is_stock_item": 1, "has_variants": 0},
 	                        fields=["name", "item_name"], limit=0)

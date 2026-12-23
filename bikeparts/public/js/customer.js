@@ -31,27 +31,6 @@ frappe.ui.form.on("Customer", {
 				...saleFilters, outstanding_amount: [">", 0],
 			}));
 		}
-		if (frappe.model.can_create("Payment Entry") && !frappe.boot.read_only && activity.invoice_dues > 0) {
-			addAction(__("Receive Payment"), () => {
-				frappe.prompt(
-					{
-						fieldname: "invoice", label: __("Unpaid Bill"), fieldtype: "Link",
-						options: "Sales Invoice", reqd: 1, get_query: () => ({ filters: {
-							...companyFilter, customer, docstatus: 1, is_return: 0, outstanding_amount: [">", 0],
-						} }),
-					},
-					async ({ invoice }) => {
-						const draft = await frappe.xcall(
-							"erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry",
-							{ dt: "Sales Invoice", dn: invoice, payment_type: "Receive" }
-						);
-						const [doc] = frappe.model.sync(draft);
-						frappe.set_route("Form", doc.doctype, doc.name);
-					},
-					__("Receive Payment"), __("Open Payment Draft")
-				);
-			});
-		}
 		if (frappe.model.can_read("Payment Entry")) {
 			addAction(__("Payment History"), () => list("Payment Entry", { party_type: "Customer", party: customer, docstatus: 1 }));
 		}

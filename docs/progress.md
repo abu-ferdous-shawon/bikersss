@@ -1,5 +1,23 @@
 # Milestone progress
 
+## M1 combined review — navigation, settings and permissions
+
+The server chooses tiles by role and read permission. Administrator sees Products, Stock, Customers, Suppliers and Settings. Shop Manager sees the first four. Inventory Manager sees Products and Stock. Cashier sees Customers. Accountant sees Customers and Suppliers. The latter two are read-only for Accountant. Later-milestone tiles are hidden.
+
+Shop roles now receive a Desk boot configuration with the shop sidebar and reduced menus, including for Administrator. Desk search, its keyboard shortcuts, standard report shortcuts, bulk actions and form sidebars are hidden. Customer activity no longer offers payment creation. Backup access is under Settings.
+
+Settings offers short editors for the business phone, email and logo, checkout tax template, default payment method and staff invitation. Each editor requests confirmation. Writes require settings access and use the standard Company, POS Profile or User save path. Checkout accepts an active template belonging to the shop company or a blank value for no tax. Payment selection is limited to the counter's configured methods. Invitations are limited to the four shop roles.
+
+Verification on `bike_parts.skl`: migration succeeded and all 31 app integration tests passed in 12.909 seconds. This includes direct product creation with a retail price, stock draft creation, denied stock submission, payment-default editing, denied settings access and denied Cashier access to low-stock results. The earlier setup test assumed Cash always remained the default; it now checks exactly one default among the four seeded methods. The payment-edit test restores the previous selection. The changed JavaScript files passed syntax checks.
+
+### Manual acceptance
+
+1. Sign in with each role and compare the home tiles with the list above. Press Ctrl+K and Ctrl+G (Cmd on Mac); the Desk search should stay closed.
+2. As Administrator, open **Settings → Business Profile**. Check the existing details, change a value, click **Save**, then decline the confirmation. Reopen and confirm the original value remains.
+3. Open **Sales Tax Rates** and **Payment Methods**. Check the available choices and cancel without changing the business defaults. Open **Invite Staff** and verify the role choices before closing. Sending an invitation creates an account and emails the recipient.
+4. As Shop Manager, open **Products → Add Product** on a development site. Save a test product with a retail price. Open **Stock → Count Stock**, enter the product, quantity and reason, then save the draft. A manager without the stock approver role should be unable to submit it.
+5. Repeat the role checks in English and Bangla at desktop and mobile widths. Authenticated browser verification and a fresh-site install remain pending.
+
 ## M1 Item 1 · Shop wording
 
 - Added English and Bangla wording for standard Desk labels shown in shop workflows. The built-in POS opening dialog uses **Open the Counter**, **Checkout Setup**, **Money at Opening**, **Payment Method** and **Starting Amount**. Customer activity uses **Unpaid Bills**.

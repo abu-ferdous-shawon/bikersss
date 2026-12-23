@@ -1,13 +1,11 @@
 frappe.pages["bike-shop"].on_page_load = (wrapper) => {
 	wrapper.shop = frappe.ui.make_app_page({ parent: wrapper, title: __("Bike Shop"), single_column: true });
-	if (frappe.boot.bikeparts_settings) {
-		wrapper.shop.add_menu_item(__("Download Backups"), () => frappe.set_route("backups"));
-	}
+
 };
 
 frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	const page = wrapper.shop;
-	const stock = frappe.get_route()[1] === "stock";
+	const stock = frappe.get_route()[1] === "stock" && frappe.boot.bikeparts_tiles?.some(t => t.id === "stock");
 	page.main.empty();
 	page.set_title(stock ? __("Stock", null, "Bike Shop") : __("Bike Shop"));
 	const grid = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);

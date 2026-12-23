@@ -184,3 +184,28 @@ Customer Name,ক্রেতার নাম
 Mobile Number,মোবাইল নম্বর
 Email,ইমেইল
 Submit,জমা দিন
+Settings saved.,সেটিংস সংরক্ষণ করা হয়েছে।
+Phone,ফোন
+Shop Logo,দোকানের লোগো
+Save these business details?,ব্যবসার এই তথ্যগুলো সংরক্ষণ করবেন?
+Leave blank for no checkout tax.,বিক্রিতে কর না থাকলে খালি রাখুন।
+Change the tax for future sales?,পরবর্তী বিক্রির কর পরিবর্তন করবেন?
+Default Payment Method,সাধারণ পরিশোধ পদ্ধতি
+Change the default payment method?,সাধারণ পরিশোধ পদ্ধতি পরিবর্তন করবেন?
+Invite Staff,কর্মীকে আমন্ত্রণ জানান
+Staff Role,কর্মীর ভূমিকা
+Send an invitation with this access?,এই অনুমতি দিয়ে আমন্ত্রণ পাঠাবেন?
+Manage Payment Methods,পরিশোধ পদ্ধতি পরিচালনা
+Manage Sales Tax Rates,বিক্রির করের হার পরিচালনা
+Choose a checkout setup and save Settings first.,আগে কাউন্টার বেছে নিয়ে সেটিংস সংরক্ষণ করুন।
+Choose an active checkout setup for this business.,এই ব্যবসার একটি সক্রিয় কাউন্টার বেছে নিন।
+Choose an active sales tax rate for this business.,এই ব্যবসার সক্রিয় বিক্রয় কর বেছে নিন।
+Choose a payment method used at this counter.,এই কাউন্টারে ব্যবহৃত একটি পরিশোধ পদ্ধতি বেছে নিন।
+Choose Tax or Payment Methods in Settings.,সেটিংসে কর বা পরিশোধ পদ্ধতি বেছে নিন।
+Enter a name and choose a shop role.,নাম লিখুন এবং কর্মীর ভূমিকা বেছে নিন।
+This email already has an account. Open Staff Accounts to manage it.,এই ইমেইলের অ্যাকাউন্ট আছে। পরিবর্তন করতে কর্মীদের অ্যাকাউন্ট খুলুন।
+Choose a shop business that can record sales.,বিক্রি নথিভুক্ত করা যায় এমন একটি প্রতিষ্ঠান বেছে নিন।
+Cashier,ক্যাশিয়ার
+Shop Manager,দোকান ব্যবস্থাপক
+Inventory Manager,মজুত ব্যবস্থাপক
+Accountant,হিসাবরক্ষক

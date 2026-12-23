@@ -40,7 +40,8 @@ class TestM1(IntegrationTestCase):
 		self.assertFalse(profile.taxes_and_charges)
 
 		modes = {row.mode_of_payment: row.default for row in profile.payments}
-		self.assertEqual(modes, {"Cash": 1, "Bank Transfer": 0, "bKash": 0, "Nagad": 0})
+		self.assertEqual(set(modes), {"Cash", "Bank Transfer", "bKash", "Nagad"})
+		self.assertEqual(sum(modes.values()), 1)
 		accounts = {
 			frappe.db.get_value("Mode of Payment Account", {"parent": mode, "company": shop.company}, "default_account")
 			for mode in modes
@@ -70,7 +71,7 @@ class TestM1(IntegrationTestCase):
 
 	def test_cashier_tiles_and_direct_permissions(self):
 		self.as_role(CASHIER)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["sell", "return", "customers"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers"])
 		self.assertEqual(get_page("point-of-sale").name, "point-of-sale")
 		self.assertEqual(get_page(HOME).name, HOME)
 		self.assertTrue(frappe.has_permission("Customer", "create"))
@@ -80,6 +81,9 @@ class TestM1(IntegrationTestCase):
 			("Sales Invoice", "delete"), ("Stock Entry", "write"), ("Purchase Order", "create"), ("Account", "read"),
 		):
 			self.assertFalse(frappe.has_permission(doctype, action))
+		from bikeparts.inventory import get_stock_alerts
+		with self.assertRaises(frappe.PermissionError):
+			get_stock_alerts()
 		with self.assertRaises(frappe.PermissionError):
 			get_document("Shop Settings")
 		with self.assertRaises(frappe.PermissionError):
@@ -87,8 +91,8 @@ class TestM1(IntegrationTestCase):
 
 	def test_inventory_role_can_prepare_receipt_and_cannot_post_stock(self):
 		self.as_role(STOCK)
-		buy, products, stock = get_tiles()
-		self.assertEqual(buy, {"id": "buy", "route": ["List", "Purchase Receipt"]})
+		products, stock = get_tiles()
+		self.assertEqual(stock["id"], "stock")
 		self.assertEqual(products["id"], "products")
 		self.assertTrue(frappe.has_permission("Purchase Receipt", "create"))
 		self.assertFalse(frappe.has_permission("Stock Reconciliation", "submit"))
@@ -98,13 +102,19 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"sell", "return", "buy", "products", "stock", "customers", "suppliers", "reports",
+			"products", "stock", "customers", "suppliers",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
 
 	def test_manager_can_manage_products_and_prepare_stock_drafts(self):
 		self.as_role(MANAGER)
+		from bikeparts.catalog import add_product
+		from bikeparts.inventory import save_stock_draft
+		sku = add_product(f"M1-{frappe.generate_hash(length=8)}", "Test Pad", "Products", "Nos", retail_price=100)
+		draft = save_stock_draft("count", sku, 2, "Shelf count")
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc(draft["doctype"], draft["name"]).submit()
 		for doctype in ("Item", "Item Price", "Stock Entry", "Stock Reconciliation"):
 			self.assertTrue(frappe.has_permission(doctype, "create"), doctype)
 			self.assertTrue(frappe.has_permission(doctype, "write"), doctype)
@@ -114,12 +124,28 @@ class TestM1(IntegrationTestCase):
 
 	def test_accountant_can_access_gl_and_payment_drafts(self):
 		self.as_role(ACCOUNTANT)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["money", "reports"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers"])
 		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
 		self.assertTrue(frappe.has_permission("Payment Entry", "create"))
 		self.assertFalse(frappe.has_permission("Payment Entry", "submit"))
 		with self.assertRaises(frappe.PermissionError):
 			get_page("point-of-sale")
+
+	def test_checkout_settings_and_denied_direct_request(self):
+		from bikeparts.bikeparts.doctype.shop_settings.shop_settings import get_checkout_options, save_checkout
+
+		original = get_checkout_options()["default_method"]
+		new_method = "bKash" if original != "bKash" else "Cash"
+		try:
+			save_checkout("payment", new_method)
+			self.assertEqual(get_checkout_options()["default_method"], new_method)
+		finally:
+			save_checkout("payment", original)
+		with self.assertRaises(frappe.ValidationError):
+			save_checkout("payment", "Missing method")
+		self.as_role(MANAGER)
+		with self.assertRaises(frappe.PermissionError):
+			save_checkout("tax")
 
 	def test_administrator_gets_settings_tile(self):
 		self.assertIn("settings", [tile["id"] for tile in get_tiles()])

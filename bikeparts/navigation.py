@@ -13,20 +13,13 @@ def can_open_shop():
 def get_tiles():
 	roles = set(frappe.get_roles())
 	admin = "System Manager" in roles
-	purchase = "Purchase Order" if admin or MANAGER in roles else "Purchase Receipt"
-	report = "General Ledger" if admin or ACCOUNTANT in roles else "Sales Register"
 	return [
 		{"id": key, "route": route}
 		for key, allowed, route in (
-			("sell", SELLING_ROLES, ["point-of-sale"]),
-			("return", SELLING_ROLES, ["List", "Sales Invoice"]),
-			("buy", (MANAGER, STOCK), ["List", purchase]),
 			("products", (MANAGER, STOCK), ["List", "Item"]),
 			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
-			("customers", SELLING_ROLES, ["List", "Customer"]),
-			("suppliers", (MANAGER,), ["List", "Supplier"]),
-			("money", (ACCOUNTANT,), ["List", "Payment Entry"]),
-			("reports", (MANAGER, ACCOUNTANT), ["query-report", report]),
+			("customers", (*SELLING_ROLES, ACCOUNTANT), ["List", "Customer"]),
+			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),
 			("settings", (), ["Form", "Shop Settings"]),
 		)
 		if (admin or roles.intersection(allowed)) and can_open_route(route)
@@ -52,8 +45,9 @@ def configure_desk(bootinfo):
 	bootinfo.home_page = HOME
 	if "System Manager" in frappe.get_roles():
 		bootinfo.bikeparts_settings = frappe.has_permission("Shop Settings")
-		return
-	bootinfo.desk_settings["search_bar"] = 0
+	for setting in ("search_bar", "show_my_space", "view_switcher", "form_sidebar", "bulk_actions", "form_navigation_buttons", "dashboard"):
+		bootinfo.desk_settings[setting] = 0
+	bootinfo.allowed_reports = {}
 	bootinfo.bikeparts_hide_search = True
 	if SHELL not in bootinfo.module_sidebars:
 		return
