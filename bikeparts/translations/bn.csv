@@ -12,7 +12,7 @@ Money,টাকা-পয়সা,Bike Shop
 Reports,প্রতিবেদন,Bike Shop
 Shop Settings,দোকানের সেটিংস
 Company,প্রতিষ্ঠান
-POS Profile,বিক্রয় কাউন্টারের প্রোফাইল
+POS Profile,বিক্রির কাউন্টার সেটআপ
 Return Approval,ফেরতের অনুমোদন
 Return Approval Amount,ফেরত অনুমোদনের টাকার সীমা
 Return Approval Age (Days),ফেরত অনুমোদনের সময়সীমা (দিন)
@@ -149,4 +149,38 @@ Choose a business that uses Bangladeshi taka (BDT).,বাংলাদেশি 
 Choose a checkout setup for this business.,এই ব্যবসার জন্য একটি বিক্রির কাউন্টার সেটআপ বেছে নিন।
 Contact Person,যোগাযোগের ব্যক্তি
 Contact person: {0},যোগাযোগের ব্যক্তি: {0}
-Enter a mobile number or email for the contact person.,যোগাযোগের ব্যক্তির মোবাইল নম্বর বা ইমেইল লিখুন।
+Enter a mobile number or email for the contact person.,যোগাযোগের ব্যক্তির মোবাইল নম্বর বা ইমেইল লিখুন।Point of Sale,বিক্রি
+Create POS Opening Entry,বিক্রির কাউন্টার খুলুন
+Opening Balance Details,কাউন্টার খোলার সময়ের টাকা
+Opening Amount,শুরুর টাকার পরিমাণ
+Mode of Payment,টাকা পরিশোধের পদ্ধতি
+Please add Mode of payments and opening balance details.,পরিশোধের পদ্ধতি বেছে নিন এবং শুরুর টাকার পরিমাণ লিখুন।
+POS Opening Entry,কাউন্টার খোলার হিসাব
+POS Closing Entry,কাউন্টার বন্ধের হিসাব
+Purchase Order,সরবরাহকারীর কাছে অর্ডার
+Sales Register,বিক্রির ইতিহাস
+General Ledger,হিসাবের ইতিহাস
+Supplier Group,সরবরাহকারীর বিভাগ
+Item,পণ্য
+Items,পণ্যসমূহ
+Item Code,পণ্যের কোড
+Item Name,পণ্যের নাম
+Item Group,পণ্যের বিভাগ
+Sales Invoice,বিল
+POS Invoice,কাউন্টারের বিল
+Purchase Receipt,মাল গ্রহণ
+Purchase Invoice,সরবরাহকারীর বিল
+Stock Reconciliation,মজুত গণনা
+Stock Entry,মজুত পরিবর্তন
+Warehouse,গুদাম
+Payment Entry,পরিশোধ
+Journal Entry,হিসাবের নথি
+Unpaid Bill,বাকি বিল
+Product,পণ্য
+Quantity,পরিমাণ
+Reason,কারণ
+Save Draft,খসড়া সংরক্ষণ করুন
+Customer Name,ক্রেতার নাম
+Mobile Number,মোবাইল নম্বর
+Email,ইমেইল
+Submit,জমা দিন

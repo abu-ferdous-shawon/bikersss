@@ -1,5 +1,11 @@
 # Milestone progress
 
+## M1 Item 1 · Shop wording
+
+- Added English and Bangla wording for standard Desk labels shown in shop workflows. The built-in POS opening dialog uses **Open the Counter**, **Checkout Setup**, **Money at Opening**, **Payment Method** and **Starting Amount**. Customer activity uses **Unpaid Bills**.
+- On `bike_parts.skl`, migration and `bench build` succeeded, and all 30 app integration tests passed in 7.913 seconds. The new Cashier test verified Desk translations for the opening dialog in both languages. A mocked run of the installed POS controller verified the title and all five field labels. JavaScript syntax and diff whitespace checks passed.
+- Authenticated desktop and mobile browser review by role and a fresh-site installation remain unverified. Wording on unreviewed standard forms may still need adjustment. Item 2 awaits approval.
+
 ## Step 0 hand-edit verification · 23 December 2026
 
 - Reviewed the wording lifecycle hooks and Supplier form/list hooks against the installed Frappe 16.67.1 source, and the primary Contact flow against ERPNext 16.63.0. Restored the required Supplier Name input that was dropped when Contact Person was added.

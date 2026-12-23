@@ -6,7 +6,7 @@ from frappe.client import get as get_document
 from frappe.desk.desk_page import get as get_page
 from frappe.desk.query_report import get_report_doc
 from frappe.tests import IntegrationTestCase
-from frappe.translate import get_all_translations
+from frappe.translate import get_all_translations, get_messages_for_boot
 from frappe.utils import cint
 
 from bikeparts.navigation import HOME, SHELL, get_tiles
@@ -56,6 +56,17 @@ class TestM1(IntegrationTestCase):
 		self.assertEqual((system.date_format, system.time_zone, system.session_expiry), ("dd-mm-yyyy", "Asia/Dhaka", "08:00"))
 		self.assertTrue(cint(system.enable_password_policy))
 		self.assertEqual(get_all_translations("bn")["Sell:Bike Shop"], "বিক্রি")
+
+	def test_counter_opening_wording_is_available_to_desk(self):
+		self.as_role(CASHIER)
+		for language, title, amount in (
+			("en", "Open the Counter", "Starting Amount"),
+			("bn", "বিক্রির কাউন্টার খুলুন", "শুরুর টাকার পরিমাণ"),
+		):
+			with self.subTest(language=language), patch.object(frappe.local, "lang", language):
+				messages = get_messages_for_boot()
+				self.assertEqual(messages["Create POS Opening Entry"], title)
+				self.assertEqual(messages["Opening Amount"], amount)
 
 	def test_cashier_tiles_and_direct_permissions(self):
 		self.as_role(CASHIER)

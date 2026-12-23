@@ -22,12 +22,12 @@ frappe.ui.form.on("Customer", {
 			const saleFilters = { customer, docstatus: 1, is_return: 0 };
 			if (activity.invoice_dues != null) {
 				$("<p>", { class: "mb-2" }).text(
-					__("Unpaid invoices: {0}", [format_currency(activity.invoice_dues, "BDT")])
+					__("Unpaid bills: {0}", [format_currency(activity.invoice_dues, "BDT")])
 				).appendTo(actions);
 			}
 			addAction(__("Sales History"), () => list("Sales Invoice", saleFilters));
 			addAction(__("Returns"), () => list("Sales Invoice", { ...saleFilters, is_return: 1 }));
-			addAction(__("Unpaid Invoices"), () => list("Sales Invoice", {
+			addAction(__("Unpaid Bills"), () => list("Sales Invoice", {
 				...saleFilters, outstanding_amount: [">", 0],
 			}));
 		}
@@ -35,7 +35,7 @@ frappe.ui.form.on("Customer", {
 			addAction(__("Receive Payment"), () => {
 				frappe.prompt(
 					{
-						fieldname: "invoice", label: __("Unpaid Invoice"), fieldtype: "Link",
+						fieldname: "invoice", label: __("Unpaid Bill"), fieldtype: "Link",
 						options: "Sales Invoice", reqd: 1, get_query: () => ({ filters: {
 							...companyFilter, customer, docstatus: 1, is_return: 0, outstanding_amount: [">", 0],
 						} }),
