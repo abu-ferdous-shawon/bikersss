@@ -11,22 +11,31 @@ SELLING_ROLES = (MANAGER, CASHIER)
 VIEW = ("read",)
 PICK = ("select",)
 EDIT = ("read", "create", "write")
-PRINT = ("read", "print")
 DRAFT = (*EDIT, "print")
 REPORT = ("read", "print", "report", "export")
+MANAGER_STOCK_ACCESS = {
+	"Item": (*REPORT, "create", "write"),
+	"Item Price": (*REPORT, "create", "write"),
+	"Item Group": EDIT,
+	"Brand": EDIT,
+	"UOM": EDIT,
+	"Stock Entry": DRAFT,
+	"Stock Reconciliation": DRAFT,
+	"Stock Entry Type": PICK,
+}
 
 # The submit and cancel permissions on stock, sales, and accounting vouchers are
 # granted with their workflows. Within the shop shell M1 can prepare those drafts.
 ACCESS = {
-	"Item": {MANAGER: REPORT, CASHIER: VIEW, STOCK: EDIT},
-	"Item Group": {MANAGER: VIEW, CASHIER: VIEW, STOCK: EDIT},
-	"Brand": {MANAGER: VIEW, STOCK: EDIT},
-	"UOM": {MANAGER: VIEW, CASHIER: PICK, STOCK: EDIT},
-	"Item Price": {MANAGER: REPORT, CASHIER: VIEW, STOCK: EDIT},
+	"Item": {CASHIER: VIEW, STOCK: EDIT},
+	"Item Group": {CASHIER: VIEW, STOCK: EDIT},
+	"Brand": {STOCK: EDIT},
+	"UOM": {CASHIER: PICK, STOCK: EDIT},
+	"Item Price": {CASHIER: VIEW, STOCK: EDIT},
 	"Price List": {MANAGER: VIEW, CASHIER: PICK, STOCK: VIEW},
 	"Warehouse": {MANAGER: VIEW, CASHIER: PICK, STOCK: VIEW, ACCOUNTANT: PICK},
-	"Stock Entry": {MANAGER: PRINT, STOCK: DRAFT},
-	"Stock Reconciliation": {MANAGER: PRINT, STOCK: DRAFT},
+	"Stock Entry": {STOCK: DRAFT},
+	"Stock Reconciliation": {STOCK: DRAFT},
 	"Customer": {MANAGER: EDIT, CASHIER: EDIT, ACCOUNTANT: VIEW},
 	"Customer Group": {MANAGER: VIEW, CASHIER: PICK, ACCOUNTANT: PICK},
 	"Supplier": {MANAGER: EDIT, STOCK: PICK, ACCOUNTANT: VIEW},
@@ -52,6 +61,23 @@ ACCESS = {
 	"GL Entry": {ACCOUNTANT: REPORT},
 }
 
+for doctype, actions in MANAGER_STOCK_ACCESS.items():
+	ACCESS.setdefault(doctype, {})[MANAGER] = actions
+
+
+def ensure_base_permission(doctype, role, actions):
+	key = {"parent": doctype, "role": role, "permlevel": 0, "if_owner": 0}
+	name = frappe.db.get_value("Custom DocPerm", key, "name")
+	if not name:
+		name = frappe.get_doc(
+			doctype="Custom DocPerm",
+			parenttype="DocType",
+			parentfield="permissions",
+			**key,
+			**{action: int(action in actions) for action in std_rights},
+		).insert().name
+	return name
+
 
 def install_roles():
 	for role in SHOP_ROLES:
@@ -63,15 +89,7 @@ def install_roles():
 	for doctype, rules in ACCESS.items():
 		setup_custom_perms(doctype)
 		for role, actions in rules.items():
-			if not frappe.db.exists("Custom DocPerm", {"parent": doctype, "role": role, "permlevel": 0}):
-				frappe.get_doc(
-					doctype="Custom DocPerm",
-					parent=doctype,
-					parenttype="DocType",
-					parentfield="permissions",
-					role=role,
-					**{action: int(action in actions) for action in std_rights},
-				).insert()
+			ensure_base_permission(doctype, role, actions)
 		frappe.clear_cache(doctype=doctype)
 
 	add_entry_roles("Page", "point-of-sale", SELLING_ROLES)

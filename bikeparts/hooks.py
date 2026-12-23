@@ -277,7 +277,7 @@ required_apps = ["erpnext"]
 
 after_migrate = "bikeparts.setup.configure_shop"
 
-boot_session = "bikeparts.navigation.configure_desk"
+extend_bootinfo = "bikeparts.navigation.configure_desk"
 
 add_to_apps_screen = [
 	{

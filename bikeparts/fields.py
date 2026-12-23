@@ -2,6 +2,14 @@ import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 KEEP = {
+	"Supplier": {
+		"details_tab", "supplier_name", "contact_and_address_tab", "supplier_primary_contact",
+		"mobile_no", "email_id", "disabled",
+	},
+	"Stock Entry": {"stock_entry_details_tab", "stock_entry_type", "posting_date", "items", "remarks"},
+	"Stock Entry Detail": {"item_code", "qty", "s_warehouse", "t_warehouse"},
+	"Stock Reconciliation": {"posting_date", "custom_count_reason", "items"},
+	"Stock Reconciliation Item": {"item_code", "warehouse", "qty", "valuation_rate"},
 	"Item": {
 		"details", "item_code", "item_name", "item_group", "stock_uom", "brand", "image", "disabled",
 		"inventory_section", "stock_levels_html", "barcodes", "custom_motorcycle_compatibility",
@@ -23,7 +31,7 @@ def apply():
 			if df.fieldtype in ("Section Break", "Column Break"):
 				continue
 			hidden = df.fieldname not in keep
-			if hidden and df.reqd and not df.default:
+			if hidden and df.reqd and not df.default and df.fieldname not in ("company", "naming_series"):
 				continue
 			make_property_setter(doctype, df.fieldname, "hidden", int(hidden), "Check")
 		frappe.clear_cache(doctype=doctype)
@@ -31,6 +39,7 @@ def apply():
 
 
 LISTS = {
+	"Supplier": {"supplier_name", "mobile_no"},
 	"Item": {"item_name", "item_code", "item_group", "brand"},
 	"Customer": {"customer_name", "customer_group", "mobile_no"},
 }

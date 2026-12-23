@@ -113,3 +113,37 @@ Damaged Stock,ক্ষতিগ্রস্ত পণ্য
 Lost Stock,হারানো পণ্য
 Home,হোম
 Ask the Shop Manager to change the credit limit.,বাকির সীমা পরিবর্তন করতে দোকানের ম্যানেজারকে বলুন।
+Add Supplier,সরবরাহকারী যোগ করুন
+Supplier Name,সরবরাহকারীর নাম
+Save Supplier,সরবরাহকারী সংরক্ষণ করুন
+Supplier saved.,সরবরাহকারী সংরক্ষিত হয়েছে।
+Enter a supplier name.,সরবরাহকারীর নাম লিখুন।
+Purchases,কেনাকাটা
+Purchase Returns,ক্রয় ফেরত
+Unpaid Bills,বাকি বিল
+Unpaid bills: {0},বাকি বিল {0}
+Supplier Statement,সরবরাহকারীর হিসাব বিবরণী
+Shop details,দোকানের তথ্য
+Business Profile,ব্যবসার পরিচিতি
+Shop Address,দোকানের ঠিকানা
+Shop Logo and Header,দোকানের লোগো ও শিরোনাম
+Invoice and Receipt Layouts,বিল ও রসিদের নকশা
+Document Numbers,নথির নম্বর
+Checkout Setup,বিক্রির কাউন্টার সেটআপ
+Checkout Options,বিক্রির কাউন্টারের বিকল্প
+Payment Methods,টাকা পরিশোধের পদ্ধতি
+Bank Accounts,ব্যাংক হিসাব
+Sales Tax Rates,বিক্রির করের হার
+Purchase Tax Rates,কেনাকাটার করের হার
+Units,একক
+Product Categories,পণ্যের বিভাগ
+Brands,ব্র্যান্ড
+Accounts and Expense Categories,হিসাব ও খরচের বিভাগ
+Staff and security,কর্মী ও নিরাপত্তা
+Staff Accounts,কর্মীদের অ্যাকাউন্ট
+Staff Roles,কর্মীদের ভূমিকা
+Staff Access,কর্মীদের প্রবেশাধিকার
+Language and Security Settings,ভাষা ও নিরাপত্তার সেটিংস
+Shop Business,দোকানের ব্যবসা
+Choose a business that uses Bangladeshi taka (BDT).,বাংলাদেশি টাকা (BDT) ব্যবহার করে এমন একটি ব্যবসা বেছে নিন।
+Choose a checkout setup for this business.,এই ব্যবসার জন্য একটি বিক্রির কাউন্টার সেটআপ বেছে নিন।

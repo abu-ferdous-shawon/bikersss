@@ -10,35 +10,40 @@ frappe.ui.form.on("Shop Settings", {
 	},
 
 	refresh(frm) {
-		const sections = {
-			[__("Business")]: [
-				"Company",
-				"Address",
-				"Letter Head",
-				"Print Format",
-				"Document Naming Settings",
-			],
-			[__("Payments and tax")]: [
-				"POS Profile",
-				"POS Settings",
-				"Mode of Payment",
-				"Bank Account",
-				"Sales Taxes and Charges Template",
-				"Purchase Taxes and Charges Template",
-			],
-			[__("Products and expenses")]: ["UOM", "Item Group", "Brand", "Account"],
-			[__("Users and security")]: [
-				"User",
-				"Role Profile",
-				"User Permission",
-				"System Settings",
-			],
-		};
-		for (const [section, doctypes] of Object.entries(sections)) {
-			for (const doctype of doctypes) {
+		const sections = [
+			[__("Shop details"), [
+				["Company", __("Business Profile")],
+				["Address", __("Shop Address")],
+				["Letter Head", __("Shop Logo and Header")],
+				["Print Format", __("Invoice and Receipt Layouts")],
+				["Document Naming Settings", __("Document Numbers")],
+			]],
+			[__("Payments and tax"), [
+				["POS Profile", __("Checkout Setup")],
+				["POS Settings", __("Checkout Options")],
+				["Mode of Payment", __("Payment Methods")],
+				["Bank Account", __("Bank Accounts")],
+				["Sales Taxes and Charges Template", __("Sales Tax Rates")],
+				["Purchase Taxes and Charges Template", __("Purchase Tax Rates")],
+			]],
+			[__("Products and expenses"), [
+				["UOM", __("Units")],
+				["Item Group", __("Product Categories")],
+				["Brand", __("Brands")],
+				["Account", __("Accounts and Expense Categories")],
+			]],
+			[__("Staff and security"), [
+				["User", __("Staff Accounts")],
+				["Role Profile", __("Staff Roles")],
+				["User Permission", __("Staff Access")],
+				["System Settings", __("Language and Security Settings")],
+			]],
+		];
+		for (const [section, links] of sections) {
+			for (const [doctype, label] of links) {
 				if (!frappe.model.can_read(doctype)) continue;
 				const view = frappe.model.is_single(doctype) ? "Form" : "List";
-				frm.add_custom_button(__(doctype), () => frappe.set_route(view, doctype), section);
+				frm.add_custom_button(label, () => frappe.set_route(view, doctype), section);
 			}
 		}
 	},
