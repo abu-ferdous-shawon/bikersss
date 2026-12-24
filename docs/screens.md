@@ -21,3 +21,7 @@ An M1 tile can remain visible for an existing feature only if it already meets i
 | Suppliers | Search by name or phone. Add Supplier for permitted roles. | Name, contact name, phone and email. Show submitted purchases, returns, unpaid bills and historical payments within the same level, as permitted. |
 
 Every traversable screen needs a way back to its tile or list. Keep one primary action for the current task, plain error recovery, large touch targets, and confirmations for destructive actions. Check the entire route in both languages at desktop and mobile widths, including empty results, denied actions and read-only views.
+
+### M3 Buy
+
+Administrator and Shop Manager can order, receive, bill and return products. Inventory Manager opens orders to receive or return goods. Cashier and Accountant have no Buy tile. Buy opens supplier orders with receiving progress. Goods Received and Supplier Bill lists are available to users with read access. Open an order and choose Create → Goods Received. From submitted goods, create a supplier bill or a purchase return. From the submitted bill, create a debit note for the supplier credit.

@@ -1,5 +1,52 @@
 # Milestone progress
 
+## M4a counter sales · implementation awaiting verification
+
+The Sell tile opens ERPNext POS for Administrator, Shop Manager and Cashier. The counter uses the existing stock-updating Sales Invoice, payment methods and draft workflow. The implementation enables split tender, discounts and registered-customer credit. Customer pricing follows the shop tier, with a price-list choice at checkout. Authorized rate overrides and reasoned cancellations add entries to the bill timeline. Shop Price Override and Shop Bill Canceller are individually assignable permissions.
+
+The M4a patch, fresh-install hook and affected tests are in the app. Migration, asset build, integration tests, fresh installation and manual acceptance are pending. No browser automation was used.
+
+## M3 purchases · 24 December 2026
+
+Buy opens supplier orders for Administrator, Shop Manager and Inventory Manager. Managers order and bill. Inventory staff receive ordered products and can return them. The order list shows Draft, Ordered, Partially Received, Received or Cancelled and preserves ERPNext's hold and closure indicators. Stock bills require received goods. The price editor shows the latest eligible receipt cost in BDT per stock unit, separately from the editable buying price.
+
+On `bike_parts.skl`, migration and build succeeded. All 32 app integration tests passed in 12.739 seconds. The M3 test covered partial and full delivery, role permissions, billing without duplicate stock, receipt cancellation and cost fallback, a goods return and a supplier credit. Chromium verified home tiles for all five roles in English and Bangla at widths 1366 and 390, order-list navigation for the three buying roles, and the short order dialog for both order creators. Temporary review accounts and sessions were removed. Administrator's language preference was set to English after the Bangla check.
+
+**Owner check.** Open **Buy → Add Supplier Order**, enter a supplier and four units of a test product, save the draft and submit. Open **Create → Goods Received**, receive one unit, and check **Partially Received** on the order list. Receive the remaining three and check **Received**. Open a receipt, create its supplier bill, then inspect the cost under **Products → Pricing → Set Product Prices**. Verify a purchase return from the receipt and a debit note from the bill.
+
+Browser checks covered navigation and the order-entry dialog. Posting was exercised through ERPNext integration tests. Fresh-site installation and owner acceptance remain pending.
+
+## M1 combined review — navigation, settings and permissions
+
+The server chooses tiles by role and read permission. Administrator sees Products, Stock, Customers, Suppliers and Settings. Shop Manager sees the first four. Inventory Manager sees Products and Stock. Cashier sees Customers. Accountant sees Customers and Suppliers. The latter two are read-only for Accountant. Later-milestone tiles are hidden.
+
+Shop roles now receive a Desk boot configuration with the shop sidebar and reduced menus, including for Administrator. Desk search, its keyboard shortcuts, standard report shortcuts, bulk actions and form sidebars are hidden. Customer activity no longer offers payment creation. Backup access is under Settings.
+
+Settings offers short editors for the business phone, email and logo, checkout tax template, default payment method and staff invitation. Each editor requests confirmation. Writes require settings access and use the standard Company, POS Profile or User save path. Checkout accepts an active template belonging to the shop company or a blank value for no tax. Payment selection is limited to the counter's configured methods. Invitations are limited to the four shop roles.
+
+Verification on `bike_parts.skl`: migration succeeded and all 31 app integration tests passed in 12.909 seconds. This includes direct product creation with a retail price, stock draft creation, denied stock submission, payment-default editing, denied settings access and denied Cashier access to low-stock results. The earlier setup test assumed Cash always remained the default; it now checks exactly one default among the four seeded methods. The payment-edit test restores the previous selection. The changed JavaScript files passed syntax checks.
+
+### Manual acceptance
+
+1. Sign in with each role and compare the home tiles with the list above. Press Ctrl+K and Ctrl+G (Cmd on Mac); the Desk search should stay closed.
+2. As Administrator, open **Settings → Business Profile**. Check the existing details, change a value, click **Save**, then decline the confirmation. Reopen and confirm the original value remains.
+3. Open **Sales Tax Rates** and **Payment Methods**. Check the available choices and cancel without changing the business defaults. Open **Invite Staff** and verify the role choices before closing. Sending an invitation creates an account and emails the recipient.
+4. As Shop Manager, open **Products → Add Product** on a development site. Save a test product with a retail price. Open **Stock → Count Stock**, enter the product, quantity and reason, then save the draft. A manager without the stock approver role should be unable to submit it.
+5. Repeat the role checks in English and Bangla at desktop and mobile widths. Authenticated browser verification and a fresh-site install remain pending.
+
+## M1 Item 1 · Shop wording
+
+- Added English and Bangla wording for standard Desk labels shown in shop workflows. The built-in POS opening dialog uses **Open the Counter**, **Checkout Setup**, **Money at Opening**, **Payment Method** and **Starting Amount**. Customer activity uses **Unpaid Bills**.
+- On `bike_parts.skl`, migration and `bench build` succeeded, and all 30 app integration tests passed in 7.913 seconds. The new Cashier test verified Desk translations for the opening dialog in both languages. A mocked run of the installed POS controller verified the title and all five field labels. JavaScript syntax and diff whitespace checks passed.
+- Authenticated desktop and mobile browser review by role and a fresh-site installation remain unverified. Wording on unreviewed standard forms may still need adjustment. Item 2 awaits approval.
+
+## Step 0 hand-edit verification · 23 December 2026
+
+- Reviewed the wording lifecycle hooks and Supplier form/list hooks against the installed Frappe 16.67.1 source, and the primary Contact flow against ERPNext 16.63.0. Restored the required Supplier Name input that was dropped when Contact Person was added.
+- On Bench `/home/shawon/office/my-bench`, `bench --site bike_parts.skl migrate` and `bench build` exited successfully. `bench --site bike_parts.skl run-tests --app bikeparts` passed all 29 integration tests in 9.336 seconds, including Manager registration, contact-person persistence, and denied Inventory Manager registration.
+- A site translation lookup resolved Item to Product and Purchase Invoice to Supplier Bill. Both Supplier scripts passed the JavaScript syntax check. A mocked dialog run verified the required name, optional contact inputs, and registration payload. The diff whitespace check passed.
+- Authenticated browser checks by role, language and viewport and a fresh-site installation remain unverified. Item 1 wording, including the POS opening dialog, awaits approval to start.
+
 M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-bench`, `bike_parts.skl`, bikeparts 0.0.1, Frappe 16.67.1 and ERPNext 16.63.0. The checkout started with an unstaged edit to `agent.md`. Current navigation source still uses Vendors and sends Stock to Item. No feature code or site data was changed during this audit. M1 and M2 require rework and new acceptance checks. The implementation notes and run results below describe the previous baseline only.
 
 | # | Feature | Milestone | Status |
@@ -9,9 +56,9 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
-| 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
+| 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
-| 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
+| 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
 | 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
@@ -97,3 +144,9 @@ The 23 integration tests passed. Customer tests cover cashier registration with 
 
 
 [Plan](plan.md) · [Requirement mapping](mapping.md) · [Owner decisions](open_questions.md)
+
+### M2 follow-up, 23 December 2026
+
+Supplier and customer invoice histories now open compact, paged dialogs. Count, damage and loss stay on the stock screen after saving a draft. Posting checks the shop warehouse, quantity and reason. Add Product includes the image reference and motorcycle rows in the product transaction. Frappe uploads the selected file separately before saving. Customer mobile search uses the existing list filter and standard POS Customer link search.
+
+Migration and app build succeeded on bike_parts.skl. All 31 app tests passed, including supplier registration permissions, role navigation, stock posting, product image reference and compatibility, and customer mobile lookup. Desktop/mobile browser checks across roles and languages remain pending.

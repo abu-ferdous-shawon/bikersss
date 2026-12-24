@@ -11,7 +11,10 @@ def add_product(
 	sku: str, product_name: str, category: str, unit: str, brand: str | None = None,
 	barcode: str | None = None, cost_price: float | None = None, retail_price: float | None = None,
 	wholesale_price: float | None = None, minimum_stock: float | None = None,
+	image: str | None = None, compatibility: list[dict] | str | None = None,
 ) -> str:
+	if isinstance(compatibility, str):
+		compatibility = frappe.parse_json(compatibility)
 	sku, product_name = strip(sku), strip(product_name)
 	item = frappe.get_doc(
 		doctype="Item",
@@ -20,6 +23,9 @@ def add_product(
 		item_group=category,
 		stock_uom=unit,
 		brand=brand,
+		image=image,
+		custom_motorcycle_compatibility=[{"motorcycle_make": row.get("motorcycle_make"),
+			"motorcycle_model": row.get("motorcycle_model")} for row in compatibility or []],
 		is_stock_item=1,
 		is_purchase_item=1,
 		is_sales_item=1,

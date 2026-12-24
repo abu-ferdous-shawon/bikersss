@@ -52,8 +52,19 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Item": "public/js/item.js", "Customer": "public/js/customer.js"}
-doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/customer_list.js"}
+doctype_js = {
+    "Sales Invoice": "public/js/counter_bill.js",
+    "Purchase Order": "public/js/purchase_order.js",
+    "Item": "public/js/item.js",
+    "Customer": "public/js/customer.js",
+    "Supplier": "public/js/supplier.js",
+}
+doctype_list_js = {
+    "Purchase Order": "public/js/purchase_order_list.js",
+    "Item": "public/js/item_list.js",
+    "Customer": "public/js/customer_list.js",
+    "Supplier": "public/js/supplier_list.js",
+}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -275,7 +286,10 @@ doctype_list_js = {"Item": "public/js/item_list.js", "Customer": "public/js/cust
 
 required_apps = ["erpnext"]
 
-after_migrate = "bikeparts.setup.configure_shop"
+after_migrate = [
+    "bikeparts.setup.configure_shop",
+    "bikeparts.wording.apply",
+]
 
 extend_bootinfo = "bikeparts.navigation.configure_desk"
 
@@ -288,13 +302,35 @@ add_to_apps_screen = [
 	},
 ]
 
-after_install = ["bikeparts.setup.install", "bikeparts.inventory.install", "bikeparts.fields.apply"]
+after_install = [
+    "bikeparts.setup.install",
+    "bikeparts.inventory.install",
+    "bikeparts.patches.install_purchases.execute",
+    "bikeparts.patches.install_counter.execute",
+    "bikeparts.fields.apply",
+    "bikeparts.wording.apply",
+]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
-	"Customer": {"validate": "bikeparts.customers.validate_credit_limit"},
+	"Sales Invoice": {
+		"before_submit": "bikeparts.counter.validate_sale",
+		"before_cancel": "bikeparts.counter.validate_cancellation",
+	},
+	"Purchase Order": {"before_validate": "bikeparts.purchases.prepare_order"},
+	"Purchase Receipt": {"before_submit": "bikeparts.purchases.validate_posting"},
+	"Purchase Invoice": {"before_submit": "bikeparts.purchases.validate_posting"},
+	"Customer": {"validate": ["bikeparts.customers.validate_credit_limit", "bikeparts.counter.set_customer_price_list"]},
 	"Item": {"validate": "bikeparts.inventory.validate_item"},
 	"Stock Entry": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
 	"Stock Reconciliation": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
+}
+
+page_js = {"point-of-sale": "public/js/counter.js"}
+extend_doctype_class = {"Sales Invoice": ["bikeparts.counter.CounterPriceListMixin"]}
+override_whitelisted_methods = {
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_customer_recent_transactions": "bikeparts.counter.customer_sales",
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_past_order_list": "bikeparts.counter.past_sales",
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_pos_profile_data": "bikeparts.counter.get_profile",
 }

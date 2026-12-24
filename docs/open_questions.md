@@ -16,7 +16,7 @@ These are proposed defaults from the build instructions and decisions from BRD Â
 | Hosting and interruptions | Online-only cloud VM. | Confirm VM, domain, operator, backup retention and staff procedure during internet or power loss. |
 | Migration | Excel templates and clearly fake rehearsal data. | Provide sample catalog, customer and vendor data, opening stock, balances and outstanding invoices. Confirm opening cutover date and sign-off owner. |
 | Warranty | No warranty handling at launch. | Confirm the desired receipt wording and how warranty inquiries are handled today. |
-| Purchase cost | Use standard receipts and valuation. ERPNext last purchase rate can also update when a PO or purchase invoice is submitted. | Confirm whether the displayed cost means last receipt rate, a buying list price or inventory valuation. Confirm timing, currency, UOM, landed cost and returns treatment. |
+| Purchase cost | Approved for M3. Display the latest submitted positive, non-return receipt line at its base net rate per stock unit, before landed costs. Cancellation restores the previous eligible cost. | Buying-list price remains independently editable. |
 | Reporting | Submitted and permission-scoped records. Today, month and year in the site time zone. | Confirm tax inclusion, refund presentation and report date ranges. Agree on sample catalog size and test device for the POS search target. |
 
 ## Decisions to carry into M1 and M2

@@ -1,4 +1,26 @@
 Bike Parts,বাইক পার্টস
+Choose Sale Prices,বিক্রয়মূল্য বেছে নিন
+Sale Prices,বিক্রয়মূল্য
+Cancel Bill,বিল বাতিল করুন
+Cancellation Reason,বাতিলের কারণ
+Cancel this bill and reverse the sale?,এই বিল বাতিল করে বিক্রির হিসাব ফিরিয়ে নেবেন?
+Enter a cancellation reason.,বাতিলের কারণ লিখুন।
+Cancellation reason: {0},বাতিলের কারণ: {0}
+Use the shop counter to submit this bill.,এই বিল চূড়ান্ত করতে দোকানের কাউন্টার ব্যবহার করুন।
+Use a regular BDT stock sale at the shop counter.,কাউন্টারে টাকায় সাধারণ পণ্য বিক্রি করুন।
+Choose the retail or wholesale BDT price list.,টাকায় খুচরা বা পাইকারি মূল্যতালিকা বেছে নিন।
+Select a registered customer for a credit sale.,বাকিতে বিক্রির জন্য নিবন্ধিত ক্রেতা বেছে নিন।
+Choose a payment method from this counter.,এই কাউন্টারের একটি পরিশোধ পদ্ধতি বেছে নিন।
+Use a positive quantity and the counter store.,শূন্যের বেশি পরিমাণ এবং কাউন্টারের গুদাম বেছে নিন।
+Ask a price approver to change this rate.,দর পরিবর্তনের জন্য অনুমোদনকারীর সাহায্য নিন।
+"Price override for {0}. List {1}, sold at {2}.","{0} এর দর পরিবর্তন হয়েছে। তালিকামূল্য {1}, বিক্রয়মূল্য {2}।"
+Choose a submitted counter bill.,কাউন্টারের একটি চূড়ান্ত বিল বেছে নিন।
+Ask a bill canceller to cancel this sale.,এই বিক্রি বাতিলের জন্য অনুমোদনকারীর সাহায্য নিন।
+New Invoice,নতুন বিক্রি
+Recent Orders,সাম্প্রতিক বিক্রি
+Hide Recent Orders,সাম্প্রতিক বিক্রি লুকান
+You have unsaved changes. Do you want to save the invoice?,পরে শেষ করার জন্য এই বিক্রি সংরক্ষণ করবেন?
+"Search by item code, serial number or barcode","পণ্যের নাম, SKU বা বারকোড দিয়ে খুঁজুন"
 Bike Shop,বাইকের যন্ত্রাংশের দোকান
 Sell,বিক্রি,Bike Shop
 Return,ফেরত,Bike Shop
@@ -12,7 +34,7 @@ Money,টাকা-পয়সা,Bike Shop
 Reports,প্রতিবেদন,Bike Shop
 Shop Settings,দোকানের সেটিংস
 Company,প্রতিষ্ঠান
-POS Profile,বিক্রয় কাউন্টারের প্রোফাইল
+POS Profile,বিক্রির কাউন্টার সেটআপ
 Return Approval,ফেরতের অনুমোদন
 Return Approval Amount,ফেরত অনুমোদনের টাকার সীমা
 Return Approval Age (Days),ফেরত অনুমোদনের সময়সীমা (দিন)
@@ -147,3 +169,82 @@ Language and Security Settings,ভাষা ও নিরাপত্তার �
 Shop Business,দোকানের ব্যবসা
 Choose a business that uses Bangladeshi taka (BDT).,বাংলাদেশি টাকা (BDT) ব্যবহার করে এমন একটি ব্যবসা বেছে নিন।
 Choose a checkout setup for this business.,এই ব্যবসার জন্য একটি বিক্রির কাউন্টার সেটআপ বেছে নিন।
+Contact Person,যোগাযোগের ব্যক্তি
+Contact person: {0},যোগাযোগের ব্যক্তি: {0}
+Enter a mobile number or email for the contact person.,যোগাযোগের ব্যক্তির মোবাইল নম্বর বা ইমেইল লিখুন।Point of Sale,বিক্রি
+Create POS Opening Entry,বিক্রির কাউন্টার খুলুন
+Opening Balance Details,কাউন্টার খোলার সময়ের টাকা
+Opening Amount,শুরুর টাকার পরিমাণ
+Mode of Payment,টাকা পরিশোধের পদ্ধতি
+Please add Mode of payments and opening balance details.,পরিশোধের পদ্ধতি বেছে নিন এবং শুরুর টাকার পরিমাণ লিখুন।
+POS Opening Entry,কাউন্টার খোলার হিসাব
+POS Closing Entry,কাউন্টার বন্ধের হিসাব
+Purchase Order,সরবরাহকারীর কাছে অর্ডার
+Sales Register,বিক্রির ইতিহাস
+General Ledger,হিসাবের ইতিহাস
+Supplier Group,সরবরাহকারীর বিভাগ
+Item,পণ্য
+Items,পণ্যসমূহ
+Item Code,পণ্যের কোড
+Item Name,পণ্যের নাম
+Item Group,পণ্যের বিভাগ
+Sales Invoice,বিল
+POS Invoice,কাউন্টারের বিল
+Purchase Receipt,মাল গ্রহণ
+Purchase Invoice,সরবরাহকারীর বিল
+Stock Reconciliation,মজুত গণনা
+Stock Entry,মজুত পরিবর্তন
+Warehouse,গুদাম
+Payment Entry,পরিশোধ
+Journal Entry,হিসাবের নথি
+Unpaid Bill,বাকি বিল
+Product,পণ্য
+Quantity,পরিমাণ
+Reason,কারণ
+Save Draft,খসড়া সংরক্ষণ করুন
+Customer Name,ক্রেতার নাম
+Mobile Number,মোবাইল নম্বর
+Email,ইমেইল
+Submit,জমা দিন
+Settings saved.,সেটিংস সংরক্ষণ করা হয়েছে।
+Phone,ফোন
+Shop Logo,দোকানের লোগো
+Save these business details?,ব্যবসার এই তথ্যগুলো সংরক্ষণ করবেন?
+Leave blank for no checkout tax.,বিক্রিতে কর না থাকলে খালি রাখুন।
+Change the tax for future sales?,পরবর্তী বিক্রির কর পরিবর্তন করবেন?
+Default Payment Method,সাধারণ পরিশোধ পদ্ধতি
+Change the default payment method?,সাধারণ পরিশোধ পদ্ধতি পরিবর্তন করবেন?
+Invite Staff,কর্মীকে আমন্ত্রণ জানান
+Staff Role,কর্মীর ভূমিকা
+Send an invitation with this access?,এই অনুমতি দিয়ে আমন্ত্রণ পাঠাবেন?
+Manage Payment Methods,পরিশোধ পদ্ধতি পরিচালনা
+Manage Sales Tax Rates,বিক্রির করের হার পরিচালনা
+Choose a checkout setup and save Settings first.,আগে কাউন্টার বেছে নিয়ে সেটিংস সংরক্ষণ করুন।
+Choose an active checkout setup for this business.,এই ব্যবসার একটি সক্রিয় কাউন্টার বেছে নিন।
+Choose an active sales tax rate for this business.,এই ব্যবসার সক্রিয় বিক্রয় কর বেছে নিন।
+Choose a payment method used at this counter.,এই কাউন্টারে ব্যবহৃত একটি পরিশোধ পদ্ধতি বেছে নিন।
+Choose Tax or Payment Methods in Settings.,সেটিংসে কর বা পরিশোধ পদ্ধতি বেছে নিন।
+Enter a name and choose a shop role.,নাম লিখুন এবং কর্মীর ভূমিকা বেছে নিন।
+This email already has an account. Open Staff Accounts to manage it.,এই ইমেইলের অ্যাকাউন্ট আছে। পরিবর্তন করতে কর্মীদের অ্যাকাউন্ট খুলুন।
+Choose a shop business that can record sales.,বিক্রি নথিভুক্ত করা যায় এমন একটি প্রতিষ্ঠান বেছে নিন।
+Cashier,ক্যাশিয়ার
+Shop Manager,দোকান ব্যবস্থাপক
+Inventory Manager,মজুত ব্যবস্থাপক
+Accountant,হিসাবরক্ষক
+Choose the shop warehouse.,দোকানের গুদাম বেছে নিন।
+Draft saved: {0},খসড়া সংরক্ষিত হয়েছে: {0}
+No transactions,কোনো লেনদেন নেই
+Show more,আরও দেখুন
+Make,নির্মাতা
+Model,মডেল
+
+Latest receipt cost per stock unit (BDT),প্রতি মজুত এককে সর্বশেষ গ্রহণমূল্য (টাকা)
+Ordered,অর্ডার করা হয়েছে
+Partially Received,আংশিক গ্রহণ করা হয়েছে
+Create the supplier bill from received goods.,গৃহীত পণ্য থেকে সরবরাহকারীর বিল তৈরি করুন।
+Receive these products from a supplier order.,সরবরাহকারীর অর্ডার থেকে এই পণ্যগুলি গ্রহণ করুন।
+Choose the original document before returning products.,পণ্য ফেরত দেওয়ার আগে মূল নথি নির্বাচন করুন।
+New supplier order,নতুন সরবরাহকারী অর্ডার
+Choose a delivery date and add a product.,সরবরাহের তারিখ বেছে একটি পণ্য যোগ করুন।
+"Choose a product, a positive quantity and a valid price.",পণ্য বেছে সঠিক পরিমাণ ও মূল্য লিখুন।
+Received,গৃহীত

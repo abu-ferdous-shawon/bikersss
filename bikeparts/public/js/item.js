@@ -87,17 +87,24 @@ async function showProductPrices(frm) {
 	];
 	const dialog = new frappe.ui.Dialog({
 		title: __("Set Product Prices"),
-		fields: tiers.map(([fieldname, label]) => ({
-			fieldname,
-			label,
-			fieldtype: "Currency",
-			options: "BDT",
-			default: current[fieldname],
-		})),
+		fields: [
+			{
+				fieldname: "receipt_cost",
+				label: __("Latest receipt cost per stock unit (BDT)"),
+				fieldtype: "Currency",
+				options: "BDT",
+				read_only: 1,
+				hidden: current.receipt_cost == null,
+				default: current.receipt_cost,
+			},
+			...tiers.map(([fieldname, label]) => ({
+				fieldname, label, fieldtype: "Currency", options: "BDT", default: current[fieldname],
+			})),
+		],
 		primary_action_label: __("Save Prices"),
 		async primary_action(values) {
 			const prices = Object.fromEntries(
-				Object.entries(values).filter(([, rate]) => rate != null && rate !== "")
+				tiers.map(([key]) => [key, values[key]]).filter(([, rate]) => rate != null && rate !== "")
 			);
 			dialog.disable_primary_action();
 			try {

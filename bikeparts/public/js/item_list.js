@@ -28,6 +28,12 @@
 						money("retail_price", __("Retail Price (BDT)")),
 						money("wholesale_price", __("Wholesale Price (BDT)")),
 					] : []),
+					{ fieldname: "image", label: __("Image"), fieldtype: "Attach Image" },
+					{ fieldname: "compatibility", label: __("Motorcycle Compatibility"), fieldtype: "Table",
+						fields: [
+							{ fieldname: "motorcycle_make", label: __("Make"), fieldtype: "Data", in_list_view: 1, reqd: 1 },
+							{ fieldname: "motorcycle_model", label: __("Model"), fieldtype: "Data", in_list_view: 1, reqd: 1 },
+						] },
 					{ fieldname: "minimum_stock", label: __("Minimum"), fieldtype: "Float" },
 				],
 				primary_action_label: __("Save Product"),

@@ -11,3 +11,32 @@
 | Customer | disabled | Keep | Archive without deleting | 0 |
 | Customer | customer_type | Hide | Mandatory, so defaulted | Individual |
 | Customer | All other fields | Hide | Not needed by shop features | Standard |
+### M1 Settings task dialogs
+
+| Standard record | Field | Keep/hide in dialog | Reason | Default |
+| --- | --- | --- | --- | --- |
+| Company | phone_no, email, company_logo | Keep | Edit the shop's contact details and logo | Existing company values |
+| Company | name | Hide | Settings already identifies the business | Shop Settings company |
+| POS Profile | taxes_and_charges | Keep | Select a company sales tax template or clear it for future checkout | Current template |
+| POS Payment Method | mode_of_payment, default | Keep | Pick one default among the counter's existing payment methods | Current default |
+| User | first_name, email, role_profiles | Keep | Invite a staff member with a shop role | Select the role in the dialog |
+| User | user_type, send_welcome_email | Hide | Create a Desk account and send the requested invitation | System User, enabled invitation |
+
+### M3 purchases
+
+| Record | Shop fields | Defaults and hidden fields |
+| --- | --- | --- |
+| Supplier order | Supplier, required-by date, products, quantities, rates and total | Shop company, BDT, shop buying list, counter store and today's required-by date. Rows inherit store and date. |
+| Goods received | Supplier order, products, accepted quantities, units, rates and store | ERPNext copies order lines and proposes the remaining quantities. |
+| Supplier bill | Receipt lines, supplier invoice number/date, amounts, tax and due date | ERPNext supplies company accounts and totals. Stock products require a receipt on ordinary bills and stock updating is blocked. |
+| All three documents | Keep accounting, tax, batch, serial and return fields for native review | Hide shipping terms, shipping rule, free-form contractual terms and optional print branding. |
+| Product prices | Latest receipt cost, read only, when available | Most recent submitted positive receipt line by posting date/time, then creation and line number. Base net rate divided by conversion factor gives BDT per stock unit before landed costs. |
+
+### M4a counter sales
+
+| Screen | Staff inputs | Defaults |
+| --- | --- | --- |
+| Sell | Customer, product search or scan, quantity, discount and optional sale price tier | Walk-in customer, Retail, customer-specific price list on selection, BDT and counter store. ERPNext supplies accounts, posting date and tax from the shop configuration. |
+| Payment | Amount for each selected method | Counter payment methods and configured default. A registered customer can leave a balance due. |
+| Recent Sales | Bill number, customer or status | Standard bill details and receipt preview. Drafts can be reopened. |
+| Cancel Bill | Required reason and confirmation | Available to Administrator and staff with Shop Bill Canceller and bill access. |
