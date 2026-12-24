@@ -36,7 +36,8 @@ class TestM1(IntegrationTestCase):
 		self.assertEqual((profile.currency, profile.customer), ("BDT", WALK_IN))
 		self.assertEqual(profile.company, shop.company)
 		self.assertTrue(profile.update_stock and profile.validate_stock_on_save)
-		self.assertFalse(profile.allow_partial_payment or profile.allow_rate_change or profile.allow_discount_change)
+		self.assertTrue(profile.allow_partial_payment and profile.allow_discount_change)
+		self.assertFalse(profile.allow_rate_change)
 		self.assertFalse(profile.taxes_and_charges)
 
 		modes = {row.mode_of_payment: row.default for row in profile.payments}
@@ -71,13 +72,14 @@ class TestM1(IntegrationTestCase):
 
 	def test_cashier_tiles_and_direct_permissions(self):
 		self.as_role(CASHIER)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["sell", "customers"])
 		self.assertEqual(get_page("point-of-sale").name, "point-of-sale")
 		self.assertEqual(get_page(HOME).name, HOME)
 		self.assertTrue(frappe.has_permission("Customer", "create"))
 		self.assertTrue(frappe.has_permission("Sales Invoice", "print"))
+		self.assertTrue(frappe.has_permission("Sales Invoice", "submit"))
 		for doctype, action in (
-			("Sales Invoice", "submit"), ("Sales Invoice", "cancel"), ("Sales Invoice", "export"),
+			("Sales Invoice", "cancel"), ("Sales Invoice", "export"),
 			("Sales Invoice", "delete"), ("Stock Entry", "write"), ("Purchase Order", "create"), ("Account", "read"),
 		):
 			self.assertFalse(frappe.has_permission(doctype, action))
@@ -103,7 +105,7 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"products", "stock", "buy", "customers", "suppliers",
+			"sell", "products", "stock", "buy", "customers", "suppliers",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))

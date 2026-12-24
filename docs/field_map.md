@@ -31,3 +31,12 @@
 | Supplier bill | Receipt lines, supplier invoice number/date, amounts, tax and due date | ERPNext supplies company accounts and totals. Stock products require a receipt on ordinary bills and stock updating is blocked. |
 | All three documents | Keep accounting, tax, batch, serial and return fields for native review | Hide shipping terms, shipping rule, free-form contractual terms and optional print branding. |
 | Product prices | Latest receipt cost, read only, when available | Most recent submitted positive receipt line by posting date/time, then creation and line number. Base net rate divided by conversion factor gives BDT per stock unit before landed costs. |
+
+### M4a counter sales
+
+| Screen | Staff inputs | Defaults |
+| --- | --- | --- |
+| Sell | Customer, product search or scan, quantity, discount and optional sale price tier | Walk-in customer, Retail, customer-specific price list on selection, BDT and counter store. ERPNext supplies accounts, posting date and tax from the shop configuration. |
+| Payment | Amount for each selected method | Counter payment methods and configured default. A registered customer can leave a balance due. |
+| Recent Sales | Bill number, customer or status | Standard bill details and receipt preview. Drafts can be reopened. |
+| Cancel Bill | Required reason and confirmation | Available to Administrator and staff with Shop Bill Canceller and bill access. |

@@ -1,4 +1,26 @@
 Bike Parts,বাইক পার্টস
+Choose Sale Prices,বিক্রয়মূল্য বেছে নিন
+Sale Prices,বিক্রয়মূল্য
+Cancel Bill,বিল বাতিল করুন
+Cancellation Reason,বাতিলের কারণ
+Cancel this bill and reverse the sale?,এই বিল বাতিল করে বিক্রির হিসাব ফিরিয়ে নেবেন?
+Enter a cancellation reason.,বাতিলের কারণ লিখুন।
+Cancellation reason: {0},বাতিলের কারণ: {0}
+Use the shop counter to submit this bill.,এই বিল চূড়ান্ত করতে দোকানের কাউন্টার ব্যবহার করুন।
+Use a regular BDT stock sale at the shop counter.,কাউন্টারে টাকায় সাধারণ পণ্য বিক্রি করুন।
+Choose the retail or wholesale BDT price list.,টাকায় খুচরা বা পাইকারি মূল্যতালিকা বেছে নিন।
+Select a registered customer for a credit sale.,বাকিতে বিক্রির জন্য নিবন্ধিত ক্রেতা বেছে নিন।
+Choose a payment method from this counter.,এই কাউন্টারের একটি পরিশোধ পদ্ধতি বেছে নিন।
+Use a positive quantity and the counter store.,শূন্যের বেশি পরিমাণ এবং কাউন্টারের গুদাম বেছে নিন।
+Ask a price approver to change this rate.,দর পরিবর্তনের জন্য অনুমোদনকারীর সাহায্য নিন।
+"Price override for {0}. List {1}, sold at {2}.","{0} এর দর পরিবর্তন হয়েছে। তালিকামূল্য {1}, বিক্রয়মূল্য {2}।"
+Choose a submitted counter bill.,কাউন্টারের একটি চূড়ান্ত বিল বেছে নিন।
+Ask a bill canceller to cancel this sale.,এই বিক্রি বাতিলের জন্য অনুমোদনকারীর সাহায্য নিন।
+New Invoice,নতুন বিক্রি
+Recent Orders,সাম্প্রতিক বিক্রি
+Hide Recent Orders,সাম্প্রতিক বিক্রি লুকান
+You have unsaved changes. Do you want to save the invoice?,পরে শেষ করার জন্য এই বিক্রি সংরক্ষণ করবেন?
+"Search by item code, serial number or barcode","পণ্যের নাম, SKU বা বারকোড দিয়ে খুঁজুন"
 Bike Shop,বাইকের যন্ত্রাংশের দোকান
 Sell,বিক্রি,Bike Shop
 Return,ফেরত,Bike Shop

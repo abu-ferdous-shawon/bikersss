@@ -53,6 +53,7 @@ app_license = "mit"
 
 # include js in doctype views
 doctype_js = {
+    "Sales Invoice": "public/js/counter_bill.js",
     "Purchase Order": "public/js/purchase_order.js",
     "Item": "public/js/item.js",
     "Customer": "public/js/customer.js",
@@ -305,6 +306,7 @@ after_install = [
     "bikeparts.setup.install",
     "bikeparts.inventory.install",
     "bikeparts.patches.install_purchases.execute",
+    "bikeparts.patches.install_counter.execute",
     "bikeparts.fields.apply",
     "bikeparts.wording.apply",
 ]
@@ -312,11 +314,23 @@ app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
+	"Sales Invoice": {
+		"before_submit": "bikeparts.counter.validate_sale",
+		"before_cancel": "bikeparts.counter.validate_cancellation",
+	},
 	"Purchase Order": {"before_validate": "bikeparts.purchases.prepare_order"},
 	"Purchase Receipt": {"before_submit": "bikeparts.purchases.validate_posting"},
 	"Purchase Invoice": {"before_submit": "bikeparts.purchases.validate_posting"},
-	"Customer": {"validate": "bikeparts.customers.validate_credit_limit"},
+	"Customer": {"validate": ["bikeparts.customers.validate_credit_limit", "bikeparts.counter.set_customer_price_list"]},
 	"Item": {"validate": "bikeparts.inventory.validate_item"},
 	"Stock Entry": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
 	"Stock Reconciliation": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
+}
+
+page_js = {"point-of-sale": "public/js/counter.js"}
+extend_doctype_class = {"Sales Invoice": ["bikeparts.counter.CounterPriceListMixin"]}
+override_whitelisted_methods = {
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_customer_recent_transactions": "bikeparts.counter.customer_sales",
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_past_order_list": "bikeparts.counter.past_sales",
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_pos_profile_data": "bikeparts.counter.get_profile",
 }

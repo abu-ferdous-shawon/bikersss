@@ -1,0 +1,143 @@
+from html import escape
+
+import frappe
+from frappe import _
+from frappe.utils import cint, flt
+from erpnext.selling.page.point_of_sale.point_of_sale import (
+	add_doctype_to_results, get_customer_recent_transactions, get_invoice_filters, get_past_order_list, get_pos_profile_data,
+)
+from erpnext.stock.get_item_details import get_price_list_rate_for
+
+from bikeparts.setup import PROFILE, RETAIL, WALK_IN, WHOLESALE
+from bikeparts.shop_roles import SELLING_ROLES
+
+OVERRIDE = "Shop Price Override"
+CANCEL = "Shop Bill Canceller"
+
+
+class CounterPriceListMixin:
+	def set_pos_fields(self, for_validate=False):
+		# ERPNext reapplies the customer default while validating an existing cart.
+		tier = self.selling_price_list
+		profile = super().set_pos_fields(for_validate)
+		if for_validate and is_counter_bill(self) and tier in (RETAIL, WHOLESALE):
+			self.selling_price_list = tier
+		return profile
+
+
+def allowed(role):
+	return frappe.session.user == "Administrator" or role in frappe.get_roles()
+
+
+@frappe.whitelist()
+def get_profile(pos_profile):
+	profile = get_pos_profile_data(pos_profile)
+	if pos_profile == PROFILE:
+		profile.allow_rate_change = int(allowed(OVERRIDE))
+	return profile
+
+
+@frappe.whitelist()
+def past_sales(search_term, status, limit=20):
+	if not set(SELLING_ROLES).intersection(frappe.get_roles()) and frappe.session.user != "Administrator":
+		return get_past_order_list(search_term, status, limit)
+	filters = get_invoice_filters("Sales Invoice", status)
+	if status == "Return":
+		return []
+	if status == "Paid":
+		filters["outstanding_amount"] = 0
+	filters.update(pos_profile=PROFILE, is_return=0)
+	rows = frappe.get_list(
+		"Sales Invoice", filters=filters,
+		or_filters={field: ["like", f"%{search_term}%"] for field in ("name", "customer", "customer_name")} if search_term else None,
+		fields=["name", "grand_total", "currency", "customer", "customer_name", "posting_time", "posting_date"],
+		order_by="posting_date desc, posting_time desc", page_length=max(1, min(cint(limit), 100)),
+	)
+	return add_doctype_to_results("Sales Invoice", rows)
+
+
+@frappe.whitelist()
+def customer_sales(customer):
+	if not set(SELLING_ROLES).intersection(frappe.get_roles()) and frappe.session.user != "Administrator":
+		return get_customer_recent_transactions(customer)
+	return frappe.get_list(
+		"Sales Invoice", filters={"customer": customer, "pos_profile": PROFILE, "is_pos": 1, "docstatus": 1},
+		fields=["name", "grand_total", "status", "posting_date", "posting_time", "currency"],
+		order_by="posting_date desc, posting_time desc", page_length=20,
+	)
+
+
+def set_customer_price_list(doc, method=None):
+	if doc.customer_group in (RETAIL, WHOLESALE) and doc.default_price_list in (None, "", RETAIL, WHOLESALE):
+		doc.default_price_list = doc.customer_group
+
+
+def is_counter_bill(doc):
+	return doc.is_pos and doc.pos_profile == PROFILE
+
+
+def validate_sale(doc, method=None):
+	if not is_counter_bill(doc):
+		if set(SELLING_ROLES).intersection(frappe.get_roles()) and not allowed("System Manager"):
+			frappe.throw(_("Use the shop counter to submit this bill."), frappe.PermissionError)
+		return
+	profile = frappe.get_cached_doc("POS Profile", PROFILE)
+	if doc.is_return or doc.company != profile.company or not doc.update_stock or doc.currency != "BDT":
+		frappe.throw(_("Use a regular BDT stock sale at the shop counter."))
+	if doc.selling_price_list not in (RETAIL, WHOLESALE) or doc.conversion_rate != 1 or doc.plc_conversion_rate != 1:
+		frappe.throw(_("Choose the retail or wholesale BDT price list."))
+	total = doc.rounded_total or doc.grand_total
+	unpaid = max(flt(doc.outstanding_amount), flt(total - doc.paid_amount + flt(doc.change_amount)))
+	if doc.customer in (WALK_IN, profile.customer) and flt(unpaid, doc.precision("paid_amount")) > 0:
+		frappe.throw(_("Select a registered customer for a credit sale."))
+	modes = {row.mode_of_payment for row in profile.payments}
+	if any(row.amount < 0 or row.mode_of_payment not in modes for row in doc.payments):
+		frappe.throw(_("Choose a payment method from this counter."))
+	for row in doc.items:
+		if row.qty <= 0 or row.warehouse != profile.warehouse or row.rate < 0:
+			frappe.throw(_("Use a positive quantity and the counter store."))
+		check_rate(doc, row)
+
+
+def check_rate(doc, row):
+	ctx = frappe._dict(
+		price_list=doc.selling_price_list, customer=doc.customer, transaction_date=doc.posting_date,
+		qty=row.qty, uom=row.uom, stock_uom=row.stock_uom, conversion_factor=row.conversion_factor,
+		batch_no=row.batch_no, ignore_party=True,
+	)
+	list_rate = get_price_list_rate_for(ctx, row.item_code)
+	precision = row.precision("rate")
+	discount = flt(row.discount_percentage)
+	expected = flt(flt(list_rate) * (1 - discount / 100), precision)
+	if (list_rate is not None and 0 <= discount <= 100
+		and flt(row.price_list_rate, precision) == flt(list_rate, precision)
+		and flt(row.rate, precision) == expected):
+		return
+	if not allowed(OVERRIDE):
+		frappe.throw(_("Ask a price approver to change this rate."), frappe.PermissionError)
+	doc.add_comment("Info", _("Price override for {0}. List {1}, sold at {2}.").format(
+		escape(row.item_code), list_rate if list_rate is not None else "—", row.rate,
+	))
+
+
+def validate_cancellation(doc, method=None):
+	if not is_counter_bill(doc):
+		if CANCEL in frappe.get_roles() and not allowed("System Manager"):
+			frappe.throw(_("Choose a submitted counter bill."), frappe.PermissionError)
+		return
+	if not allowed(CANCEL):
+		frappe.throw(_("Ask a bill canceller to cancel this sale."), frappe.PermissionError)
+	reason = (doc.flags.get("counter_cancel_reason") or "").strip()
+	if not reason:
+		frappe.throw(_("Enter a cancellation reason."))
+	doc.add_comment("Info", _("Cancellation reason: {0}").format(escape(reason)))
+
+
+@frappe.whitelist(methods=["POST"])
+def cancel_bill(name: str, reason: str):
+	doc = frappe.get_doc("Sales Invoice", name, for_update=True)
+	doc.check_permission("cancel")
+	if not is_counter_bill(doc) or doc.is_return or doc.docstatus != 1:
+		frappe.throw(_("Choose a submitted counter bill."))
+	doc.flags.counter_cancel_reason = reason
+	doc.cancel()

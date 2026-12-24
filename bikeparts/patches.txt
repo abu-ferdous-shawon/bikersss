@@ -13,3 +13,4 @@ bikeparts.patches.apply_shop_lists
 bikeparts.patches.apply_shop_fields #2
 bikeparts.patches.grant_manager_stock_access
 bikeparts.patches.install_purchases
+bikeparts.patches.install_counter

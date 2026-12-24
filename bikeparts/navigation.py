@@ -16,6 +16,7 @@ def get_tiles():
 	return [
 		{"id": key, "route": route}
 		for key, allowed, route in (
+			("sell", SELLING_ROLES, ["point-of-sale"]),
 			("products", (MANAGER, STOCK), ["List", "Item"]),
 			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
 			("buy", (MANAGER, STOCK), ["List", "Purchase Order"]),
@@ -28,6 +29,8 @@ def get_tiles():
 
 
 def can_open_route(route):
+	if route == ["point-of-sale"] and not frappe.has_permission("Sales Invoice", "submit"):
+		return False
 	if route[0] == "Form":
 		return frappe.has_permission(route[1], "read")
 	if route[0] == "List":

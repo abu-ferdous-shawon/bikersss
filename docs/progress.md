@@ -1,5 +1,11 @@
 # Milestone progress
 
+## M4a counter sales · implementation awaiting verification
+
+The Sell tile opens ERPNext POS for Administrator, Shop Manager and Cashier. The counter uses the existing stock-updating Sales Invoice, payment methods and draft workflow. The implementation enables split tender, discounts and registered-customer credit. Customer pricing follows the shop tier, with a price-list choice at checkout. Authorized rate overrides and reasoned cancellations add entries to the bill timeline. Shop Price Override and Shop Bill Canceller are individually assignable permissions.
+
+The M4a patch, fresh-install hook and affected tests are in the app. Migration, asset build, integration tests, fresh installation and manual acceptance are pending. No browser automation was used.
+
 ## M3 purchases · 24 December 2026
 
 Buy opens supplier orders for Administrator, Shop Manager and Inventory Manager. Managers order and bill. Inventory staff receive ordered products and can return them. The order list shows Draft, Ordered, Partially Received, Received or Cancelled and preserves ERPNext's hold and closure indicators. Stock bills require received goods. The price editor shows the latest eligible receipt cost in BDT per stock unit, separately from the editable buying price.
@@ -50,7 +56,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
 | 4 | Dashboard | M6 | Pending implementation. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
-| 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
+| 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
 | 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |

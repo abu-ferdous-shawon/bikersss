@@ -27,6 +27,11 @@ WORDS = {
     "POS Closing Entry": "Counter Closing",
     "Purchase Order": "Supplier Order",
     "Sales Register": "Sales History",
+    "New Invoice": "New Sale",
+    "Recent Orders": "Recent Sales",
+    "Hide Recent Orders": "Hide Recent Sales",
+    "You have unsaved changes. Do you want to save the invoice?": "Save this sale to finish later?",
+    "Search by item code, serial number or barcode": "Search by product name, SKU or barcode",
     "General Ledger": "Account History",
     "Supplier Group": "Supplier Category",
 }

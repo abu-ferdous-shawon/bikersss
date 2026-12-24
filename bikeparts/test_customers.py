@@ -35,6 +35,7 @@ class TestCustomers(IntegrationTestCase):
 		name = f"Wholesale Test {frappe.generate_hash(length=8)}"
 		customer = frappe.get_doc("Customer", register_customer(name, "wholesale", credit_limit=5000))
 		self.assertEqual(customer.customer_group, WHOLESALE)
+		self.assertEqual(customer.default_price_list, WHOLESALE)
 		self.assertEqual(customer.credit_limits[0].credit_limit, 5000)
 		self.assertEqual(customer.credit_limits[0].company, frappe.db.get_single_value("Shop Settings", "company"))
 
