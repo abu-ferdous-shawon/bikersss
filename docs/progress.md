@@ -1,5 +1,19 @@
 # Milestone progress
 
+## M4b counter returns
+
+Migration and the app asset build passed on `bike_parts.skl`. All seven counter tests and eleven M1 navigation/settings tests passed. The return checks include a damaged partial cash refund with stock and GL entries, stale quantity rejection, a registered customer's credit balance, direct submission rejection, Shop Manager submission, and both approval boundaries.
+
+Return opens submitted counter bills for Administrator, Shop Manager and Cashier. Return Goods maps the selected original rows to an ERPNext credit note. Staff choose quantities, damaged or resellable condition, refund method and reason. The dialog shows the calculated refund before submission. Cash pays through the company cash account. Customer Credit applies to the registered customer's receivable. A Shop Manager or Administrator submits exceptions from the original bill. Return History lists the linked notes.
+
+**Manual acceptance on the development site**
+
+1. Repeat these checks in English and Bangla at desktop and mobile widths. As Cashier, go to **Bike Shop → Return**, find a paid test bill with two units and open **Return Goods**.
+2. Enter one unit, select **Damaged Goods**, choose **Cash** and a reason, then **Review Refund**. Decline once and check that history is empty. Confirm the return and verify that one unit moved to Shop Damaged and cash decreased by the confirmed amount.
+3. Reopen the original bill and check **Return History**. Return the remaining unit as resellable. On a registered customer's unpaid test bill, choose **Customer Credit** and check the lower outstanding balance.
+4. As Cashier, attempt a return above the configured amount or age. As Shop Manager and then Administrator, open separate qualifying test bills and submit their returns. With default settings, BDT 5,000 and seven days are inclusive cashier boundaries.
+5. As Inventory Manager and Accountant, verify the home page omits Return. Review fresh installation and tracked serial/batch goods separately. No automated browser checks were run.
+
 ## M4a counter sales · implementation awaiting verification
 
 The Sell tile opens ERPNext POS for Administrator, Shop Manager and Cashier. The counter uses the existing stock-updating Sales Invoice, payment methods and draft workflow. The implementation enables split tender, discounts and registered-customer credit. Customer pricing follows the shop tier, with a price-list choice at checkout. Authorized rate overrides and reasoned cancellations add entries to the bill timeline. Shop Price Override and Shop Bill Canceller are individually assignable permissions.
@@ -57,7 +71,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 4 | Dashboard | M6 | Pending implementation. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
-| 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
+| 7 | Sales returns | M4b | Implemented. Desk and fresh-site acceptance pending. |
 | 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |

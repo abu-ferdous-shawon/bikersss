@@ -77,6 +77,10 @@ def is_counter_bill(doc):
 
 
 def validate_sale(doc, method=None):
+	if doc.is_return and (is_counter_bill(doc) or (doc.return_against and
+		frappe.db.get_value("Sales Invoice", doc.return_against, "pos_profile") == PROFILE)):
+		from bikeparts.returns import validate_return
+		return validate_return(doc)
 	if not is_counter_bill(doc):
 		if set(SELLING_ROLES).intersection(frappe.get_roles()) and not allowed("System Manager"):
 			frappe.throw(_("Use the shop counter to submit this bill."), frappe.PermissionError)

@@ -1,3 +1,7 @@
+### M4b counter returns
+
+Return Goods shows the remaining quantity for each original bill row, quantity to return, damaged checkbox, refund method and reason. Cash is the default. Other reasons require details. The submitted Sales Invoice stores the reason and refund method as read-only fields. The server supplies the customer, original row link, price, warehouse and cash account.
+
 | DocType | Field | Keep/hide | Reason | Default |
 |---|---|---|---|---|
 | Item | item_name, item_code, item_group, stock_uom, brand | Keep | Product identity | Products, Nos in Add Product |

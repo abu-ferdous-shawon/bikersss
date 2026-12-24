@@ -15,3 +15,4 @@ bikeparts.patches.grant_manager_stock_access
 bikeparts.patches.install_purchases
 bikeparts.patches.install_counter
 bikeparts.patches.grant_counter_closing
+bikeparts.patches.install_returns

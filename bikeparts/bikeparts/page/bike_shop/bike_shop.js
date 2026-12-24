@@ -45,7 +45,7 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	if (!tiles.length) grid.text(__("Ask your administrator to give you access to the shop."));
 	for (const { id, route } of tiles) {
 		tile(...actions[id], () => {
-			if (id === "return") frappe.route_options = { docstatus: 1, is_return: 0 };
+			if (id === "return") frappe.route_options = { docstatus: 1, is_return: 0, pos_profile: "Bike Parts Counter" };
 			frappe.set_route(route);
 		});
 	}

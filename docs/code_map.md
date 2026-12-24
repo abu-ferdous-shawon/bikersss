@@ -1,4 +1,15 @@
-# M4a code map
+# M4 code map
+
+The M4b return flow uses the following files.
+
+| File | Responsibility |
+| --- | --- |
+| `bikeparts/returns.py`, `bikeparts/counter.py` | Build a credit note from the submitted sale, check permissions, quantities and approval limits, and guard direct submission. |
+| `bikeparts/patches/install_returns.py`, `bikeparts/patches.txt`, `bikeparts/hooks.py` | Install the reason and refund method fields on existing and fresh sites. |
+| `bikeparts/navigation.py`, `bikeparts/bikeparts/page/bike_shop/bike_shop.js` | Open submitted counter bills from the role-filtered Return tile. |
+| `bikeparts/public/js/counter_bill.js`, `bikeparts/translations/bn.csv` | Show return quantities, condition, reason, refund preview and linked history in Desk. |
+| `bikeparts/test_counter.py`, `bikeparts/test_m1.py` | Exercise refunds, damaged stock, stale submissions, manager approval and tile permissions. |
+| `docs/field_map.md`, `docs/progress.md` | Record return fields and the manual acceptance check. |
 
 | File | Responsibility |
 | --- | --- |

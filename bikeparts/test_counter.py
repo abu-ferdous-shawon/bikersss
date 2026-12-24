@@ -4,12 +4,14 @@ import frappe
 from erpnext.selling.page.point_of_sale.point_of_sale import create_opening_voucher
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from frappe.tests import IntegrationTestCase
-from frappe.utils import today
+from frappe.utils import add_days, today
 
 from bikeparts.catalog import add_product
 from bikeparts.counter import cancel_bill, get_profile, past_sales
 from bikeparts.customers import register_customer
 from bikeparts.pricing import save_product_prices
+from bikeparts.returns import options, prepare
+from bikeparts.inventory import damaged_warehouse
 from bikeparts.setup import PROFILE, RETAIL, WALK_IN, WHOLESALE
 from bikeparts.shop_roles import CASHIER
 
@@ -97,3 +99,53 @@ class TestCounter(IntegrationTestCase):
 			row.closing_amount = row.expected_amount
 		closing.insert().submit()
 		self.assertEqual(closing.docstatus, 1)
+
+	def test_partial_damaged_cash_return(self):
+		doc = self.bill(cash=200, mobile=0)
+		doc.items[0].qty = 2
+		doc.save().submit()
+		line = dict(options(doc.name)[0], qty=1, damaged=True)
+		args = (doc.name, frappe.as_json([line]), "Broken", "Cash")
+		self.assertEqual(prepare(*args), 100)
+		note = frappe.get_doc("Sales Invoice", prepare(*args, post=True))
+		self.assertEqual(note.shop_return_reason, "Broken")
+		self.assertEqual(note.paid_amount, -100)
+		self.assertEqual(note.items[0].warehouse, damaged_warehouse(doc.company))
+		self.assertEqual(frappe.db.get_value("Stock Ledger Entry", {"voucher_no": note.name}, "actual_qty"), 1)
+		self.assertEqual(frappe.db.get_value("GL Entry", {"voucher_no": note.name,
+			"account": note.payments[0].account, "is_cancelled": 0}, "credit"), 100)
+		with self.assertRaises(frappe.ValidationError):
+			prepare(*args, post=True)
+		self.assertEqual(options(doc.name)[0]["available"], 1)
+
+	def test_return_age_and_amount_boundaries(self):
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		doc = self.bill().submit()
+		with self.assertRaisesRegex(frappe.ValidationError, "Return Goods"):
+			make_return_doc("Sales Invoice", doc.name).insert().submit()
+		args = (doc.name, [dict(options(doc.name)[0], qty=1)], "Wrong part", "Cash")
+		with patch("bikeparts.returns.approval_limits", return_value=(100, 7)):
+			with patch("bikeparts.returns.today", return_value=add_days(doc.posting_date, 8)):
+				with self.assertRaises(frappe.PermissionError):
+					prepare(*args, post=True)
+			with patch("bikeparts.returns.today", return_value=add_days(doc.posting_date, 7)):
+				self.assertTrue(prepare(*args, post=True))
+
+	def test_manager_approval_and_credit_return(self):
+		customer = register_customer(f"Return {frappe.generate_hash(length=10)}", "retail")
+		doc = self.bill(customer=customer, cash=25, mobile=0).submit()
+		line = dict(options(doc.name)[0], qty=1)
+		with self.assertRaises(frappe.ValidationError):
+			prepare(doc.name, [line], "Wrong part", "Cash", post=True)
+		args = (doc.name, [line], "Wrong part", "Customer Credit")
+		with patch("bikeparts.returns.approval_limits", return_value=(99, 7)):
+			with self.assertRaises(frappe.PermissionError):
+				prepare(*args, post=True)
+			frappe.set_user("Administrator")
+			manager = frappe.get_doc(doctype="User", email=f"manager-{frappe.generate_hash(length=8)}@example.invalid",
+				first_name="Return Manager", send_welcome_email=0, roles=[{"role": "Shop Manager"}]).insert()
+			frappe.set_user(manager.name)
+			note = frappe.get_doc("Sales Invoice", prepare(*args, post=True))
+		self.assertEqual(note.paid_amount, 0)
+		self.assertEqual(doc.reload().outstanding_amount, -25)

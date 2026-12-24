@@ -1,5 +1,13 @@
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
+		if (frm.doc.docstatus === 1 && frm.doc.is_pos && !frm.doc.is_return &&
+			frm.doc.pos_profile === "Bike Parts Counter" && frappe.boot.bikeparts_tiles?.some(t => t.id === "return")) {
+			frm.add_custom_button(__("Return Goods"), () => open_shop_return(frm.doc.name));
+			frm.add_custom_button(__("Return History"), () => {
+				frappe.route_options = {return_against: frm.doc.name, is_return: 1};
+				frappe.set_route("List", "Sales Invoice");
+			});
+		}
 		if (frm.doc.docstatus !== 1 || !frm.doc.is_pos || frm.doc.is_return ||
 			frm.doc.pos_profile !== "Bike Parts Counter" ||
 			!(frappe.session.user === "Administrator" || frappe.user.has_role("Shop Bill Canceller"))) return;
@@ -12,3 +20,35 @@ frappe.ui.form.on("Sales Invoice", {
 		});
 	},
 });
+
+async function open_shop_return(name) {
+	const method = "bikeparts.returns.";
+	const rows = await frappe.xcall(method + "options", {name});
+	if (!rows.length) return frappe.msgprint(__("All goods have been returned."));
+	const fields = rows.flatMap((row, i) => [
+		{fieldtype: "Float", fieldname: "qty_" + i, label: __("{0} · up to {1}", [
+			frappe.utils.escape_html(row.product + " (" + row.code + ")"),
+			frappe.utils.escape_html(row.available + " " + __(row.uom)),
+		])},
+		{fieldtype: "Check", fieldname: "damaged_" + i, label: __("Damaged Goods")},
+	]);
+	fields.push({fieldtype: "Select", fieldname: "refund", label: __("Refund Method"),
+		options: ["Cash", "Customer Credit"], reqd: 1},
+		{fieldtype: "Select", fieldname: "reason", label: __("Return Reason"),
+			options: ["", __("Wrong Part"), __("Damaged Goods"), __("Other")], reqd: 1},
+		{fieldtype: "Small Text", fieldname: "detail", label: __("Reason Details"),
+			depends_on: doc => doc.reason === __("Other"), mandatory_depends_on: doc => doc.reason === __("Other")});
+	const dialog = new frappe.ui.Dialog({title: __("Return Goods"), fields,
+		primary_action_label: __("Review Refund"), async primary_action(values) {
+			const lines = rows.map((row, i) => ({row: row.row, available: row.available,
+				qty: values["qty_" + i], damaged: values["damaged_" + i]})).filter(row => row.qty);
+			const args = {name, lines, refund: values.refund, reason: values.reason === __("Other") ? values.detail : values.reason};
+			const amount = await frappe.xcall(method + "prepare", args);
+			frappe.confirm(__("Submit this return for BDT {0}?", [amount]), async () => {
+				const result = await frappe.xcall(method + "prepare", {...args, post: true});
+				dialog.hide();
+				frappe.set_route("Form", "Sales Invoice", result);
+			});
+		}});
+	dialog.show();
+}

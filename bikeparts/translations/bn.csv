@@ -249,3 +249,25 @@ New supplier order,নতুন সরবরাহকারী অর্ডা�
 Choose a delivery date and add a product.,সরবরাহের তারিখ বেছে একটি পণ্য যোগ করুন।
 "Choose a product, a positive quantity and a valid price.",পণ্য বেছে সঠিক পরিমাণ ও মূল্য লিখুন।
 Received,গৃহীত
+Return Goods,পণ্য ফেরত দিন
+Wrong Part,ভুল যন্ত্রাংশ
+Reason Details,কারণের বিবরণ
+Return History,ফেরতের ইতিহাস
+All goods have been returned.,সব পণ্য ফেরত দেওয়া হয়েছে।
+{0} · up to {1},{0} · সর্বোচ্চ {1}
+Damaged Goods,ক্ষতিগ্রস্ত পণ্য
+Refund Method,ফেরতের পদ্ধতি
+Customer Credit,ক্রেতার হিসাবে জমা
+Return Reason,ফেরতের কারণ
+Review Refund,ফেরতের টাকা যাচাই করুন
+Submit this return for BDT {0}?,{0} টাকা মূল্যের এই ফেরত নিশ্চিত করবেন?
+Ask a cashier to open the return.,ফেরত শুরু করতে ক্যাশিয়ারকে বলুন।
+Choose a refund method and enter a return reason.,ফেরতের পদ্ধতি বেছে কারণ লিখুন।
+Choose cash for a walk-in customer.,অনিবন্ধিত ক্রেতার জন্য নগদ বেছে নিন।
+Reopen the return and check the remaining quantities.,ফেরত আবার খুলে অবশিষ্ট পরিমাণ যাচাই করুন।
+Set up the damaged warehouse first.,আগে ক্ষতিগ্রস্ত পণ্যের গুদাম নির্ধারণ করুন।
+Enter a quantity to return.,ফেরতের পরিমাণ লিখুন।
+Check the refund amount.,ফেরতের টাকা যাচাই করুন।
+Use customer credit for unpaid goods.,বকেয়া পণ্যের মূল্য ক্রেতার হিসাবে জমা দিন।
+Ask a shop manager to submit this return.,ফেরতটি নিশ্চিত করতে দোকানের ম্যানেজারকে বলুন।
+Open the original counter bill and choose Return Goods.,মূল কাউন্টার বিল খুলে পণ্য ফেরত দিন বেছে নিন।
