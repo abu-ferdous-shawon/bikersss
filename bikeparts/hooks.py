@@ -309,6 +309,7 @@ after_install = [
     "bikeparts.patches.install_counter.execute",
     "bikeparts.fields.apply",
     "bikeparts.wording.apply",
+    "bikeparts.patches.grant_counter_closing.execute",
 ]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]

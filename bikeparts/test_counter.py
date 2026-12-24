@@ -1,5 +1,5 @@
 from unittest.mock import patch
-
+from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import make_closing_entry_from_opening
 import frappe
 from erpnext.selling.page.point_of_sale.point_of_sale import create_opening_voucher
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
@@ -88,3 +88,12 @@ class TestCounter(IntegrationTestCase):
 		doc.submit()
 		self.assertEqual(doc.reload().selling_price_list, WHOLESALE)
 		self.assertEqual(doc.outstanding_amount, 47)
+
+	def test_cashier_can_close_the_counter(self):
+		self.bill().submit()
+		name = frappe.db.get_value("POS Opening Entry", {"pos_profile": self.profile.name, "status": "Open"})
+		closing = make_closing_entry_from_opening(frappe.get_doc("POS Opening Entry", name))
+		for row in closing.payment_reconciliation:
+			row.closing_amount = row.expected_amount
+		closing.insert().submit()
+		self.assertEqual(closing.docstatus, 1)

@@ -150,3 +150,9 @@ The 23 integration tests passed. Customer tests cover cashier registration with 
 Supplier and customer invoice histories now open compact, paged dialogs. Count, damage and loss stay on the stock screen after saving a draft. Posting checks the shop warehouse, quantity and reason. Add Product includes the image reference and motorcycle rows in the product transaction. Frappe uploads the selected file separately before saving. Customer mobile search uses the existing list filter and standard POS Customer link search.
 
 Migration and app build succeeded on bike_parts.skl. All 31 app tests passed, including supplier registration permissions, role navigation, stock posting, product image reference and compatibility, and customer mobile lookup. Desktop/mobile browser checks across roles and languages remain pending.
+
+## M4a counter sales · 24 December 2026
+
+Added counter closing permission for Cashier and Shop Manager (patch grant_counter_closing) and fixed a joined row in bn.csv. Migration, build, the counter, M1 and customer tests, and the closing and wholesale checks passed on bike_parts.skl. Fresh-site installation is pending. Cashier discounts are not yet capped.
+
+
