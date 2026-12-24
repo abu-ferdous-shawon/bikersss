@@ -28,9 +28,12 @@ class TestCatalog(IntegrationTestCase):
 		sku = f"TEST-CATALOG-{frappe.generate_hash(length=8)}"
 		brand = frappe.get_doc(doctype="Brand", brand=f"Test Brand {sku}").insert().name
 		self.sign_in_as(STOCK)
-		name = add_product(f" {sku} ", " Test Brake Pad ", "Products", "Nos", brand)
+		name = add_product(f" {sku} ", " Test Brake Pad ", "Products", "Nos", brand,
+			image="/files/pad.jpg", compatibility=[{"motorcycle_make": "Test", "motorcycle_model": "125"}])
 
 		item = frappe.get_doc("Item", name)
+		self.assertEqual(item.image, "/files/pad.jpg")
+		self.assertEqual(item.custom_motorcycle_compatibility[0].motorcycle_model, "125")
 		self.assertEqual((item.name, item.item_code, item.item_name), (sku, sku, "Test Brake Pad"))
 		self.assertEqual((item.item_group, item.stock_uom, item.brand), ("Products", "Nos", brand))
 		self.assertTrue(item.is_stock_item and item.is_purchase_item and item.is_sales_item)

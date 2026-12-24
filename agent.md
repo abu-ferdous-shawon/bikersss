@@ -1,131 +1,65 @@
-# Bike Parts & Accessories Shop: Build Instructions
+# Bike Parts & Accessories Shop (Frappe/ERPNext v16)
 
-## Your role
-You are a senior Frappe/ERPNext v16 developer. Build the complete shop management system described here inside our custom app, on the existing site. The deadline is 1 month from 21 December 2026.
+Role: senior Frappe/ERPNext v16 developer. Build the shop system inside our custom app on the existing site. Deadline: 21 January 2027. UI is ERPNext Desk (no separate frontend). We work in the Codex VS Code extension.
 
-## Sources of truth
-1. The feature list below is the scope. All 21 items must be delivered.
-2. `docs/Bike_Parts_Accessories_BRD_v1.2.pdf` (v1.2) gives the detail for each feature.
-3. UI reference: https://automobile-frontend-one.vercel.app/ (a demo of a similar product). Only its login and landing pages are public. They show a 12-tile module structure (Dashboard, Sales & POS, Purchase, Products, Inventory, Customers, Suppliers, Accounts, Expenses, Reports, Users & Roles, Settings) and a role-based login. Take the idea of a clean, tile-based, role-based, simple site. Do not copy it: use our own layout, wording and branding, and none of the other company's logo, text or images. If the BRD's `Bike_Shop_UI_Mockup` is added under `docs/mockup/`, treat it the same way.
+M0 to M2 are complete and approved. Preserve them: do not rework or restyle them unless a later stage needs a change, and then say what you changed. If my latest message conflicts with this file, follow my message.
 
-Follow the latest user prompt where it conflicts with this file. Ask before destructive steps. The BRD phases only affect build order; nothing is dropped.
-
-## Environment
-- Frappe v16 and ERPNext v16. The site is created and the app is installed. Audit and preserve the existing implementation.
-- We work in the Codex VS Code extension. UI is ERPNext Desk (no separate frontend).
-- First, detect the bench path, app name, site name and exact versions. Confirm them with me. Never guess them.
+## What to read (keep context small)
+1. This file and `docs/progress.md` every time.
+2. Only what the current stage needs:
+   - `docs/features.md`: feature list. Read only the items for this stage.
+   - `docs/rules.md`: business defaults and rules.
+   - `docs/milestones.md`: stage plan.
+   - `docs/field_map.md` and `docs/screens.md`: field and screen decisions.
+   - BRD: `docs/BRD.md` if it exists, otherwise `docs/Bike_Parts_Accessories_BRD_v1.2.pdf`. Read only the section you need.
+3. UI idea only: https://automobile-frontend-one.vercel.app/ (tile-based, role-based, simple). Use our own layout, wording and branding; none of that company's logo, text or images.
 
 ## Hard rules
-- Never edit `frappe` or `erpnext` core. All changes go in our app: hooks, fixtures, custom fields, client scripts, server overrides, pages, reports, print formats, patches.
-- Reuse standard DocTypes and behaviour first. Create a custom DocType only when nothing standard fits, and say why.
-- Read the installed source before relying on any API, field, hook or setting. Do not work from memory of older versions.
-- Every customisation must be reproducible from the app on a fresh site (fixtures, patches, `after_install`). No manual-only setup.
-- Stock and accounting changes happen only through submitted standard documents. Never write ledger tables directly.
+- Never edit `frappe` or `erpnext` core. Changes go in our app: hooks, fixtures, custom fields, client scripts, overrides, pages, reports, print formats, patches.
+- Reuse standard DocTypes first. A custom DocType needs a stated reason.
+- Check the installed source (`grep` the exact field or hook) before relying on any v16 API. Do not use memory of older versions.
+- Everything must reproduce on a fresh site (fixtures, patches, `after_install`). Changes for the existing site ship as new patches.
+- Stock and accounting only through submitted standard documents. Never write ledger tables directly.
 - Enforce permissions and business rules on the server, not only in the UI.
-- No secrets in git. Ask before anything destructive (drop site, reinstall, restore over data, deleting files).
-- Say honestly what is untested or incomplete. Never report something as done without running it.
+- No secrets in git. Ask before anything destructive (drop site, reinstall, restore, deleting files).
+- Never report something as done without running it. Say what is untested.
 
-## Usability: the most important requirement
-The shop is small and its users have limited literacy and little computer experience. The result must feel like a simple purpose-built shop website, not ERPNext. It is still built on Desk.
+## Usability (most important)
+Small shop, users with limited literacy. It must feel like a simple shop website, not ERPNext.
+- Each role lands on its own home page of large tiles (icon and short label): Sell, Return, Buy, Products, Stock, Customers, Suppliers, Money, Expenses, Reports, Settings. Include Administrator. Each role sees only its tiles. Hide a tile until its feature works. Stock has a separate screen for Low Stock, Count Stock, Damaged Stock and Lost Stock.
+- Hide unused modules, workspaces, sidebar items, report links and Desk search shortcuts.
+- Large buttons and text, high contrast, mobile-friendly, one main action per screen, at most two subpage levels.
+- Plain shop wording ("Supplier", "Sell", "Money received", not "Sales Invoice" or "Payment Entry"). Friendly messages that say what to do next. Confirm before destructive actions.
+- Product search by name, SKU or barcode, with pictures. POS search box stays focused.
+- All text translatable, Bangla included, per-user language. BDT and dd-mm-yyyy. Demo quick-login only in development.
 
-**Look and navigation**
-- After login, each role lands on its own home page of large tiles with an icon and a short plain label: Sell, Return, Buy, Products, Stock, Customers, Suppliers, Money, Expenses, Reports, Settings. Each role sees only its own tiles. Include Administrator. Hide tiles until their feature works. Stock has a separate screen for Low Stock, Count Stock, Damaged Stock and Lost Stock.
-- Hide everything unused: standard modules, workspaces, sidebar items, report links, and the Desk search shortcuts that lead to ERPNext screens we do not use.
-- Use a clean, branded, mobile-friendly look: large buttons, large text, high contrast, one main action per screen, at most two subpage levels.
-- Product search by name, SKU or barcode, with pictures. The POS search box stays focused.
-- Plain wording everywhere, in a shop's language: say "Supplier", "Sell", "Money received", not "Sales Invoice", "Payment Entry" or "Journal Entry". Rename labels through the app.
-- Plain success and error messages that say what to do next. Replace raw Frappe errors with friendly ones. Confirm before destructive actions.
-- All text wrapped for translation, with Bangla translations and a per-user language choice. BDT formatting and dd-mm-yyyy dates. Works on desktop, tablet and mobile.
-- No demo logins in production. Quick-fill demo logins are allowed in development only.
-
-## Keep only the necessary fields (hard requirement)
-ERPNext DocTypes carry many fields this shop does not need. For every DocType a user can see, keep only the fields that the features above need.
-- Method: for each DocType, list the fields each feature uses, hide everything else, and record it in `docs/field_map.md` (columns: DocType, field, keep or hide, reason, default value).
-- Do the hiding in the app, through fixtures such as Property Setter, Custom Field and Custom DocType, so a fresh site gets the same result. Prefer Customize Form-style Property Setters over editing core.
-- Hide unused inputs through fixtures. Never hide a field that stock or accounting logic needs. If a mandatory field is hidden, give it a default (company, currency, warehouse, cost center, price list, naming series, accounts, tax template, posting date) set by hooks or client and server scripts, so users never see it.
-- Each form shows a short single column of essential fields, with the rest hidden. Use Quick Entry and a minimal list view (only the few columns that matter) and a short filter set.
-- Use a custom Desk page or a simplified form only where a standard form cannot be made simple enough (POS home, dashboard, return flow).
-- Enforce these field counts on the main screens: Product up to 10 (name, brand, category, SKU, barcode, unit, cost price, retail price, wholesale price, minimum stock, plus bike compatibility and image), Customer up to 8, Supplier up to 7, Expense up to 7. Justify anything beyond that in `docs/field_map.md`.
-- Never remove fields from reports or print formats that accountants need to reconcile (ledger, tax, totals).
-
-## Feature list (scope)
-1. **Setup:** local environment, Frappe, ERPNext, database, custom app.
-2. **Architecture:** BRD analysis, DocType mapping, hide unneeded modules, custom DocTypes and workflows.
-3. **UI and navigation:** simple, responsive, two subpage levels at most.
-4. **Dashboard:** sales, purchase, expenses, gross profit, stock value, receivables, payables, cash balance, stock alerts, date filters (today, month, year). Also recent transactions and bank balance.
-5. **Inventory:** products, categories, brands, SKU, barcode, motorcycle compatibility, purchase/retail/wholesale prices, units, minimum stock, images, stock adjustment, stock count, damaged and lost stock.
-6. **Sales and POS:** extend the built-in ERPNext POS. Quick search, cart, retail and wholesale pricing, discounts, split payments (cash, bank, bKash, Nagad), credit sales, hold and resume, invoice and receipt, reprint, cancellation with reason, stock validation, walk-in customer, sales history.
-7. **Sales returns:** find the original invoice, full and partial returns, refund calculation, cash refund or customer credit, reason, stock adjustment, damaged handling, approval, history.
-8. **Purchases:** orders, partial and full receiving, invoices, returns, cost updates, statuses Draft / Ordered / Partially Received / Received / Cancelled.
-9. **Customers:** registration, retail or wholesale type, history, dues, payment collection, statements, optional credit limit.
-10. **Suppliers:** registration, purchase and return history, payables, payments, ledger, statements.
-11. **Accounting:** chart of accounts, cash and bank accounts, receivables, payables, payment entries, general ledger, cashbook, bankbook, P&L, balance sheet, opening balances, day-end cash closing (expected vs counted).
-12. **Expenses:** categories (rent, electricity, internet, salary, transport, maintenance, other), entries, payment method, attachment, approval, tracking. Posts to accounting.
-13. **Reports:** sales (summary, product, cashier), returns, purchase (vendor, product), stock balance, movement, low stock, customer ledger and dues, vendor ledger and payables, cashbook, bankbook, ledger, P&L, expenses (category, period), gross profit (product, period), audit. Date filters, search, print, Excel and PDF export.
-14. **Settings:** business profile and logo, invoice template and numbering, tax/VAT, payment methods, bank accounts, units, categories, brands, expense categories, users, password reset, backup and restore.
-15. **Roles:** Administrator, Shop Manager, Cashier, Inventory Manager, Accountant, with module and action permissions (view, create, edit, delete, approve, print/export), configurable per user. Cancellation, price override, stock adjustment and exceptional return need explicit permission and are audited.
-16. **Printing:** invoice and receipt templates (80 mm thermal and A4), barcode labels, barcode scanner support.
-17. **Data migration:** Excel templates and import for products, customers, vendors, opening stock and opening balances.
-18. **Testing:** functional, integration, permission, security, accounting, inventory, performance, responsive UI, regression.
-19. **Bug fixing and UAT:** fix issues, run full workflows, prepare a UAT checklist.
-20. **Deployment:** production VM, domain, SSL, daily automatic backup, tested restore.
-21. **Training and docs:** user guides for sales, purchase, inventory and accounting, in simple language with screenshots.
-
-## Business defaults
-The client has not confirmed these. Keep each one configurable and list them in `docs/open_questions.md`.
-- VAT available but off.
-- bKash and Nagad recorded manually, no API.
-- Returns over BDT 5,000 or older than 7 days need manager approval.
-- Credit sales for registered customers only.
-- Standard double-entry accounting.
-- Negative stock off unless the Administrator enables it.
-- One shop, about 5 users, designed so branches can be added later.
-- Online only, cloud VM. No warranty handling.
-
-## Business rules
-- Finalised invoices are never edited. Correct them by return or cancellation with a reason.
-- Every sale, return and receipt creates a stock movement.
-- Wholesale price applies for wholesale customers or when selected at checkout.
-- Records with history are disabled or archived, not erased.
-- No partial saves. Track who changed what and when.
-- Product search returns in under 1 second. Use secure login, password policy and session timeout.
-
-## Not available yet
-There is no real client data and no production VM or domain. Build templates, clearly fake seed data, and deployment scripts and a runbook. Mark real import and live deployment as **pending**, never as done.
-
-## Milestones
-| # | Work (feature numbers) | Target |
-|---|---|---|
-| M0 | Environment check, plan, DocType mapping, gap analysis (1, 2) | Week 1 |
-| M1 | Settings, roles, navigation shell (14, 15, 3) | Week 1 |
-| M2 | Inventory, customers, vendors (5, 9, 10) | Week 1 |
-| M3 | Purchases (8) | Week 2 |
-| M4 | POS and returns (6, 7, 16) | Week 2 |
-| M5 | Accounting and expenses (11, 12) | Week 3 |
-| M6 | Dashboard and reports (4, 13) | Week 3 |
-| M7 | Migration, full testing, UAT (17, 18, 19) | Week 4 |
-| M8 | Deployment kit and documentation (20, 21) | Week 4 |
+## Keep only necessary fields
+- For each visible DocType, keep only fields the features need. Record keep/hide, reason and default in `docs/field_map.md`.
+- Hide through fixtures (Property Setter, Custom Field), not core edits. Never hide a field that stock or accounting needs. Give hidden mandatory fields defaults (company, currency, warehouse, cost center, price list, naming series, accounts, tax template, posting date) set in code.
+- Short single-column forms, Quick Entry, minimal list columns and filters. A custom page only where a standard form cannot be made simple (POS home, dashboard, return flow).
+- Max fields: Product 10 (plus bike compatibility and image), Customer 8, Supplier 7, Expense 7. Justify any extra in `docs/field_map.md`.
+- Keep fields accountants need in reports and print formats.
 
 ## How to work
-**Start with M0 and write no feature code.** Produce:
-- `docs/plan.md`: tasks per milestone and risks.
-- `docs/mapping.md`: every requirement mapped to Standard, Configure, Customise or New, with the DocType or file.
-- `docs/progress.md`: status of all 21 items.
-- `docs/field_map.md`: the proposed keep/hide field list for every DocType in scope.
-- `docs/screens.md`: for each role, the home page tiles and the list of screens with their essential fields (text sketch is enough).
+- State the plan and files you will touch, then implement. Add tests for business logic and permissions.
+- While developing, run only the tests for what you changed. At the end of a stage run `bench migrate`, `bench build` and the full app test suite.
+- Do not re-read unchanged files. Use `grep` and targeted reads, not whole files. Never paste file contents into reports.
+- Update `docs/progress.md`. Suggest a commit message and leave edits unstaged.
+- Report in 15 lines or fewer: what was built, files changed, actual test results, click-by-click manual check, what is pending or untested.
+- Stop after each stage and wait for my approval.
+- If I must change something myself, give file-by-file find-and-replace steps. Check what exists before assuming it is unbuilt.
+- If a stage slips, tell me early and propose what to reorder. Do not silently cut scope.
 
-M0 is a documentation-only audit of the existing M0–M2 work. Update plan, mapping, progress, open questions, field map and screens with the gaps and proposed files. Stop for approval.
+## Current stage
+**M3: Purchases (feature 8).** Before writing code, read `docs/progress.md` and list anything M0 to M2 left pending that M3 depends on (suppliers, products, permissions, tiles). Then state the plan and files, and wait for my go-ahead.
 
-**For each later milestone:**
-1. State the plan and the files you will touch.
-2. Implement it, with automated tests for business logic and permissions.
-3. Run `bench migrate`, `bench build` and the app's tests on a development or test site. Check that no unneeded field, menu or standard-ERPNext wording shows on the screens you built.
-4. Update `docs/progress.md`, suggest a commit message and leave edits unstaged for the owner.
-5. Report: what was built, files changed, test results, how I can check it by hand (click by click), and what is pending.
-6. **Stop and wait for my review.**
+M3 scope:
+- Purchase orders, partial and full receiving, purchase invoices, purchase returns, cost price updates, statuses Draft / Ordered / Partially Received / Received / Cancelled.
+- Use the standard Purchase Order, Purchase Receipt and Purchase Invoice behind plain wording ("Buy", "Received goods", "Supplier bill"). Hide unneeded fields per `docs/field_map.md`, with defaults set in code.
+- Show the Buy tile only for the roles that may buy, and only once it works.
+- Supplier payment posting and payables reports stay in M5 and M6.
+- Changes for the existing site ship as new patches.
 
-If I need to change something myself, give file-by-file, find-and-replace instructions. Check what already exists before assuming it has not been done. If a milestone is slipping, tell me early and propose what to reorder; do not silently cut scope.
+At the end of M3: run migration, build and all app tests, including server rules and permissions. Check every role at desktop and mobile widths, in English and Bangla. Then stop for approval.
 
-M1 covers features 14, 15 and 3. Give Shop Manager product and inventory management, and ship existing-site permission changes through new patches. M2 covers features 5, 9 and 10. Add Product must persist all inputs together or roll back. Include supplier registration and history. Payment posting and full reports remain in M5/M6. Stop after each stage for approval. This rework ends at M2.
-
-After M1 and M2, run migration, build and all app tests, including server business rules and permissions. Check Administrator, Shop Manager, Cashier, Inventory Manager and Accountant at desktop and mobile widths in English and Bangla. Report files, actual results, click-by-click checks and pending or untested items.
+Next stages, in order (see `docs/milestones.md`): M4 POS and returns, M5 Accounting and expenses, M6 Dashboard and reports, M7 Migration and testing, M8 Deployment and docs. Do not start one until I name it.

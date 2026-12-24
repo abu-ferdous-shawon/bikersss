@@ -18,6 +18,7 @@ frappe.ui.form.on("Customer", {
 			frappe.route_options = { ...companyFilter, ...filters };
 			frappe.set_route("List", doctype);
 		};
+		const history = (title, filters) => bikeparts.showInvoiceHistory(title, "Sales Invoice", { ...filters, company: activity.company });
 		if (frappe.model.can_read("Sales Invoice")) {
 			const saleFilters = { customer, docstatus: 1, is_return: 0 };
 			if (activity.invoice_dues != null) {
@@ -25,9 +26,9 @@ frappe.ui.form.on("Customer", {
 					__("Unpaid bills: {0}", [format_currency(activity.invoice_dues, "BDT")])
 				).appendTo(actions);
 			}
-			addAction(__("Sales History"), () => list("Sales Invoice", saleFilters));
-			addAction(__("Returns"), () => list("Sales Invoice", { ...saleFilters, is_return: 1 }));
-			addAction(__("Unpaid Bills"), () => list("Sales Invoice", {
+			addAction(__("Sales History"), () => history(__("Sales History"), saleFilters));
+			addAction(__("Returns"), () => history(__("Returns"), { ...saleFilters, is_return: 1 }));
+			addAction(__("Unpaid Bills"), () => history(__("Unpaid Bills"), {
 				...saleFilters, outstanding_amount: [">", 0],
 			}));
 		}

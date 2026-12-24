@@ -86,6 +86,19 @@ def validate_stock_posting(doc, method=None):
 
 	if shop_count and not strip(doc.get("custom_count_reason")):
 		frappe.throw(_("Enter a count or adjustment reason."))
+	if shop_count or shop_movement:
+		from math import isfinite
+
+		shop = get_stock_context()
+		for row in doc.items:
+			if not isfinite(row.qty) or row.qty < 0 or (shop_movement and not row.qty):
+				frappe.throw(_("Enter a valid quantity."))
+			source = row.warehouse if shop_count else row.s_warehouse
+			allowed = {shop["warehouse"]}
+			if shop_movement and doc.stock_entry_type == LOSS and shop["damaged"]:
+				allowed.add(shop["damaged"])
+			if not source or source not in allowed:
+				frappe.throw(_("Choose the shop warehouse."))
 	if not shop_movement:
 		return
 	if doc.company != settings.company:

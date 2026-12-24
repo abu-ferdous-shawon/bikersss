@@ -21,11 +21,12 @@ frappe.ui.form.on("Supplier", {
 		if (activity.bill_dues != null) {
 			$("<p>").text(__("Unpaid bills: {0}", [format_currency(activity.bill_dues, "BDT")])).appendTo(actions);
 		}
+		const history = (title, filters) => bikeparts.showInvoiceHistory(title, "Purchase Invoice", { ...filters, company: activity.company });
 		if (frappe.model.can_read("Purchase Invoice")) {
 			const bills = { supplier, docstatus: 1, is_return: 0 };
-			add(__("Purchases"), () => list("Purchase Invoice", bills));
-			add(__("Purchase Returns"), () => list("Purchase Invoice", { ...bills, is_return: 1 }));
-			add(__("Unpaid Bills"), () => list("Purchase Invoice", { ...bills, outstanding_amount: [">", 0] }));
+			add(__("Purchases"), () => history(__("Purchases"), bills));
+			add(__("Purchase Returns"), () => history(__("Purchase Returns"), { ...bills, is_return: 1 }));
+			add(__("Unpaid Bills"), () => history(__("Unpaid Bills"), { ...bills, outstanding_amount: [">", 0] }));
 		}
 		if (frappe.model.can_read("Payment Entry")) {
 			add(__("Payment History"), () => list("Payment Entry", { party_type: "Supplier", party: supplier, docstatus: 1 }));

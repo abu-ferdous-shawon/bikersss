@@ -18,7 +18,7 @@ bikeparts.stockDraft = (title, action) => {
 			try {
 				const draft = await frappe.xcall("bikeparts.inventory.save_stock_draft", { action, ...values });
 				dialog.hide();
-				frappe.set_route("Form", draft.doctype, draft.name);
+				frappe.show_alert({ message: __("Draft saved: {0}", [draft.name]), indicator: "green" });
 			} finally {
 				dialog.enable_primary_action();
 			}

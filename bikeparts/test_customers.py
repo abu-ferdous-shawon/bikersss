@@ -1,4 +1,5 @@
 import frappe
+from frappe.desk.search import search_widget
 from frappe.tests import IntegrationTestCase
 
 from bikeparts.customers import get_customer_activity, register_customer
@@ -23,6 +24,8 @@ class TestCustomers(IntegrationTestCase):
 		self.assertEqual(customer.customer_group, RETAIL)
 		self.assertTrue(customer.customer_primary_contact)
 		self.assertEqual(customer.mobile_no, "01700000000")
+		self.assertTrue(frappe.get_meta("Customer").get_field("mobile_no").in_standard_filter)
+		self.assertIn(customer.name, [row[0] for row in search_widget("Customer", customer.mobile_no)])
 		self.assertEqual(customer.email_id, "retail@example.com")
 		self.assertEqual(get_customer_activity(customer.name)["invoice_dues"], 0)
 		with self.assertRaises(frappe.PermissionError):
