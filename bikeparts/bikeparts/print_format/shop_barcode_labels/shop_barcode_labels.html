@@ -1,0 +1,14 @@
+<style>
+@page { size: 70mm 35mm; margin: 0; }
+.print-format { page-size: Custom; page-width: 70mm; page-height: 35mm; margin-top: 0; margin-bottom: 0; margin-left: 0; margin-right: 0; width: 70mm; min-height: 0; padding: 0; }
+.shop-label { box-sizing: border-box; padding: 2mm; width: 70mm; text-align: center; page-break-inside: avoid; font: 10pt "Noto Sans Bengali", sans-serif; }
+.shop-label + .shop-label { page-break-before: always; }
+.shop-label strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shop-label img { display: block; margin: 1mm auto; max-width: 100%; height: 12mm; }
+</style>
+{% for row in doc.barcodes %}
+<section class="shop-label"><strong>{{ doc.item_name|e }}</strong>
+<div>{{ doc.item_code|e }} · {{ _(row.uom or doc.stock_uom)|e }}</div>
+<img src="{{ shop_barcode_image(row.barcode) }}" alt="{{ _('Barcode') }}">
+<div>{{ row.barcode|e }}</div></section>
+{% else %}<p>{{ _("Add a barcode to this product before printing labels.") }}</p>{% endfor %}

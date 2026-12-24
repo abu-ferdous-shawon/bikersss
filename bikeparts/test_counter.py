@@ -100,6 +100,40 @@ class TestCounter(IntegrationTestCase):
 		closing.insert().submit()
 		self.assertEqual(closing.docstatus, 1)
 
+	def test_shop_print_formats(self):
+		self.assertEqual(self.profile.print_format, "Shop Counter Receipt")
+		bill = self.bill().submit()
+		note = prepare(bill.name, [dict(options(bill.name)[0], qty=1)], "Wrong part", "Cash", post=True)
+		for fmt, size in (("Shop Counter Receipt", "80mm"), ("Shop A4 Invoice", "A4")):
+			sale = frappe.get_print("Sales Invoice", bill.name, fmt)
+			self.assertIn(size, sale)
+			self.assertIn("bKash", sale)
+			self.assertIn(self.item, sale)
+			self.assertIn(bill.name, sale)
+			with patch.object(frappe.local, "lang", "bn"):
+				refund = frappe.get_print("Sales Invoice", note, fmt)
+			self.assertIn("ফেরতের রসিদ", refund)
+			self.assertIn("Wrong part", refund)
+			self.assertIn(bill.name, refund)
+
+	def test_pos_resolves_label_to_pack_unit(self):
+		from erpnext.selling.page.point_of_sale.point_of_sale import get_items
+
+		frappe.set_user("Administrator")
+		item = frappe.get_doc("Item", self.item)
+		pack = frappe.get_doc(doctype="UOM", uom_name=f"Pack-{self.item}").insert().name
+		code = f"00{self.item}"
+		item.append("uoms", {"uom": pack, "conversion_factor": 2})
+		item.append("barcodes", {"barcode": code, "uom": pack})
+		item.save()
+		label = frappe.get_print("Item", item.name, "Shop Barcode Labels")
+		self.assertIn(code, label)
+		self.assertIn(pack, label)
+		frappe.set_user(self.cashier)
+		self.addCleanup(frappe.cache.delete_value, f"erpnext:barcode_scan:{code}")
+		row = get_items(0, 10, RETAIL, "Products", self.profile.name, code)["items"][0]
+		self.assertEqual((row["item_code"], row["uom"], row["conversion_factor"]), (self.item, pack, 2))
+
 	def test_partial_damaged_cash_return(self):
 		doc = self.bill(cash=200, mobile=0)
 		doc.items[0].qty = 2

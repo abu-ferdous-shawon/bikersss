@@ -76,6 +76,11 @@ class TestCatalog(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Stock Ledger Entry", {"item_code": sku}))
 		self.addCleanup(frappe.cache.delete_value, f"erpnext:barcode_scan:{barcode}")
 		self.assertEqual(scan_barcode(barcode)["item_code"], sku)
+		self.assertTrue(frappe.has_permission("Item", "print", item))
+		labels = frappe.get_print("Item", sku, "Shop Barcode Labels")
+		self.assertEqual(labels.count('class="shop-label"'), 2)
+		self.assertIn("data:image/svg+xml;base64,", labels)
+		self.assertIn(f"<div>{barcode}</div>", labels)
 
 	def test_duplicate_barcode_cannot_be_added_to_same_or_different_product(self):
 		token = frappe.generate_hash(length=8)

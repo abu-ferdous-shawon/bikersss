@@ -1,5 +1,17 @@
 # Milestone progress
 
+## M4c printing and scanner acceptance
+
+The asset build and final migration succeeded on `bike_parts.skl`. The saved counter and invoice formats specify Receipt 80 mm and A4. The pack barcode test passed, including the sale unit and a conversion factor of two. The full app suite passed all 41 tests in 39.452 seconds. Physical output, manual Desk review and fresh-site installation remain unverified. No browser automation ran.
+
+Use existing test records on `bike_parts.skl`. Repeat the Desk checks in English and Bangla at desktop and mobile widths.
+
+1. As Cashier, open a submitted counter bill and choose **Print → Counter Receipt**. Select the 80 mm thermal roll and actual size (100%). Check the bill number, long item names, payment split and total against the bill. Reprint the same bill and compare both copies.
+2. As Shop Manager, choose **Print → A4 Invoice** and print on A4. Check the right edge, totals and Bangla characters. Open a submitted return and check the original bill number, reason and refund amount. As Accountant, open a readable submitted counter bill and check its A4 reprint.
+3. As Inventory Manager, open **Products → a product with a saved barcode → Print Barcode Labels**. Select actual size. The provisional label is 70 × 35 mm. Compare the printed SKU, unit and barcode digits with the product record.
+4. As Cashier, open **Sell**, focus the product search and scan the physical label. Verify a single scan adds one of the labelled sale units to the cart. For a pack barcode, check the pack unit against the product's conversion factor. Clear the test cart. As Administrator, check access to both bill and label printing.
+5. Record the printer and scanner models, actual media size, and any clipping, unreadable Bangla or misread barcode before signing off.
+
 ## M4b counter returns
 
 Migration and the app asset build passed on `bike_parts.skl`. All seven counter tests and eleven M1 navigation/settings tests passed. The return checks include a damaged partial cash refund with stock and GL entries, stale quantity rejection, a registered customer's credit balance, direct submission rejection, Shop Manager submission, and both approval boundaries.
@@ -80,7 +92,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 13 | Reports | M6 | Pending report selection, implementation and export verification. |
 | 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
 | 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |
-| 16 | Printing | M4 | Pending print formats and device validation. Hardware models await confirmation. |
+| 16 | Printing | M4c | Receipt, A4 invoice and barcode labels implemented. Physical device validation pending. |
 | 17 | Data migration | M7 | Pending Excel templates, fake-data rehearsal and validation. Real import pending client data. |
 | 18 | Testing | M7 | Full test matrix pending. Milestone checks are planned alongside implementation. |
 | 19 | Bug fixing and UAT | M7 | Pending release workflows, defect fixes, UAT checklist and owner sign-off. |

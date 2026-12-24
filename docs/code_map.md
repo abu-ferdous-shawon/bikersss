@@ -1,5 +1,15 @@
 # M4 code map
 
+## M4c printing
+
+| Files | Responsibility |
+| --- | --- |
+| `bikeparts/bikeparts/print_format/`, `bikeparts/templates/shop_bill.html` | Standard receipt, A4 invoice and barcode label formats, with shared sale and refund details. |
+| `bikeparts/printing.py`, `pyproject.toml` | Encode each registered barcode as a printable Code 128 image. |
+| `bikeparts/hooks.py`, `bikeparts/patches.txt`, `bikeparts/patches/install_printing.py`, `bikeparts/setup.py` | Install formats and permissions and set the counter print default. |
+| `bikeparts/public/js/item.js`, `bikeparts/public/js/counter_bill.js`, `bikeparts/translations/bn.csv` | Expose label and bill printing in English and Bangla. |
+| `bikeparts/test_catalog.py`, `bikeparts/test_counter.py` | Exercise label rendering, POS barcode lookup by unit and sale and return printouts. |
+
 The M4b return flow uses the following files.
 
 | File | Responsibility |

@@ -7,6 +7,10 @@ frappe.ui.form.on("Item", {
 		const shopUser = frappe.boot.bikeparts_tiles?.some((tile) => tile.id === "products");
 		if (!shopUser || frappe.boot.read_only || frm.is_new() || !frm.has_perm("write")) return;
 		frm.toggle_display("image", true);
+		if (frm.doc.barcodes?.length && frm.has_perm("print")) {
+			frm.add_custom_button(__("Print Barcode Labels"), () =>
+				frappe.utils.print("Item", frm.doc.name, "Shop Barcode Labels", null, frappe.boot.lang));
+		}
 
 		const addBarcode = () => {
 			if (frm.is_dirty()) {

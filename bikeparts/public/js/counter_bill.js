@@ -1,5 +1,11 @@
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
+		if (frm.doc.docstatus === 1 && frm.doc.pos_profile === "Bike Parts Counter" && frm.has_perm("print")) {
+			for (const [label, format] of [["Counter Receipt", "Shop Counter Receipt"], ["A4 Invoice", "Shop A4 Invoice"]]) {
+				frm.add_custom_button(__(label), () =>
+					frappe.utils.print("Sales Invoice", frm.doc.name, format, null, frappe.boot.lang), __("Print"));
+			}
+		}
 		if (frm.doc.docstatus === 1 && frm.doc.is_pos && !frm.doc.is_return &&
 			frm.doc.pos_profile === "Bike Parts Counter" && frappe.boot.bikeparts_tiles?.some(t => t.id === "return")) {
 			frm.add_custom_button(__("Return Goods"), () => open_shop_return(frm.doc.name));

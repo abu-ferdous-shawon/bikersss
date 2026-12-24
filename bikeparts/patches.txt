@@ -16,3 +16,4 @@ bikeparts.patches.install_purchases
 bikeparts.patches.install_counter
 bikeparts.patches.grant_counter_closing
 bikeparts.patches.install_returns
+bikeparts.patches.install_printing

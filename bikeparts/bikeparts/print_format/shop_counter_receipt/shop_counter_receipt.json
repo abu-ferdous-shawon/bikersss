@@ -1,0 +1,11 @@
+{
+ "doctype": "Print Format",
+ "name": "Shop Counter Receipt",
+ "module": "bikeparts",
+ "doc_type": "Sales Invoice",
+ "standard": "Yes",
+ "custom_format": 1,
+ "paper_size": "Receipt 80 mm",
+ "print_format_type": "Jinja",
+ "modified": "2026-12-24 12:01:00"
+}
