@@ -215,3 +215,14 @@ No transactions,কোনো লেনদেন নেই
 Show more,আরও দেখুন
 Make,নির্মাতা
 Model,মডেল
+
+Latest receipt cost per stock unit (BDT),প্রতি মজুত এককে সর্বশেষ গ্রহণমূল্য (টাকা)
+Ordered,অর্ডার করা হয়েছে
+Partially Received,আংশিক গ্রহণ করা হয়েছে
+Create the supplier bill from received goods.,গৃহীত পণ্য থেকে সরবরাহকারীর বিল তৈরি করুন।
+Receive these products from a supplier order.,সরবরাহকারীর অর্ডার থেকে এই পণ্যগুলি গ্রহণ করুন।
+Choose the original document before returning products.,পণ্য ফেরত দেওয়ার আগে মূল নথি নির্বাচন করুন।
+New supplier order,নতুন সরবরাহকারী অর্ডার
+Choose a delivery date and add a product.,সরবরাহের তারিখ বেছে একটি পণ্য যোগ করুন।
+"Choose a product, a positive quantity and a valid price.",পণ্য বেছে সঠিক পরিমাণ ও মূল্য লিখুন।
+Received,গৃহীত

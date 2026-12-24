@@ -53,11 +53,13 @@ app_license = "mit"
 
 # include js in doctype views
 doctype_js = {
+    "Purchase Order": "public/js/purchase_order.js",
     "Item": "public/js/item.js",
     "Customer": "public/js/customer.js",
     "Supplier": "public/js/supplier.js",
 }
 doctype_list_js = {
+    "Purchase Order": "public/js/purchase_order_list.js",
     "Item": "public/js/item_list.js",
     "Customer": "public/js/customer_list.js",
     "Supplier": "public/js/supplier_list.js",
@@ -302,6 +304,7 @@ add_to_apps_screen = [
 after_install = [
     "bikeparts.setup.install",
     "bikeparts.inventory.install",
+    "bikeparts.patches.install_purchases.execute",
     "bikeparts.fields.apply",
     "bikeparts.wording.apply",
 ]
@@ -309,6 +312,9 @@ app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
+	"Purchase Order": {"before_validate": "bikeparts.purchases.prepare_order"},
+	"Purchase Receipt": {"before_submit": "bikeparts.purchases.validate_posting"},
+	"Purchase Invoice": {"before_submit": "bikeparts.purchases.validate_posting"},
 	"Customer": {"validate": "bikeparts.customers.validate_credit_limit"},
 	"Item": {"validate": "bikeparts.inventory.validate_item"},
 	"Stock Entry": {"before_submit": "bikeparts.inventory.validate_stock_posting"},

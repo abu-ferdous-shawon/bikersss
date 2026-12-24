@@ -91,7 +91,8 @@ class TestM1(IntegrationTestCase):
 
 	def test_inventory_role_can_prepare_receipt_and_cannot_post_stock(self):
 		self.as_role(STOCK)
-		products, stock = get_tiles()
+		products, stock, buy = get_tiles()
+		self.assertEqual(buy["id"], "buy")
 		self.assertEqual(stock["id"], "stock")
 		self.assertEqual(products["id"], "products")
 		self.assertTrue(frappe.has_permission("Purchase Receipt", "create"))
@@ -102,7 +103,7 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"products", "stock", "customers", "suppliers",
+			"products", "stock", "buy", "customers", "suppliers",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))

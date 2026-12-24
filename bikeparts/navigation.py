@@ -18,6 +18,7 @@ def get_tiles():
 		for key, allowed, route in (
 			("products", (MANAGER, STOCK), ["List", "Item"]),
 			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
+			("buy", (MANAGER, STOCK), ["List", "Purchase Order"]),
 			("customers", (*SELLING_ROLES, ACCOUNTANT), ["List", "Customer"]),
 			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),
 			("settings", (), ["Form", "Shop Settings"]),

@@ -1,5 +1,15 @@
 # Milestone progress
 
+## M3 purchases · 24 December 2026
+
+Buy opens supplier orders for Administrator, Shop Manager and Inventory Manager. Managers order and bill. Inventory staff receive ordered products and can return them. The order list shows Draft, Ordered, Partially Received, Received or Cancelled and preserves ERPNext's hold and closure indicators. Stock bills require received goods. The price editor shows the latest eligible receipt cost in BDT per stock unit, separately from the editable buying price.
+
+On `bike_parts.skl`, migration and build succeeded. All 32 app integration tests passed in 12.739 seconds. The M3 test covered partial and full delivery, role permissions, billing without duplicate stock, receipt cancellation and cost fallback, a goods return and a supplier credit. Chromium verified home tiles for all five roles in English and Bangla at widths 1366 and 390, order-list navigation for the three buying roles, and the short order dialog for both order creators. Temporary review accounts and sessions were removed. Administrator's language preference was set to English after the Bangla check.
+
+**Owner check.** Open **Buy → Add Supplier Order**, enter a supplier and four units of a test product, save the draft and submit. Open **Create → Goods Received**, receive one unit, and check **Partially Received** on the order list. Receive the remaining three and check **Received**. Open a receipt, create its supplier bill, then inspect the cost under **Products → Pricing → Set Product Prices**. Verify a purchase return from the receipt and a debit note from the bill.
+
+Browser checks covered navigation and the order-entry dialog. Posting was exercised through ERPNext integration tests. Fresh-site installation and owner acceptance remain pending.
+
 ## M1 combined review — navigation, settings and permissions
 
 The server chooses tiles by role and read permission. Administrator sees Products, Stock, Customers, Suppliers and Settings. Shop Manager sees the first four. Inventory Manager sees Products and Stock. Cashier sees Customers. Accountant sees Customers and Suppliers. The latter two are read-only for Accountant. Later-milestone tiles are hidden.
@@ -42,7 +52,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4 | Pending configuration, extension and checkout verification. |
 | 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
-| 8 | Purchases | M3 | Pending configuration, shop status display and workflow verification. |
+| 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
 | 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |

@@ -21,3 +21,13 @@
 | POS Payment Method | mode_of_payment, default | Keep | Pick one default among the counter's existing payment methods | Current default |
 | User | first_name, email, role_profiles | Keep | Invite a staff member with a shop role | Select the role in the dialog |
 | User | user_type, send_welcome_email | Hide | Create a Desk account and send the requested invitation | System User, enabled invitation |
+
+### M3 purchases
+
+| Record | Shop fields | Defaults and hidden fields |
+| --- | --- | --- |
+| Supplier order | Supplier, required-by date, products, quantities, rates and total | Shop company, BDT, shop buying list, counter store and today's required-by date. Rows inherit store and date. |
+| Goods received | Supplier order, products, accepted quantities, units, rates and store | ERPNext copies order lines and proposes the remaining quantities. |
+| Supplier bill | Receipt lines, supplier invoice number/date, amounts, tax and due date | ERPNext supplies company accounts and totals. Stock products require a receipt on ordinary bills and stock updating is blocked. |
+| All three documents | Keep accounting, tax, batch, serial and return fields for native review | Hide shipping terms, shipping rule, free-form contractual terms and optional print branding. |
+| Product prices | Latest receipt cost, read only, when available | Most recent submitted positive receipt line by posting date/time, then creation and line number. Base net rate divided by conversion factor gives BDT per stock unit before landed costs. |

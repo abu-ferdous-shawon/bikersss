@@ -13,11 +13,19 @@ PRICE_LISTS = {"buying": BUYING, "retail": RETAIL, "wholesale": WHOLESALE}
 def get_product_prices(item_name: str) -> dict[str, float]:
 	item = frappe.get_doc("Item", item_name, check_permission="write")
 	frappe.has_permission("Item Price", "read", throw=True)
-	return {
+	from bikeparts.purchases import latest_receipt_cost
+
+	prices = {
 		tier: frappe.get_doc("Item Price", name, check_permission="read").price_list_rate
 		for tier, price_list in PRICE_LISTS.items()
 		if (name := get_base_price(item, price_list))
 	}
+
+	if frappe.has_permission("Purchase Receipt", "read"):
+		cost = latest_receipt_cost(item.name)
+		if cost is not None:
+			prices["receipt_cost"] = cost
+	return prices
 
 
 @frappe.whitelist(methods=["POST"])
