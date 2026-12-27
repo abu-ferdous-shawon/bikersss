@@ -1,5 +1,78 @@
 # Milestone progress
 
+## M5 part 6 — operating expenses
+
+Migration and asset build succeeded on `bike_parts.skl`. All 46 app integration tests passed in 43.956 seconds. Test transactions reconciled cash and bank postings, receivables and payables, inventory value and expenses. Each expense payment method posted BDT 125 to the category and credited the mapped account. Cancellation reversed the voucher and removed the amount from category totals. Fresh installation, receipt upload and manual English and Bangla Desk checks on desktop and mobile remain unverified.
+
+1. As Accountant, choose **Expenses → New**, enter the date, category, BDT amount, payment method and description. Attach a receipt if available. Save the draft.
+2. As Shop Manager, open the draft, review the amount and receipt and **Submit** to approve and post. The submitted expense records its Journal Entry. Administrator can cancel an incorrect expense and reverse its voucher.
+3. Open **Expenses → Shop Expense Totals**. Set both dates to the same day for daily totals, or select the month's or year's date range. Check a category against its posted vouchers. Drafts and cancelled expenses are excluded.
+4. As Administrator, use **Settings → Accounts and Expense Categories** to add an expense posting account directly under the shop company's **Shop Expenses** group. New categories are available on the expense form.
+
+Expenses paid through the physical drawer belong in the shift's other cash movements. Enter the payout as a negative amount and use the posted voucher as the reference. Supplier bills and subsequent settlements use the purchasing and payment workflows.
+
+## M5 part 5 — day-end drawer closing
+
+1. As the cashier who opened the shift, open **Sell → menu → Close the POS**. Count the physical cash and enter it under **Cash → Closing Amount**.
+2. If cash moved through this drawer outside the POS bills, enter receipts minus payouts in **Other drawer cash** and list the posted voucher references. For example, a BDT 10 supplier payout from this drawer is −10. Leave bank transfers and movements from other drawers out of this amount.
+3. Save and review **Expected Amount** and **Difference**. A negative cash difference is a shortage. Recount, correct any input errors and describe a remaining difference. Confirm the physical count and submit.
+
+The closing voucher records the variance. Staff enter movement references manually. Any accounting adjustment requires a separate voucher.
+
+Migration succeeded on `bike_parts.skl` and all 10 counter integration tests passed in 28.165 seconds. A fully refunded cash sale left the opening float intact. A split sale with a separate payout and a short count recorded the expected BDT 2 shortage. Manual English and Bangla Desk checks on desktop and mobile remain pending.
+
+## M5 part 4 — cashbook and bankbook
+
+As Accountant or Administrator, open **Money → Cashbook** for the cash account or **Money → Bankbook** for a bank or mobile-wallet account. The General Ledger starts with the selected company and account, from one month ago through today. Adjust **From Date** and **To Date** to review an earlier period. On a practice site, compare a posted customer cash receipt with its debit in the cashbook and a supplier bank payment with its credit in the bankbook.
+
+On `bike_parts.skl`, three accounting tests and eleven role and setup tests passed. The accounting test ran the report as Accountant and checked account isolation and posted amounts for cash and bank. Desktop and mobile Desk checks in English and Bangla remain pending.
+
+## M5 part 3 — customer collections and supplier payments
+
+As Accountant, open **Customers → customer → Unpaid Bills → Receive Payment** or **Suppliers → supplier → Unpaid Bills → Pay Supplier**. Review the payment method, cash or bank account, paid amount and invoice allocation. Enter the transfer reference and date for bank payments. Save and submit. Reopen **Unpaid Bills** to check the balance and **Payment History** to see the posted voucher.
+
+Migration and asset build succeeded on `bike_parts.skl`. Three accounting integration tests and one role test passed. The settlement test posted BDT 100 and then BDT 200 against each BDT 300 bill as Accountant, checking the remaining amount and both ledger sides for customer cash receipts and supplier bank payments. English and Bangla Desk checks at desktop and mobile widths remain pending.
+
+## M5 part 2 — opening balances
+
+Use Administrator and a single agreed opening date. Check existing opening vouchers before entering balances. On a practice site:
+
+1. Open **Journal Entry → New**, select **Opening Entry**, the shop company and posting date. For positive cash and bank balances, debit the respective shop accounts and credit **Temporary Opening** for their total. Save and submit. Open **General Ledger** and filter by the voucher number to check both balances.
+2. Open **Opening Invoice Creation Tool**, select the company and **Sales**. Add one row per unpaid customer bill with its customer, invoice reference, dates and remaining amount. Choose **Create Invoices** and check the submitted bill's outstanding amount. Repeat with **Purchase** for unpaid supplier bills.
+3. Reconcile the cash and bank balances and each party's outstanding bills to the opening records. Review the Temporary Opening balance when the complete opening position has been entered.
+
+Both accounting integration tests passed on `bike_parts.skl` in 2.619 seconds. The new test verified a BDT 300 cash and 700 bank opening journal, a BDT 250 customer balance and a BDT 400 supplier balance against submitted vouchers and ledger entries. Desk verification is pending.
+
+## M5 part 1 — account setup verification
+
+On `bike_parts.skl`, one targeted integration test passed. It verified active receivable and payable posting accounts, company cash and bank defaults, and separate payment accounts for Cash, Bank Transfer, bKash and Nagad. Opening balances, collections and payments, books and drawer closing, and expenses remain pending.
+
+## M4c printing and scanner acceptance
+
+The asset build and final migration succeeded on `bike_parts.skl`. The saved counter and invoice formats specify Receipt 80 mm and A4. The pack barcode test passed, including the sale unit and a conversion factor of two. The full app suite passed all 41 tests in 39.452 seconds. Physical output, manual Desk review and fresh-site installation remain unverified. No browser automation ran.
+
+Use existing test records on `bike_parts.skl`. Repeat the Desk checks in English and Bangla at desktop and mobile widths.
+
+1. As Cashier, open a submitted counter bill and choose **Print → Counter Receipt**. Select the 80 mm thermal roll and actual size (100%). Check the bill number, long item names, payment split and total against the bill. Reprint the same bill and compare both copies.
+2. As Shop Manager, choose **Print → A4 Invoice** and print on A4. Check the right edge, totals and Bangla characters. Open a submitted return and check the original bill number, reason and refund amount. As Accountant, open a readable submitted counter bill and check its A4 reprint.
+3. As Inventory Manager, open **Products → a product with a saved barcode → Print Barcode Labels**. Select actual size. The provisional label is 70 × 35 mm. Compare the printed SKU, unit and barcode digits with the product record.
+4. As Cashier, open **Sell**, focus the product search and scan the physical label. Verify a single scan adds one of the labelled sale units to the cart. For a pack barcode, check the pack unit against the product's conversion factor. Clear the test cart. As Administrator, check access to both bill and label printing.
+5. Record the printer and scanner models, actual media size, and any clipping, unreadable Bangla or misread barcode before signing off.
+
+## M4b counter returns
+
+Migration and the app asset build passed on `bike_parts.skl`. All seven counter tests and eleven M1 navigation/settings tests passed. The return checks include a damaged partial cash refund with stock and GL entries, stale quantity rejection, a registered customer's credit balance, direct submission rejection, Shop Manager submission, and both approval boundaries.
+
+Return opens submitted counter bills for Administrator, Shop Manager and Cashier. Return Goods maps the selected original rows to an ERPNext credit note. Staff choose quantities, damaged or resellable condition, refund method and reason. The dialog shows the calculated refund before submission. Cash pays through the company cash account. Customer Credit applies to the registered customer's receivable. A Shop Manager or Administrator submits exceptions from the original bill. Return History lists the linked notes.
+
+**Manual acceptance on the development site**
+
+1. Repeat these checks in English and Bangla at desktop and mobile widths. As Cashier, go to **Bike Shop → Return**, find a paid test bill with two units and open **Return Goods**.
+2. Enter one unit, select **Damaged Goods**, choose **Cash** and a reason, then **Review Refund**. Decline once and check that history is empty. Confirm the return and verify that one unit moved to Shop Damaged and cash decreased by the confirmed amount.
+3. Reopen the original bill and check **Return History**. Return the remaining unit as resellable. On a registered customer's unpaid test bill, choose **Customer Credit** and check the lower outstanding balance.
+4. As Cashier, attempt a return above the configured amount or age. As Shop Manager and then Administrator, open separate qualifying test bills and submit their returns. With default settings, BDT 5,000 and seven days are inclusive cashier boundaries.
+5. As Inventory Manager and Accountant, verify the home page omits Return. Review fresh installation and tracked serial/batch goods separately. No automated browser checks were run.
+
 ## M4a counter sales · implementation awaiting verification
 
 The Sell tile opens ERPNext POS for Administrator, Shop Manager and Cashier. The counter uses the existing stock-updating Sales Invoice, payment methods and draft workflow. The implementation enables split tender, discounts and registered-customer credit. Customer pricing follows the shop tier, with a price-list choice at checkout. Authorized rate overrides and reasoned cancellations add entries to the bill timeline. Shop Price Override and Shop Bill Canceller are individually assignable permissions.
@@ -57,16 +130,16 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 4 | Dashboard | M6 | Pending implementation. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
-| 7 | Sales returns | M4 | Pending return controls, approval and refund verification. |
+| 7 | Sales returns | M4b | Implemented. Desk and fresh-site acceptance pending. |
 | 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
-| 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
-| 12 | Expenses | M5 | Pending entry, approval and posting verification. |
+| 11 | Accounting | M5 | Account setup, opening entries, party payments, filtered cash and bank books, drawer closing and reconciliation with test transactions. |
+| 12 | Expenses | M5 | Six-input expense entry, approval, voucher posting and reversal, category and date-range totals. |
 | 13 | Reports | M6 | Pending report selection, implementation and export verification. |
 | 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
 | 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |
-| 16 | Printing | M4 | Pending print formats and device validation. Hardware models await confirmation. |
+| 16 | Printing | M4c | Receipt, A4 invoice and barcode labels implemented. Physical device validation pending. |
 | 17 | Data migration | M7 | Pending Excel templates, fake-data rehearsal and validation. Real import pending client data. |
 | 18 | Testing | M7 | Full test matrix pending. Milestone checks are planned alongside implementation. |
 | 19 | Bug fixing and UAT | M7 | Pending release workflows, defect fixes, UAT checklist and owner sign-off. |
@@ -150,3 +223,9 @@ The 23 integration tests passed. Customer tests cover cashier registration with 
 Supplier and customer invoice histories now open compact, paged dialogs. Count, damage and loss stay on the stock screen after saving a draft. Posting checks the shop warehouse, quantity and reason. Add Product includes the image reference and motorcycle rows in the product transaction. Frappe uploads the selected file separately before saving. Customer mobile search uses the existing list filter and standard POS Customer link search.
 
 Migration and app build succeeded on bike_parts.skl. All 31 app tests passed, including supplier registration permissions, role navigation, stock posting, product image reference and compatibility, and customer mobile lookup. Desktop/mobile browser checks across roles and languages remain pending.
+
+## M4a counter sales · 24 December 2026
+
+Added counter closing permission for Cashier and Shop Manager (patch grant_counter_closing) and fixed a joined row in bn.csv. Migration, build, the counter, M1 and customer tests, and the closing and wholesale checks passed on bike_parts.skl. Fresh-site installation is pending. Cashier discounts are not yet capped.
+
+

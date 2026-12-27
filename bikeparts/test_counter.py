@@ -1,15 +1,17 @@
 from unittest.mock import patch
-
+from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import make_closing_entry_from_opening
 import frappe
 from erpnext.selling.page.point_of_sale.point_of_sale import create_opening_voucher
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from frappe.tests import IntegrationTestCase
-from frappe.utils import today
+from frappe.utils import add_days, today
 
 from bikeparts.catalog import add_product
 from bikeparts.counter import cancel_bill, get_profile, past_sales
 from bikeparts.customers import register_customer
 from bikeparts.pricing import save_product_prices
+from bikeparts.returns import options, prepare
+from bikeparts.inventory import damaged_warehouse
 from bikeparts.setup import PROFILE, RETAIL, WALK_IN, WHOLESALE
 from bikeparts.shop_roles import CASHIER
 
@@ -34,7 +36,7 @@ class TestCounter(IntegrationTestCase):
 		).insert().name
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user(self.cashier)
-		create_opening_voucher(self.profile.name, self.profile.company, [{"mode_of_payment": "Cash", "opening_amount": 0}])
+		create_opening_voucher(self.profile.name, self.profile.company, [{"mode_of_payment": "Cash", "opening_amount": 50}])
 
 	def bill(self, rate=100, cash=40, mobile=60, customer=WALK_IN):
 		doc = frappe.get_doc(
@@ -88,3 +90,130 @@ class TestCounter(IntegrationTestCase):
 		doc.submit()
 		self.assertEqual(doc.reload().selling_price_list, WHOLESALE)
 		self.assertEqual(doc.outstanding_amount, 47)
+
+	def test_cashier_can_close_the_counter(self):
+		self.bill().submit()
+		name = frappe.db.get_value("POS Opening Entry", {"pos_profile": self.profile.name, "status": "Open"})
+		closing = make_closing_entry_from_opening(frappe.get_doc("POS Opening Entry", name))
+		closing.shop_drawer_movement = -10
+		cash = next(row for row in closing.payment_reconciliation if row.mode_of_payment == "Cash")
+		cash.closing_amount = 78
+		cash.expected_amount = 78
+		closing.insert()
+		self.assertEqual((cash.opening_amount, cash.expected_amount, cash.difference), (50, 80, -2))
+		with self.assertRaisesRegex(frappe.ValidationError, "confirm the count"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		with self.assertRaisesRegex(frappe.ValidationError, "voucher references"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		closing.shop_drawer_reference = "Practice cash payout voucher"
+		with self.assertRaisesRegex(frappe.ValidationError, "reason for the cash difference"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		closing.shop_drawer_reference = "Practice cash payout voucher"
+		closing.shop_drawer_note = "Drawer short after recount"
+		closing.submit()
+		cash = next(row for row in closing.reload().payment_reconciliation if row.mode_of_payment == "Cash")
+		self.assertEqual((closing.docstatus, cash.expected_amount, cash.closing_amount, cash.difference),
+			(1, 80, 78, -2))
+
+	def test_cash_refund_reconciles_at_close(self):
+		bill = self.bill(cash=100, mobile=0).submit()
+		prepare(bill.name, [dict(options(bill.name)[0], qty=1)], "Wrong part", "Cash", post=True)
+		name = frappe.db.get_value("POS Opening Entry", {"pos_profile": self.profile.name, "status": "Open"})
+		closing = make_closing_entry_from_opening(frappe.get_doc("POS Opening Entry", name))
+		closing.insert()
+		cash = next(row for row in closing.payment_reconciliation if row.mode_of_payment == "Cash")
+		self.assertEqual(cash.expected_amount, 50)
+		cash.closing_amount = 50
+		closing.shop_drawer_confirmed = 1
+		closing.submit()
+		self.assertEqual(cash.difference, 0)
+
+	def test_shop_print_formats(self):
+		self.assertEqual(self.profile.print_format, "Shop Counter Receipt")
+		bill = self.bill().submit()
+		note = prepare(bill.name, [dict(options(bill.name)[0], qty=1)], "Wrong part", "Cash", post=True)
+		for fmt, size in (("Shop Counter Receipt", "80mm"), ("Shop A4 Invoice", "A4")):
+			sale = frappe.get_print("Sales Invoice", bill.name, fmt)
+			self.assertIn(size, sale)
+			self.assertIn("bKash", sale)
+			self.assertIn(self.item, sale)
+			self.assertIn(bill.name, sale)
+			with patch.object(frappe.local, "lang", "bn"):
+				refund = frappe.get_print("Sales Invoice", note, fmt)
+			self.assertIn("ফেরতের রসিদ", refund)
+			self.assertIn("Wrong part", refund)
+			self.assertIn(bill.name, refund)
+
+	def test_pos_resolves_label_to_pack_unit(self):
+		from erpnext.selling.page.point_of_sale.point_of_sale import get_items
+
+		frappe.set_user("Administrator")
+		item = frappe.get_doc("Item", self.item)
+		pack = frappe.get_doc(doctype="UOM", uom_name=f"Pack-{self.item}").insert().name
+		code = f"00{self.item}"
+		item.append("uoms", {"uom": pack, "conversion_factor": 2})
+		item.append("barcodes", {"barcode": code, "uom": pack})
+		item.save()
+		label = frappe.get_print("Item", item.name, "Shop Barcode Labels")
+		self.assertIn(code, label)
+		self.assertIn(pack, label)
+		frappe.set_user(self.cashier)
+		self.addCleanup(frappe.cache.delete_value, f"erpnext:barcode_scan:{code}")
+		row = get_items(0, 10, RETAIL, "Products", self.profile.name, code)["items"][0]
+		self.assertEqual((row["item_code"], row["uom"], row["conversion_factor"]), (self.item, pack, 2))
+
+	def test_partial_damaged_cash_return(self):
+		doc = self.bill(cash=200, mobile=0)
+		doc.items[0].qty = 2
+		doc.save().submit()
+		line = dict(options(doc.name)[0], qty=1, damaged=True)
+		args = (doc.name, frappe.as_json([line]), "Broken", "Cash")
+		self.assertEqual(prepare(*args), 100)
+		note = frappe.get_doc("Sales Invoice", prepare(*args, post=True))
+		self.assertEqual(note.shop_return_reason, "Broken")
+		self.assertEqual(note.paid_amount, -100)
+		self.assertEqual(note.items[0].warehouse, damaged_warehouse(doc.company))
+		self.assertEqual(frappe.db.get_value("Stock Ledger Entry", {"voucher_no": note.name}, "actual_qty"), 1)
+		self.assertEqual(frappe.db.get_value("GL Entry", {"voucher_no": note.name,
+			"account": note.payments[0].account, "is_cancelled": 0}, "credit"), 100)
+		with self.assertRaises(frappe.ValidationError):
+			prepare(*args, post=True)
+		self.assertEqual(options(doc.name)[0]["available"], 1)
+
+	def test_return_age_and_amount_boundaries(self):
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		doc = self.bill().submit()
+		with self.assertRaisesRegex(frappe.ValidationError, "Return Goods"):
+			make_return_doc("Sales Invoice", doc.name).insert().submit()
+		args = (doc.name, [dict(options(doc.name)[0], qty=1)], "Wrong part", "Cash")
+		with patch("bikeparts.returns.approval_limits", return_value=(100, 7)):
+			with patch("bikeparts.returns.today", return_value=add_days(doc.posting_date, 8)):
+				with self.assertRaises(frappe.PermissionError):
+					prepare(*args, post=True)
+			with patch("bikeparts.returns.today", return_value=add_days(doc.posting_date, 7)):
+				self.assertTrue(prepare(*args, post=True))
+
+	def test_manager_approval_and_credit_return(self):
+		customer = register_customer(f"Return {frappe.generate_hash(length=10)}", "retail")
+		doc = self.bill(customer=customer, cash=25, mobile=0).submit()
+		line = dict(options(doc.name)[0], qty=1)
+		with self.assertRaises(frappe.ValidationError):
+			prepare(doc.name, [line], "Wrong part", "Cash", post=True)
+		args = (doc.name, [line], "Wrong part", "Customer Credit")
+		with patch("bikeparts.returns.approval_limits", return_value=(99, 7)):
+			with self.assertRaises(frappe.PermissionError):
+				prepare(*args, post=True)
+			frappe.set_user("Administrator")
+			manager = frappe.get_doc(doctype="User", email=f"manager-{frappe.generate_hash(length=8)}@example.invalid",
+				first_name="Return Manager", send_welcome_email=0, roles=[{"role": "Shop Manager"}]).insert()
+			frappe.set_user(manager.name)
+			note = frappe.get_doc("Sales Invoice", prepare(*args, post=True))
+		self.assertEqual(note.paid_amount, 0)
+		self.assertEqual(doc.reload().outstanding_amount, -25)

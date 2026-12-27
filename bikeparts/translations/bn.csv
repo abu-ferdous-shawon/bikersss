@@ -31,6 +31,21 @@ Suppliers,সরবরাহকারী,Bike Shop
 Products,পণ্য,Bike Shop
 Settings,সেটিংস,Bike Shop
 Money,টাকা-পয়সা,Bike Shop
+Other drawer cash (in minus out),ড্রয়ারে অন্য নগদ লেনদেন (জমা বিয়োগ খরচ)
+Cash movement voucher references,নগদ লেনদেনের ভাউচার নম্বর
+I counted the cash and entered the closing amount,আমি নগদ টাকা গুনে সমাপনী পরিমাণ লিখেছি
+Reason for cash difference,নগদের গরমিলের কারণ
+Select the matching counter opening.,সংশ্লিষ্ট কাউন্টার খোলার রেকর্ডটি বেছে নিন।
+Close your own counter session.,নিজের কাউন্টার সেশনটি বন্ধ করুন।
+Check the counter closing time.,কাউন্টার বন্ধের সময় যাচাই করুন।
+Reopen the closing form to refresh this session's bills.,এই সেশনের বিলগুলো হালনাগাদ করতে সমাপনী ফর্মটি আবার খুলুন।
+Reload the closing entry and check the payment methods.,সমাপনী রেকর্ডটি আবার খুলে পরিশোধের পদ্ধতিগুলো যাচাই করুন।
+Enter the counted cash and confirm the count.,গোনা নগদ টাকার পরিমাণ লিখে গণনা নিশ্চিত করুন।
+Enter the voucher references for other drawer cash.,ড্রয়ারের অন্য নগদ লেনদেনের ভাউচার নম্বর লিখুন।
+Enter a reason for the cash difference.,নগদের গরমিলের কারণ লিখুন।
+Cashbook · {0},নগদ খাতা · {0}
+Bankbook · {0},ব্যাংক খাতা · {0}
+No cash or bank accounts found.,কোনো নগদ বা ব্যাংক হিসাব পাওয়া যায়নি।
 Reports,প্রতিবেদন,Bike Shop
 Shop Settings,দোকানের সেটিংস
 Company,প্রতিষ্ঠান
@@ -128,6 +143,7 @@ Unpaid Invoices,বাকি চালান
 Payment History,পরিশোধের ইতিহাস
 Customer Statement,ক্রেতার হিসাব বিবরণী
 Receive Payment,পরিশোধ গ্রহণ করুন
+Pay Supplier,সরবরাহকারীকে টাকা দিন
 Unpaid Invoice,বাকি চালান
 Open Payment Draft,পরিশোধের খসড়া খুলুন
 Price Type,মূল্যের ধরন
@@ -161,6 +177,19 @@ Units,একক
 Product Categories,পণ্যের বিভাগ
 Brands,ব্র্যান্ড
 Accounts and Expense Categories,হিসাব ও খরচের বিভাগ
+Expenses,খরচ
+Shop Expense,দোকানের খরচ
+Shop Expense Totals,দোকানের মোট খরচ
+Choose a valid expense date range.,খরচের জন্য সঠিক তারিখসীমা বেছে নিন।
+Expense Category,খরচের বিভাগ
+Amount (BDT),পরিমাণ (টাকা)
+Expense Receipt,খরচের রসিদ
+Accounting Voucher,হিসাবের ভাউচার
+Set up the shop expense accounts first.,আগে দোকানের খরচের হিসাবগুলো তৈরি করুন।
+Enter a positive amount and a description.,শূন্যের বেশি পরিমাণ এবং বিবরণ লিখুন।
+Choose an active shop expense category.,দোকানের একটি সক্রিয় খরচের বিভাগ বেছে নিন।
+Choose an active payment method.,একটি সক্রিয় পরিশোধ পদ্ধতি বেছে নিন।
+Choose a payment method linked to a shop cash or bank account.,দোকানের নগদ বা ব্যাংক হিসাবের সঙ্গে যুক্ত পরিশোধ পদ্ধতি বেছে নিন।
 Staff and security,কর্মী ও নিরাপত্তা
 Staff Accounts,কর্মীদের অ্যাকাউন্ট
 Staff Roles,কর্মীদের ভূমিকা
@@ -171,7 +200,8 @@ Choose a business that uses Bangladeshi taka (BDT).,বাংলাদেশি 
 Choose a checkout setup for this business.,এই ব্যবসার জন্য একটি বিক্রির কাউন্টার সেটআপ বেছে নিন।
 Contact Person,যোগাযোগের ব্যক্তি
 Contact person: {0},যোগাযোগের ব্যক্তি: {0}
-Enter a mobile number or email for the contact person.,যোগাযোগের ব্যক্তির মোবাইল নম্বর বা ইমেইল লিখুন।Point of Sale,বিক্রি
+Enter a mobile number or email for the contact person.,যোগাযোগের ব্যক্তির মোবাইল নম্বর বা ইমেইল লিখুন।
+Point of Sale,বিক্রি
 Create POS Opening Entry,বিক্রির কাউন্টার খুলুন
 Opening Balance Details,কাউন্টার খোলার সময়ের টাকা
 Opening Amount,শুরুর টাকার পরিমাণ
@@ -248,3 +278,36 @@ New supplier order,নতুন সরবরাহকারী অর্ডা�
 Choose a delivery date and add a product.,সরবরাহের তারিখ বেছে একটি পণ্য যোগ করুন।
 "Choose a product, a positive quantity and a valid price.",পণ্য বেছে সঠিক পরিমাণ ও মূল্য লিখুন।
 Received,গৃহীত
+Return Goods,পণ্য ফেরত দিন
+Shop Counter Receipt,দোকানের কাউন্টার রসিদ
+Shop A4 Invoice,দোকানের এ৪ বিল
+Shop Barcode Labels,দোকানের বারকোড লেবেল
+Counter Receipt,কাউন্টার রসিদ
+A4 Invoice,এ৪ বিল
+Print Barcode Labels,বারকোড লেবেল ছাপান
+Sales Receipt,বিক্রির রসিদ
+Return Receipt,ফেরতের রসিদ
+Original Bill,মূল বিল
+Add a barcode to this product before printing labels.,লেবেল ছাপানোর আগে এই পণ্যে একটি বারকোড যোগ করুন।
+Use a printable ASCII barcode for this label.,এই লেবেলের জন্য ছাপানো যায় এমন ASCII বারকোড ব্যবহার করুন।
+Wrong Part,ভুল যন্ত্রাংশ
+Reason Details,কারণের বিবরণ
+Return History,ফেরতের ইতিহাস
+All goods have been returned.,সব পণ্য ফেরত দেওয়া হয়েছে।
+{0} · up to {1},{0} · সর্বোচ্চ {1}
+Damaged Goods,ক্ষতিগ্রস্ত পণ্য
+Refund Method,ফেরতের পদ্ধতি
+Customer Credit,ক্রেতার হিসাবে জমা
+Return Reason,ফেরতের কারণ
+Review Refund,ফেরতের টাকা যাচাই করুন
+Submit this return for BDT {0}?,{0} টাকা মূল্যের এই ফেরত নিশ্চিত করবেন?
+Ask a cashier to open the return.,ফেরত শুরু করতে ক্যাশিয়ারকে বলুন।
+Choose a refund method and enter a return reason.,ফেরতের পদ্ধতি বেছে কারণ লিখুন।
+Choose cash for a walk-in customer.,অনিবন্ধিত ক্রেতার জন্য নগদ বেছে নিন।
+Reopen the return and check the remaining quantities.,ফেরত আবার খুলে অবশিষ্ট পরিমাণ যাচাই করুন।
+Set up the damaged warehouse first.,আগে ক্ষতিগ্রস্ত পণ্যের গুদাম নির্ধারণ করুন।
+Enter a quantity to return.,ফেরতের পরিমাণ লিখুন।
+Check the refund amount.,ফেরতের টাকা যাচাই করুন।
+Use customer credit for unpaid goods.,বকেয়া পণ্যের মূল্য ক্রেতার হিসাবে জমা দিন।
+Ask a shop manager to submit this return.,ফেরতটি নিশ্চিত করতে দোকানের ম্যানেজারকে বলুন।
+Open the original counter bill and choose Return Goods.,মূল কাউন্টার বিল খুলে পণ্য ফেরত দিন বেছে নিন।

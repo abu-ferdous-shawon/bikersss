@@ -72,7 +72,7 @@ class TestM1(IntegrationTestCase):
 
 	def test_cashier_tiles_and_direct_permissions(self):
 		self.as_role(CASHIER)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["sell", "customers"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["sell", "return", "customers"])
 		self.assertEqual(get_page("point-of-sale").name, "point-of-sale")
 		self.assertEqual(get_page(HOME).name, HOME)
 		self.assertTrue(frappe.has_permission("Customer", "create"))
@@ -105,7 +105,7 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"sell", "products", "stock", "buy", "customers", "suppliers",
+			"sell", "return", "products", "stock", "buy", "customers", "suppliers", "expenses",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
@@ -127,10 +127,10 @@ class TestM1(IntegrationTestCase):
 
 	def test_accountant_can_access_gl_and_payment_drafts(self):
 		self.as_role(ACCOUNTANT)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses"])
 		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
 		self.assertTrue(frappe.has_permission("Payment Entry", "create"))
-		self.assertFalse(frappe.has_permission("Payment Entry", "submit"))
+		self.assertTrue(frappe.has_permission("Payment Entry", "submit"))
 		with self.assertRaises(frappe.PermissionError):
 			get_page("point-of-sale")
 

@@ -1,0 +1,10 @@
+{
+ "doctype": "Print Format",
+ "name": "Shop Barcode Labels",
+ "module": "bikeparts",
+ "doc_type": "Item",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "modified": "2026-12-24 12:00:00"
+}

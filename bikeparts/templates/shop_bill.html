@@ -1,0 +1,46 @@
+<style>
+{% if thermal %}
+@page { margin: 0; }
+.print-format { page-size: Custom; page-width: 80mm; page-height: 297mm; margin-left: 0; margin-right: 0; width: 80mm; padding: 3mm 4mm; min-height: 0; }
+{% else %}
+@page { size: A4; margin: 0; }
+.print-format { page-size: A4; margin-left: 0; margin-right: 0; width: 210mm; padding: 12mm; }
+{% endif %}
+.print-format { box-sizing: border-box; color: #111; font-family: "Noto Sans Bengali", sans-serif; }
+.shop-bill h2 { font-size: 1.25em; margin: 4px 0; }
+.shop-bill table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.shop-bill td, .shop-bill th { padding: 3px 0 !important; vertical-align: top; }
+.shop-bill tr { page-break-inside: avoid; }
+.shop-bill th { border-bottom: 1px solid; }
+.shop-bill .number { text-align: right; white-space: nowrap; }
+.shop-bill .product { overflow-wrap: anywhere; word-wrap: break-word; }
+.shop-bill .totals { border-top: 1px solid; }
+</style>
+{% macro money(value) %}{{ frappe.format(value, {"fieldtype": "Currency", "options": "currency"}, doc=doc) }}{% endmacro %}
+{% macro total(label, value) %}<tr><td>{{ label|e }}</td><td class="number">{{ money(value) }}</td></tr>{% endmacro %}
+<section class="shop-bill">
+<strong>{{ doc.company|e }}</strong>
+<h2>{{ _("Return Receipt") if doc.is_return else (_("Sales Receipt") if thermal else _("Sales Invoice")) }}</h2>
+{% if doc.docstatus != 1 %}<strong>{{ _("Draft") if doc.docstatus == 0 else _("Cancelled") }}</strong><br>{% endif %}
+<div>{{ doc.name|e }} · {{ frappe.utils.formatdate(doc.posting_date, "dd-mm-yyyy") }}</div>
+<div>{{ _("Customer") }} · {{ (doc.customer_name or doc.customer)|e }}</div>
+{% if doc.return_against %}<div>{{ _("Original Bill") }} · {{ doc.return_against|e }}</div>{% endif %}
+{% if doc.shop_return_reason %}<div>{{ _("Return Reason") }} · {{ doc.shop_return_reason|e }}</div>{% endif %}
+<table><thead><tr><th>{{ _("Product") }}</th>{% if not thermal %}<th class="number">{{ _("Qty") }}</th><th class="number">{{ _("Rate") }}</th>{% endif %}<th class="number">{{ _("Amount") }}</th></tr></thead><tbody>
+{% for row in doc.items %}
+<tr><td class="product">{{ row.item_name|e }}{% if row.item_code != row.item_name %}<br>{{ row.item_code|e }}{% endif %}
+{% if thermal %}<br>{{ row.get_formatted("qty") }} {{ _(row.uom)|e }} × {{ money(row.rate) }}{% endif %}</td>
+{% if not thermal %}<td class="number">{{ row.get_formatted("qty") }} {{ _(row.uom)|e }}</td><td class="number">{{ money(row.rate) }}</td>{% endif %}
+<td class="number">{{ money(row.amount) }}</td></tr>{% endfor %}
+</tbody></table>
+<table class="totals"><tbody>
+{{ total(_("Subtotal"), doc.total) }}
+{% if doc.discount_amount %}{{ total(_("Additional Discount"), -doc.discount_amount) }}{% endif %}
+{% for tax in doc.taxes if tax.tax_amount_after_discount_amount %}{{ total(_(tax.description|striptags), tax.tax_amount_after_discount_amount) }}{% endfor %}
+{% if doc.rounding_adjustment %}{{ total(_("Rounding Adjustment"), doc.rounding_adjustment) }}{% endif %}
+{{ total(_("Total"), doc.rounded_total or doc.grand_total) }}
+{% for payment in doc.payments if payment.amount %}{{ total(_(payment.mode_of_payment), payment.amount) }}{% endfor %}
+{% if doc.change_amount %}{{ total(_("Change"), doc.change_amount) }}{% endif %}
+{% if doc.shop_refund_method == "Customer Credit" %}{{ total(_("Customer Credit"), -(doc.rounded_total or doc.grand_total)) }}
+{% elif not doc.is_return and doc.outstanding_amount %}{{ total(_("Outstanding Amount"), doc.outstanding_amount) }}{% endif %}
+</tbody></table></section>

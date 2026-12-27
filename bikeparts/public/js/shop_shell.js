@@ -24,8 +24,21 @@ bikeparts.showInvoiceHistory = async (title, doctype, filters) => {
 			if (!rows.length && !offset) $("<p>").text(__("No transactions")).appendTo(body);
 			for (const row of rows.slice(0, 20)) {
 				const amount = filters.outstanding_amount ? row.outstanding_amount : row.grand_total;
-				$("<p>").text([frappe.datetime.str_to_user(row.posting_date), row.name,
+				const line = $("<p>").text([frappe.datetime.str_to_user(row.posting_date), row.name,
 					format_currency(amount, row.currency)].join(" · ")).appendTo(body);
+				if (filters.outstanding_amount && frappe.model.can_create("Payment Entry")) {
+					const label = doctype === "Sales Invoice" ? __("Receive Payment") : __("Pay Supplier");
+					frappe.ui.button({ label, variant: "outline", css_class: "ml-2" })
+						.appendTo(line).on("click", async () => {
+							const draft = await frappe.xcall(
+								"erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry",
+								{ dt: doctype, dn: row.name }
+							);
+							const [payment] = frappe.model.sync(draft);
+							dialog.hide();
+							frappe.set_route("Form", payment.doctype, payment.name);
+						});
+				}
 			}
 			offset += 20;
 			if (rows.length <= 20) dialog.get_primary_btn().hide();

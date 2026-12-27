@@ -309,11 +309,16 @@ after_install = [
     "bikeparts.patches.install_counter.execute",
     "bikeparts.fields.apply",
     "bikeparts.wording.apply",
+    "bikeparts.patches.grant_counter_closing.execute",
+    "bikeparts.patches.install_returns.execute",
+    "bikeparts.patches.install_printing.execute",
+    "bikeparts.patches.install_drawer_closing.execute",
 ]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
+	"POS Closing Entry": {"validate": "bikeparts.counter.reconcile_drawer"},
 	"Sales Invoice": {
 		"before_submit": "bikeparts.counter.validate_sale",
 		"before_cancel": "bikeparts.counter.validate_cancellation",
@@ -328,6 +333,7 @@ doc_events = {
 }
 
 page_js = {"point-of-sale": "public/js/counter.js"}
+jinja = {"methods": ["bikeparts.printing.shop_barcode_image"]}
 extend_doctype_class = {"Sales Invoice": ["bikeparts.counter.CounterPriceListMixin"]}
 override_whitelisted_methods = {
 	"erpnext.selling.page.point_of_sale.point_of_sale.get_customer_recent_transactions": "bikeparts.counter.customer_sales",

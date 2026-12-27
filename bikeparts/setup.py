@@ -47,6 +47,7 @@ def configure_shop(_wizard_args=None):
 			name=PROFILE,
 			company=company.name,
 			currency="BDT",
+			print_format="Shop Counter Receipt",
 			warehouse=warehouse,
 			customer=WALK_IN,
 			selling_price_list=RETAIL,

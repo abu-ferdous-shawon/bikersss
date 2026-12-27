@@ -1,0 +1,11 @@
+{
+ "doctype": "Print Format",
+ "name": "Shop A4 Invoice",
+ "module": "bikeparts",
+ "doc_type": "Sales Invoice",
+ "standard": "Yes",
+ "custom_format": 1,
+ "paper_size": "A4",
+ "print_format_type": "Jinja",
+ "modified": "2026-12-24 12:01:00"
+}

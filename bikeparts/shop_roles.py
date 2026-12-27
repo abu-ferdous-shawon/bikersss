@@ -56,7 +56,7 @@ ACCESS = {
 	"Mode of Payment": {MANAGER: PICK, CASHIER: PICK, ACCOUNTANT: VIEW},
 	"Account": {MANAGER: PICK, CASHIER: PICK, STOCK: PICK, ACCOUNTANT: REPORT},
 	"Bank Account": {ACCOUNTANT: VIEW},
-	"Payment Entry": {ACCOUNTANT: DRAFT},
+	"Payment Entry": {ACCOUNTANT: (*DRAFT, "submit")},
 	"Journal Entry": {ACCOUNTANT: DRAFT},
 	"GL Entry": {ACCOUNTANT: REPORT},
 }
