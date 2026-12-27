@@ -19,3 +19,4 @@ bikeparts.patches.install_returns
 bikeparts.patches.install_printing
 bikeparts.patches.grant_accountant_payments
 bikeparts.patches.install_drawer_closing
+bikeparts.patches.grant_stock_view

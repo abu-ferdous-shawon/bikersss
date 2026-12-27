@@ -59,6 +59,7 @@ ACCESS = {
 	"Payment Entry": {ACCOUNTANT: (*DRAFT, "submit")},
 	"Journal Entry": {ACCOUNTANT: DRAFT},
 	"GL Entry": {ACCOUNTANT: REPORT},
+	"Bin": {MANAGER: VIEW, STOCK: VIEW},
 }
 
 for doctype, actions in MANAGER_STOCK_ACCESS.items():

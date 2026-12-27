@@ -19,7 +19,7 @@ def get_tiles():
 			("sell", SELLING_ROLES, ["point-of-sale"]),
 			("return", SELLING_ROLES, ["List", "Sales Invoice"]),
 			("products", (MANAGER, STOCK), ["List", "Item"]),
-			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
+			("stock", (MANAGER, STOCK), ["bike-shop-stock"]),
 			("buy", (MANAGER, STOCK), ["List", "Purchase Order"]),
 			("customers", (*SELLING_ROLES, ACCOUNTANT), ["List", "Customer"]),
 			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),

@@ -5,10 +5,9 @@ frappe.pages["bike-shop"].on_page_load = (wrapper) => {
 
 frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	const page = wrapper.shop;
-	const stock = frappe.get_route()[1] === "stock" && frappe.boot.bikeparts_tiles?.some(t => t.id === "stock");
 	const money = frappe.get_route()[1] === "money" && frappe.boot.bikeparts_tiles?.find(t => t.id === "money");
 	page.main.empty();
-	page.set_title(money ? __("Money", null, "Bike Shop") : stock ? __("Stock", null, "Bike Shop") : __("Bike Shop"));
+	page.set_title(money ? __("Money", null, "Bike Shop") : __("Bike Shop"));
 	const grid = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
 	const tile = (label, icon, click) => {
 		const button = $("<button>", { class: "bike-shop-tile", type: "button" }).appendTo(grid);
@@ -29,18 +28,6 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 			}));
 		}
 		if (!money.accounts.length) $("<p>").text(__("No cash or bank accounts found.")).appendTo(grid);
-		return;
-	}
-	if (stock) {
-		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
-		tile(__("Low Stock"), "layers", bikeparts.lowStock);
-		for (const [doctype, label, action, icon] of [
-			["Stock Reconciliation", __("Count Stock"), "count", "package"],
-			["Stock Entry", __("Damaged Stock"), "damage", "package"],
-			["Stock Entry", __("Lost Stock"), "loss", "package"],
-		]) {
-			if (frappe.model.can_create(doctype)) tile(label, icon, () => bikeparts.stockDraft(label, action));
-		}
 		return;
 	}
 
