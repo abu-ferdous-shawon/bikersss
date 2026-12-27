@@ -3,6 +3,7 @@ from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debi
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice, make_purchase_return
 from frappe.tests import IntegrationTestCase
+from erpnext.stock import get_warehouse_account
 
 from bikeparts.catalog import add_product
 from bikeparts.purchases import defaults, latest_receipt_cost, save_order, validate_posting
@@ -34,6 +35,13 @@ class TestPurchases(IntegrationTestCase):
 		first = make_purchase_receipt(order.name)
 		first.items[0].qty = 1
 		first.insert().submit()
+		warehouse = frappe.get_doc("Warehouse", first.items[0].warehouse)
+		stock_value = frappe.db.get_value("Stock Ledger Entry", {"voucher_no": first.name,
+			"warehouse": warehouse.name, "item_code": item, "is_cancelled": 0}, "stock_value_difference")
+		inventory = frappe.get_all("GL Entry", filters={"voucher_no": first.name, "voucher_type": first.doctype,
+			"account": get_warehouse_account(warehouse), "is_cancelled": 0}, fields=["debit", "credit"])
+		self.assertEqual(stock_value, 20)
+		self.assertEqual(sum(row.debit - row.credit for row in inventory), stock_value)
 		self.assertEqual(order.reload().per_received, 25)
 		second = make_purchase_receipt(order.name)
 		second.insert().submit()

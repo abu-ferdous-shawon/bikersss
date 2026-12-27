@@ -1,5 +1,52 @@
 # Milestone progress
 
+## M5 part 6 — operating expenses
+
+Migration and asset build succeeded on `bike_parts.skl`. All 46 app integration tests passed in 43.956 seconds. Test transactions reconciled cash and bank postings, receivables and payables, inventory value and expenses. Each expense payment method posted BDT 125 to the category and credited the mapped account. Cancellation reversed the voucher and removed the amount from category totals. Fresh installation, receipt upload and manual English and Bangla Desk checks on desktop and mobile remain unverified.
+
+1. As Accountant, choose **Expenses → New**, enter the date, category, BDT amount, payment method and description. Attach a receipt if available. Save the draft.
+2. As Shop Manager, open the draft, review the amount and receipt and **Submit** to approve and post. The submitted expense records its Journal Entry. Administrator can cancel an incorrect expense and reverse its voucher.
+3. Open **Expenses → Shop Expense Totals**. Set both dates to the same day for daily totals, or select the month's or year's date range. Check a category against its posted vouchers. Drafts and cancelled expenses are excluded.
+4. As Administrator, use **Settings → Accounts and Expense Categories** to add an expense posting account directly under the shop company's **Shop Expenses** group. New categories are available on the expense form.
+
+Expenses paid through the physical drawer belong in the shift's other cash movements. Enter the payout as a negative amount and use the posted voucher as the reference. Supplier bills and subsequent settlements use the purchasing and payment workflows.
+
+## M5 part 5 — day-end drawer closing
+
+1. As the cashier who opened the shift, open **Sell → menu → Close the POS**. Count the physical cash and enter it under **Cash → Closing Amount**.
+2. If cash moved through this drawer outside the POS bills, enter receipts minus payouts in **Other drawer cash** and list the posted voucher references. For example, a BDT 10 supplier payout from this drawer is −10. Leave bank transfers and movements from other drawers out of this amount.
+3. Save and review **Expected Amount** and **Difference**. A negative cash difference is a shortage. Recount, correct any input errors and describe a remaining difference. Confirm the physical count and submit.
+
+The closing voucher records the variance. Staff enter movement references manually. Any accounting adjustment requires a separate voucher.
+
+Migration succeeded on `bike_parts.skl` and all 10 counter integration tests passed in 28.165 seconds. A fully refunded cash sale left the opening float intact. A split sale with a separate payout and a short count recorded the expected BDT 2 shortage. Manual English and Bangla Desk checks on desktop and mobile remain pending.
+
+## M5 part 4 — cashbook and bankbook
+
+As Accountant or Administrator, open **Money → Cashbook** for the cash account or **Money → Bankbook** for a bank or mobile-wallet account. The General Ledger starts with the selected company and account, from one month ago through today. Adjust **From Date** and **To Date** to review an earlier period. On a practice site, compare a posted customer cash receipt with its debit in the cashbook and a supplier bank payment with its credit in the bankbook.
+
+On `bike_parts.skl`, three accounting tests and eleven role and setup tests passed. The accounting test ran the report as Accountant and checked account isolation and posted amounts for cash and bank. Desktop and mobile Desk checks in English and Bangla remain pending.
+
+## M5 part 3 — customer collections and supplier payments
+
+As Accountant, open **Customers → customer → Unpaid Bills → Receive Payment** or **Suppliers → supplier → Unpaid Bills → Pay Supplier**. Review the payment method, cash or bank account, paid amount and invoice allocation. Enter the transfer reference and date for bank payments. Save and submit. Reopen **Unpaid Bills** to check the balance and **Payment History** to see the posted voucher.
+
+Migration and asset build succeeded on `bike_parts.skl`. Three accounting integration tests and one role test passed. The settlement test posted BDT 100 and then BDT 200 against each BDT 300 bill as Accountant, checking the remaining amount and both ledger sides for customer cash receipts and supplier bank payments. English and Bangla Desk checks at desktop and mobile widths remain pending.
+
+## M5 part 2 — opening balances
+
+Use Administrator and a single agreed opening date. Check existing opening vouchers before entering balances. On a practice site:
+
+1. Open **Journal Entry → New**, select **Opening Entry**, the shop company and posting date. For positive cash and bank balances, debit the respective shop accounts and credit **Temporary Opening** for their total. Save and submit. Open **General Ledger** and filter by the voucher number to check both balances.
+2. Open **Opening Invoice Creation Tool**, select the company and **Sales**. Add one row per unpaid customer bill with its customer, invoice reference, dates and remaining amount. Choose **Create Invoices** and check the submitted bill's outstanding amount. Repeat with **Purchase** for unpaid supplier bills.
+3. Reconcile the cash and bank balances and each party's outstanding bills to the opening records. Review the Temporary Opening balance when the complete opening position has been entered.
+
+Both accounting integration tests passed on `bike_parts.skl` in 2.619 seconds. The new test verified a BDT 300 cash and 700 bank opening journal, a BDT 250 customer balance and a BDT 400 supplier balance against submitted vouchers and ledger entries. Desk verification is pending.
+
+## M5 part 1 — account setup verification
+
+On `bike_parts.skl`, one targeted integration test passed. It verified active receivable and payable posting accounts, company cash and bank defaults, and separate payment accounts for Cash, Bank Transfer, bKash and Nagad. Opening balances, collections and payments, books and drawer closing, and expenses remain pending.
+
 ## M4c printing and scanner acceptance
 
 The asset build and final migration succeeded on `bike_parts.skl`. The saved counter and invoice formats specify Receipt 80 mm and A4. The pack barcode test passed, including the sale unit and a conversion factor of two. The full app suite passed all 41 tests in 39.452 seconds. Physical output, manual Desk review and fresh-site installation remain unverified. No browser automation ran.
@@ -87,8 +134,8 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 8 | Purchases | M3 | Implemented and verified on the development site. Awaiting owner acceptance. |
 | 9 | Customers | M2 | Customer registration, pricing groups, optional credit limits, activity links and a payment draft shortcut are ready for UI review. Payment posting and reconciliation continue in M5. |
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
-| 11 | Accounting | M5 | Pending accounting configuration, controls and reconciliation. Baseline payment accounts were added in M1. |
-| 12 | Expenses | M5 | Pending entry, approval and posting verification. |
+| 11 | Accounting | M5 | Account setup, opening entries, party payments, filtered cash and bank books, drawer closing and reconciliation with test transactions. |
+| 12 | Expenses | M5 | Six-input expense entry, approval, voucher posting and reversal, category and date-range totals. |
 | 13 | Reports | M6 | Pending report selection, implementation and export verification. |
 | 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
 | 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |

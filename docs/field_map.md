@@ -1,3 +1,7 @@
+### M5 expense entry
+
+Shop Expense has six staff inputs. Date defaults to today and Payment Method to Cash. Category selects a posting account below Shop Expenses. Amount is in BDT, Description explains the expense and Expense Receipt holds an optional attachment. The server resolves the company, cost center and payment account. The submitted form links to its accounting voucher.
+
 ### M4b counter returns
 
 Return Goods shows the remaining quantity for each original bill row, quantity to return, damaged checkbox, refund method and reason. Cash is the default. Other reasons require details. The submitted Sales Invoice stores the reason and refund method as read-only fields. The server supplies the customer, original row link, price, warehouse and cash account.
@@ -44,3 +48,5 @@ Return Goods shows the remaining quantity for each original bill row, quantity t
 | Payment | Amount for each selected method | Counter payment methods and configured default. A registered customer can leave a balance due. |
 | Recent Sales | Bill number, customer or status | Standard bill details and receipt preview. Drafts can be reopened. |
 | Cancel Bill | Required reason and confirmation | Available to Administrator and staff with Shop Bill Canceller and bill access. |
+
+The shop's POS Closing Entry uses the standard payment rows for opening, expected, counted and difference amounts. Enter physical cash in the Cash row's Closing Amount and confirm the count. Other drawer cash defaults to zero. Use a signed net amount and voucher references for cash that physically entered or left the drawer outside POS bills. A nonzero cash difference requires a reason. Saving recalculates the expected amounts and differences.

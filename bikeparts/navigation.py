@@ -13,7 +13,7 @@ def can_open_shop():
 def get_tiles():
 	roles = set(frappe.get_roles())
 	admin = "System Manager" in roles
-	return [
+	tiles = [
 		{"id": key, "route": route}
 		for key, allowed, route in (
 			("sell", SELLING_ROLES, ["point-of-sale"]),
@@ -23,13 +23,26 @@ def get_tiles():
 			("buy", (MANAGER, STOCK), ["List", "Purchase Order"]),
 			("customers", (*SELLING_ROLES, ACCOUNTANT), ["List", "Customer"]),
 			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),
+			("money", (ACCOUNTANT,), ["bike-shop", "money"]),
+			("expenses", (MANAGER, ACCOUNTANT), ["List", "Shop Expense"]),
 			("settings", (), ["Form", "Shop Settings"]),
 		)
 		if (admin or roles.intersection(allowed)) and can_open_route(route)
 	]
+	for tile in tiles:
+		if tile["id"] == "money":
+			company = frappe.db.get_single_value("Shop Settings", "company")
+			tile["company"] = company
+			tile["accounts"] = frappe.get_list("Account", filters={
+				"company": company, "account_type": ["in", ["Cash", "Bank"]], "is_group": 0,
+			}, fields=["name", "account_name", "account_type"], order_by="account_type desc, name",
+				limit_page_length=0) if company else []
+	return tiles
 
 
 def can_open_route(route):
+	if route == ["bike-shop", "money"]:
+		return frappe.has_permission("Account", "read") and can_open_route(["query-report", "General Ledger"])
 	if route in (["point-of-sale"], ["List", "Sales Invoice"]) and not frappe.has_permission("Sales Invoice", "submit"):
 		return False
 	if route[0] == "Form":

@@ -15,6 +15,57 @@ OVERRIDE = "Shop Price Override"
 CANCEL = "Shop Bill Canceller"
 
 
+def reconcile_drawer(doc, method=None):
+	from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import get_payments, get_session_invoices
+	from frappe.utils import get_datetime, now_datetime
+
+	opening = frappe.get_doc("POS Opening Entry", doc.pos_opening_entry)
+	if PROFILE not in (doc.pos_profile, opening.pos_profile):
+		return
+	if (doc.company, doc.pos_profile, doc.user) != (opening.company, opening.pos_profile, opening.user):
+		frappe.throw(_("Select the matching counter opening."))
+	if frappe.session.user not in ("Administrator", opening.user) and "System Manager" not in frappe.get_roles():
+		frappe.throw(_("Close your own counter session."), frappe.PermissionError)
+
+	doc.period_start_date = opening.period_start_date
+	end = get_datetime(doc.period_end_date)
+	if end < get_datetime(opening.period_start_date) or end > now_datetime():
+		frappe.throw(_("Check the counter closing time."))
+	invoices = get_session_invoices(opening.period_start_date, end, opening.pos_profile, opening.user)
+	if doc.docstatus == 1:
+		status = frappe.db.get_value("POS Opening Entry", opening.name, "status", for_update=True)
+		if status != "Open":
+			frappe.throw(_("Select the matching counter opening."))
+		included = {("Sales Invoice", row.sales_invoice) for row in doc.sales_invoices}
+		included.update(("POS Invoice", row.pos_invoice) for row in doc.pos_invoices)
+		if included != {(invoice.doctype, invoice.name) for invoice in invoices}:
+			frappe.throw(_("Reopen the closing form to refresh this session's bills."))
+	opening_amounts = {}
+	for detail in opening.balance_details:
+		mode = detail.mode_of_payment
+		opening_amounts[mode] = opening_amounts.get(mode, 0) + flt(detail.opening_amount)
+	expected = opening_amounts.copy()
+	for payment in get_payments(invoices):
+		mode = payment.mode_of_payment
+		expected[mode] = expected.get(mode, 0) + payment.amount
+	expected["Cash"] = expected.get("Cash", 0) + flt(doc.shop_drawer_movement)
+	rows = {row.mode_of_payment: row for row in doc.payment_reconciliation}
+	if len(rows) != len(doc.payment_reconciliation) or rows.keys() - expected.keys():
+		frappe.throw(_("Reload the closing entry and check the payment methods."))
+	for mode, amount in expected.items():
+		row = rows.get(mode) or doc.append("payment_reconciliation", {"mode_of_payment": mode})
+		row.opening_amount = opening_amounts.get(mode, 0)
+		row.expected_amount = flt(amount, row.precision("expected_amount"))
+		row.difference = flt(flt(row.closing_amount) - row.expected_amount, row.precision("difference"))
+		if mode == "Cash" and doc.docstatus == 1:
+			if not doc.shop_drawer_confirmed or flt(row.closing_amount) < 0:
+				frappe.throw(_("Enter the counted cash and confirm the count."))
+			if doc.shop_drawer_movement and not (doc.shop_drawer_reference or "").strip():
+				frappe.throw(_("Enter the voucher references for other drawer cash."))
+			if row.difference and not (doc.shop_drawer_note or "").strip():
+				frappe.throw(_("Enter a reason for the cash difference."))
+
+
 class CounterPriceListMixin:
 	def set_pos_fields(self, for_validate=False):
 		# ERPNext reapplies the customer default while validating an existing cart.

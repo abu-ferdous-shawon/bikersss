@@ -312,11 +312,13 @@ after_install = [
     "bikeparts.patches.grant_counter_closing.execute",
     "bikeparts.patches.install_returns.execute",
     "bikeparts.patches.install_printing.execute",
+    "bikeparts.patches.install_drawer_closing.execute",
 ]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
+	"POS Closing Entry": {"validate": "bikeparts.counter.reconcile_drawer"},
 	"Sales Invoice": {
 		"before_submit": "bikeparts.counter.validate_sale",
 		"before_cancel": "bikeparts.counter.validate_cancellation",

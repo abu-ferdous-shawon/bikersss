@@ -36,7 +36,7 @@ class TestCounter(IntegrationTestCase):
 		).insert().name
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user(self.cashier)
-		create_opening_voucher(self.profile.name, self.profile.company, [{"mode_of_payment": "Cash", "opening_amount": 0}])
+		create_opening_voucher(self.profile.name, self.profile.company, [{"mode_of_payment": "Cash", "opening_amount": 50}])
 
 	def bill(self, rate=100, cash=40, mobile=60, customer=WALK_IN):
 		doc = frappe.get_doc(
@@ -95,10 +95,44 @@ class TestCounter(IntegrationTestCase):
 		self.bill().submit()
 		name = frappe.db.get_value("POS Opening Entry", {"pos_profile": self.profile.name, "status": "Open"})
 		closing = make_closing_entry_from_opening(frappe.get_doc("POS Opening Entry", name))
-		for row in closing.payment_reconciliation:
-			row.closing_amount = row.expected_amount
-		closing.insert().submit()
-		self.assertEqual(closing.docstatus, 1)
+		closing.shop_drawer_movement = -10
+		cash = next(row for row in closing.payment_reconciliation if row.mode_of_payment == "Cash")
+		cash.closing_amount = 78
+		cash.expected_amount = 78
+		closing.insert()
+		self.assertEqual((cash.opening_amount, cash.expected_amount, cash.difference), (50, 80, -2))
+		with self.assertRaisesRegex(frappe.ValidationError, "confirm the count"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		with self.assertRaisesRegex(frappe.ValidationError, "voucher references"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		closing.shop_drawer_reference = "Practice cash payout voucher"
+		with self.assertRaisesRegex(frappe.ValidationError, "reason for the cash difference"):
+			closing.submit()
+		closing.reload()
+		closing.shop_drawer_confirmed = 1
+		closing.shop_drawer_reference = "Practice cash payout voucher"
+		closing.shop_drawer_note = "Drawer short after recount"
+		closing.submit()
+		cash = next(row for row in closing.reload().payment_reconciliation if row.mode_of_payment == "Cash")
+		self.assertEqual((closing.docstatus, cash.expected_amount, cash.closing_amount, cash.difference),
+			(1, 80, 78, -2))
+
+	def test_cash_refund_reconciles_at_close(self):
+		bill = self.bill(cash=100, mobile=0).submit()
+		prepare(bill.name, [dict(options(bill.name)[0], qty=1)], "Wrong part", "Cash", post=True)
+		name = frappe.db.get_value("POS Opening Entry", {"pos_profile": self.profile.name, "status": "Open"})
+		closing = make_closing_entry_from_opening(frappe.get_doc("POS Opening Entry", name))
+		closing.insert()
+		cash = next(row for row in closing.payment_reconciliation if row.mode_of_payment == "Cash")
+		self.assertEqual(cash.expected_amount, 50)
+		cash.closing_amount = 50
+		closing.shop_drawer_confirmed = 1
+		closing.submit()
+		self.assertEqual(cash.difference, 0)
 
 	def test_shop_print_formats(self):
 		self.assertEqual(self.profile.print_format, "Shop Counter Receipt")

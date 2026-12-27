@@ -1,0 +1,26 @@
+{
+ "doctype": "DocType",
+ "name": "Shop Expense",
+ "module": "bikeparts",
+ "autoname": "format:EXP-{YYYY}-{#####}",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "field_order": ["posting_date", "category", "amount", "mode_of_payment", "description", "receipt", "journal_entry", "amended_from"],
+ "fields": [
+  {"fieldname":"posting_date","label":"Date","fieldtype":"Date","default":"Today","reqd":1,"in_list_view":1,"in_standard_filter":1},
+  {"fieldname":"category","label":"Expense Category","fieldtype":"Link","options":"Account","reqd":1,"in_list_view":1,"in_standard_filter":1},
+  {"fieldname":"amount","label":"Amount (BDT)","fieldtype":"Currency","reqd":1,"in_list_view":1,"non_negative":1},
+  {"fieldname":"mode_of_payment","label":"Payment Method","fieldtype":"Link","options":"Mode of Payment","reqd":1,"default":"Cash","in_list_view":1},
+  {"fieldname":"description","label":"Description","fieldtype":"Small Text","reqd":1},
+  {"fieldname":"receipt","label":"Expense Receipt","fieldtype":"Attach"},
+  {"fieldname":"journal_entry","label":"Accounting Voucher","fieldtype":"Link","options":"Journal Entry","read_only":1,"no_copy":1,"depends_on":"eval:doc.docstatus == 1"},
+  {"fieldname":"amended_from","label":"Amended From","fieldtype":"Link","options":"Shop Expense","read_only":1,"hidden":1,"no_copy":1}
+ ],
+ "permissions": [
+  {"role":"Accountant","read":1,"write":1,"create":1,"report":1,"print":1},
+  {"role":"Shop Manager","read":1,"write":1,"create":1,"submit":1,"report":1,"print":1},
+  {"role":"System Manager","read":1,"write":1,"create":1,"submit":1,"cancel":1,"amend":1,"report":1,"print":1}
+ ]
+}

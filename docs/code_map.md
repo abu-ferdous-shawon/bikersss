@@ -1,4 +1,20 @@
-# M4 code map
+# Shop code map
+
+## M5 accounting
+
+`bikeparts/bikeparts/doctype/shop_expense/` contains the short form, approval permissions, Journal Entry posting and cancellation, and expense list action. A separate request document keeps expense approval scoped to the validated two-line voucher. `bikeparts/bikeparts/report/shop_expense_totals/` totals approved expenses by category and date range.
+
+`bikeparts/navigation.py` and `bikeparts/bikeparts/page/bike_shop/bike_shop.js` expose Expenses to the appropriate roles. `bikeparts/test_expenses.py` verifies permissions, postings, reversals and report totals. `bikeparts/test_purchases.py` compares the receipt stock value change to its inventory account debit.
+
+`bikeparts/counter.py` reconciles the shop's POS Closing Entry with its opening float, session payments and documented drawer movements. `bikeparts/hooks.py`, `bikeparts/patches.txt` and `bikeparts/patches/install_drawer_closing.py` install the count, movement and variance fields and run server validation. `bikeparts/test_counter.py` exercises closing and `bikeparts/translations/bn.csv` contains the Bangla labels and messages. `docs/field_map.md` records the drawer inputs.
+
+`bikeparts/navigation.py` supplies permitted cash and bank accounts to the Money tile. `bikeparts/bikeparts/page/bike_shop/bike_shop.js` opens the General Ledger with company, account and date filters. Labels are in `bikeparts/translations/bn.csv`. `bikeparts/test_accounting.py` verifies ledger results and `bikeparts/test_m1.py` covers role visibility.
+
+`bikeparts/test_accounting.py` verifies company posting accounts, opening balances and Accountant settlement of customer and supplier bills.
+
+`bikeparts/public/js/shop_shell.js` and `bikeparts/translations/bn.csv` expose invoice-linked payment drafts from unpaid bill history in English and Bangla.
+
+`bikeparts/shop_roles.py`, `bikeparts/patches/grant_accountant_payments.py` and `bikeparts/patches.txt` grant Accountant payment submission on fresh and existing installations. `bikeparts/test_m1.py` checks the permission.
 
 ## M4c printing
 
