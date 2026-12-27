@@ -10,6 +10,7 @@ from frappe.translate import get_all_translations, get_messages_for_boot
 from frappe.utils import cint
 
 from bikeparts.navigation import HOME, SHELL, get_tiles
+from bikeparts.dashboard import invoice_totals
 from bikeparts.setup import PROFILE, WALK_IN, configure_shop
 from bikeparts.shop_roles import ACCOUNTANT, CASHIER, MANAGER, STOCK
 
@@ -27,6 +28,28 @@ class TestM1(IntegrationTestCase):
 		).insert()
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user(user.name)
+
+	def test_dashboard_totals_and_access(self):
+		self.as_role(MANAGER)
+		manager_data = invoice_totals()
+		self.assertIn("gross_profit", manager_data)
+		self.assertIn("stock_value", manager_data)
+		self.assertIn("receivables", manager_data)
+		self.assertIn("payables", manager_data)
+		self.as_role(ACCOUNTANT)
+		for period in ("Today", "Month", "Year"):
+			data = invoice_totals(period)
+			self.assertIn("gross_profit", data)
+			self.assertIn("stock_value", data)
+			for key in ("receivables", "payables"):
+				self.assertEqual(data[key]["filters"]["report_date"], data["filters"]["posting_date"][1][1])
+			self.assertEqual(len(data["rows"]), 2)
+			for row in data["rows"]:
+				values = frappe.get_list(row["doctype"], filters=data["filters"], pluck="base_net_total", limit=0)
+				self.assertAlmostEqual(row["amount"], sum(values))
+		self.as_role(CASHIER)
+		with self.assertRaises(frappe.PermissionError):
+			invoice_totals()
 
 	def test_setup_is_persisted_and_safe_to_repeat(self):
 		shop = frappe.get_single("Shop Settings")
@@ -105,7 +128,7 @@ class TestM1(IntegrationTestCase):
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"sell", "return", "products", "stock", "buy", "customers", "suppliers", "expenses",
+			"sell", "return", "products", "stock", "buy", "customers", "suppliers", "expenses", "dashboard",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
@@ -127,7 +150,7 @@ class TestM1(IntegrationTestCase):
 
 	def test_accountant_can_access_gl_and_payment_drafts(self):
 		self.as_role(ACCOUNTANT)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses", "dashboard"])
 		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
 		self.assertTrue(frappe.has_permission("Payment Entry", "create"))
 		self.assertTrue(frappe.has_permission("Payment Entry", "submit"))

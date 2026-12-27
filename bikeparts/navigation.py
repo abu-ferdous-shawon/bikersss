@@ -25,6 +25,7 @@ def get_tiles():
 			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),
 			("money", (ACCOUNTANT,), ["bike-shop", "money"]),
 			("expenses", (MANAGER, ACCOUNTANT), ["List", "Shop Expense"]),
+			("dashboard", (MANAGER, ACCOUNTANT), ["bike-shop", "dashboard"]),
 			("settings", (), ["Form", "Shop Settings"]),
 		)
 		if (admin or roles.intersection(allowed)) and can_open_route(route)

@@ -96,6 +96,34 @@ def install_roles():
 	add_entry_roles("Page", "point-of-sale", SELLING_ROLES)
 	add_entry_roles("Report", "Sales Register", (MANAGER, ACCOUNTANT))
 	add_entry_roles("Report", "General Ledger", (ACCOUNTANT,))
+	grant_gross_profit_report()
+	grant_stock_balance_report()
+	grant_party_balance_reports()
+
+
+def grant_party_balance_reports():
+	setup_custom_perms("Journal Entry")
+	journal_perm = ensure_base_permission("Journal Entry", MANAGER, VIEW)
+	frappe.db.set_value("Custom DocPerm", journal_perm, "read", 1)
+	frappe.clear_cache(doctype="Journal Entry")
+	name = ensure_base_permission("Purchase Invoice", MANAGER, DRAFT)
+	frappe.db.set_value("Custom DocPerm", name, "report", 1)
+	frappe.clear_cache(doctype="Purchase Invoice")
+	for report in ("Accounts Receivable", "Accounts Payable"):
+		add_entry_roles("Report", report, (MANAGER, ACCOUNTANT))
+
+
+def grant_stock_balance_report():
+	setup_custom_perms("Stock Ledger Entry")
+	for role in (MANAGER, ACCOUNTANT):
+		name = ensure_base_permission("Stock Ledger Entry", role, ("read", "report"))
+		frappe.db.set_value("Custom DocPerm", name, {"read": 1, "report": 1})
+	frappe.clear_cache(doctype="Stock Ledger Entry")
+	add_entry_roles("Report", "Stock Balance", (MANAGER, ACCOUNTANT))
+
+
+def grant_gross_profit_report():
+	add_entry_roles("Report", "Gross Profit", (MANAGER, ACCOUNTANT))
 
 
 def add_entry_roles(doctype, name, roles):

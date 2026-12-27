@@ -16,6 +16,45 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 		button.on("click", click);
 	};
 
+	if (frappe.get_route()[1] === "dashboard" && frappe.boot.bikeparts_tiles?.some(t => t.id === "dashboard")) {
+		page.set_title(__("Dashboard"));
+		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
+		const select = $("<select>", { class: "form-control", "aria-label": __("Period") }).appendTo(grid);
+		for (const period of ["Today", "Month", "Year"]) {
+			$("<option>").val(period).text(__(period)).appendTo(select);
+		}
+		const results = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
+		let request = 0;
+		select.on("change", async () => {
+			const current = ++request;
+			results.empty();
+			const data = await frappe.xcall("bikeparts.dashboard.invoice_totals", { period: select.val() });
+			if (current !== request) return;
+			for (const row of data.rows) {
+				const label = row.doctype === "Sales Invoice" ? __("Net sales") : __("Net purchases");
+				$("<button>", { type: "button", class: "bike-shop-tile" })
+					.text(label + " · " + format_currency(row.amount, "BDT")).appendTo(results)
+					.on("click", () => {
+						frappe.route_options = data.filters;
+						frappe.set_route("List", row.doctype);
+					});
+			}
+			for (const [metric, report, label] of [
+				[data.expenses, "Shop Expense Totals", __("Expenses")],
+				[data.gross_profit, "Gross Profit", __("Gross Profit")],
+				[data.stock_value, "Stock Balance", __("Closing stock value")],
+				[data.receivables, "Accounts Receivable", __("Customer receivables")],
+				[data.payables, "Accounts Payable", __("Supplier payables")],
+			]) {
+				if (!metric) continue;
+				$("<button>", { type: "button", class: "bike-shop-tile" })
+					.text(label + " · " + format_currency(metric.amount, "BDT")).appendTo(results)
+					.on("click", () => frappe.set_route("query-report", report, metric.filters));
+			}
+		}).trigger("change");
+		return;
+	}
+
 	if (money) {
 		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
 		for (const account of money.accounts) {
@@ -32,6 +71,7 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	}
 
 	const actions = {
+		dashboard: [__("Dashboard"), "chart-column"],
 		sell: [__("Sell", null, "Bike Shop"), "shopping-cart"],
 		return: [__("Return", null, "Bike Shop"), "arrow-left"],
 		buy: [__("Buy", null, "Bike Shop"), "package"],

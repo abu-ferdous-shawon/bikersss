@@ -9,6 +9,7 @@ from frappe.utils import add_days, today
 from bikeparts.catalog import add_product
 from bikeparts.counter import cancel_bill, get_profile, past_sales
 from bikeparts.customers import register_customer
+from bikeparts.dashboard import invoice_totals
 from bikeparts.pricing import save_product_prices
 from bikeparts.returns import options, prepare
 from bikeparts.inventory import damaged_warehouse
@@ -50,6 +51,27 @@ class TestCounter(IntegrationTestCase):
 		for payment in doc.payments:
 			payment.amount = {"Cash": cash, "bKash": mobile}.get(payment.mode_of_payment, 0)
 		return doc.insert()
+
+	def test_dashboard_stock_value(self):
+		frappe.set_user("Administrator")
+		before = invoice_totals()["stock_value"]["amount"]
+		frappe.set_user(self.cashier)
+		bill = self.bill().submit()
+		frappe.set_user("Administrator")
+		change = frappe.db.get_value("Stock Ledger Entry", {"voucher_no": bill.name}, "stock_value_difference")
+		self.assertAlmostEqual(change, -40)
+		for period in ("Today", "Month", "Year"):
+			self.assertAlmostEqual(invoice_totals(period)["stock_value"]["amount"], before + change)
+
+	def test_dashboard_gross_profit(self):
+		frappe.set_user("Administrator")
+		before = invoice_totals()["gross_profit"]["amount"]
+		frappe.set_user(self.cashier)
+		self.bill().submit()
+		with self.assertRaises(frappe.PermissionError):
+			invoice_totals()
+		frappe.set_user("Administrator")
+		self.assertAlmostEqual(invoice_totals()["gross_profit"]["amount"], before + 60)
 
 	def test_split_sale_history_and_cancellation(self):
 		self.assertFalse(get_profile(self.profile.name).allow_rate_change)

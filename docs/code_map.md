@@ -1,5 +1,17 @@
 # Shop code map
 
+## M6 dashboard
+
+`bikeparts/dashboard.py` reads outstanding customer and supplier voucher amounts from Accounts Receivable and Accounts Payable. The Bike Shop page opens each filtered report, with Bangla tile labels in `bikeparts/translations/bn.csv`. `bikeparts/shop_roles.py` and `bikeparts/patches/grant_party_balance_reports.py` install report permissions. `bikeparts/test_accounting.py` checks balances through partial and full payment, and `bikeparts/test_m1.py` checks role access and report dates.
+
+`bikeparts/dashboard.py` totals closing values from permitted Stock Balance rows. The Bike Shop page links to that report and `bikeparts/translations/bn.csv` labels the tile. `bikeparts/shop_roles.py` and `bikeparts/patches/grant_stock_balance.py` grant report access. `bikeparts/test_counter.py` compares the value change to a stock ledger movement and `bikeparts/test_m1.py` covers role access.
+
+`bikeparts/dashboard.py` sums visible Gross Profit report lines. The Bike Shop page links to the filtered report and `bikeparts/translations/bn.csv` supplies its Bangla label. `bikeparts/shop_roles.py` and the registered `bikeparts/patches/grant_gross_profit.py` install report access. `bikeparts/test_counter.py` checks a costed sale and `bikeparts/test_m1.py` checks dashboard permissions.
+
+`bikeparts/dashboard.py` includes the permitted Shop Expense Totals result, and `bikeparts/bikeparts/page/bike_shop/bike_shop.js` opens its category breakdown for the selected period. `bikeparts/test_expenses.py` checks the dashboard amount after approval and cancellation.
+
+`bikeparts/dashboard.py` totals permitted submitted invoices for each period. `bikeparts/navigation.py` exposes the dashboard tile, and `bikeparts/bikeparts/page/bike_shop/bike_shop.js` renders totals and filtered bill links. `bikeparts/translations/bn.csv` supplies Bangla labels. `bikeparts/test_m1.py` checks role access and compares totals with invoice rows.
+
 ## M5 accounting
 
 `bikeparts/bikeparts/doctype/shop_expense/` contains the short form, approval permissions, Journal Entry posting and cancellation, and expense list action. A separate request document keeps expense approval scoped to the validated two-line voucher. `bikeparts/bikeparts/report/shop_expense_totals/` totals approved expenses by category and date range.

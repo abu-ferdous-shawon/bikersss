@@ -1,5 +1,25 @@
 # Milestone progress
 
+## M6 parts 5 and 6 — customer receivables and supplier payables
+
+Open **Bike Shop → Dashboard → Customer receivables** or **Supplier payables**. Each tile opens the matching company report as of the dashboard end date. Shop Manager has Journal Entry read access because ERPNext loads journal details for these reports. Migration and build passed. The settlement test on bike_parts.skl verified each balance rose by BDT 300, then fell to BDT 200 above baseline after partial payment and returned to baseline after settlement. The dashboard role and date-filter test passed. Manual English and Bangla Desk checks remain pending.
+
+## M6 part 4 — closing stock value
+
+Open **Bike Shop → Dashboard → Closing stock value** for the Stock Balance report by item and warehouse. Today, Month and Year all end today, so their closing value is the same. The report shows movements over the chosen period. Site migration, asset build and both focused tests passed. Selling one unit valued at BDT 40 reduced the dashboard value by BDT 40 for all three periods, matching the submitted stock ledger movement. Manual English and Bangla Desk checks remain pending.
+
+## M6 part 3 — gross profit
+
+Open **Bike Shop → Dashboard → Gross Profit** to inspect selling amounts and buying costs by invoice for the selected period. The dashboard sums the visible item lines from ERPNext's report with returned invoices included. Migration, asset build and both focused integration tests passed on bike_parts.skl. A submitted BDT 100 sale of stock valued at BDT 40 increased gross profit by BDT 60. Manager and Accountant access and Cashier denial passed. Manual Desk checks remain pending.
+
+## M6 part 2 — dashboard expenses
+
+Open **Bike Shop → Dashboard**, choose Today, Month or Year, and select **Expenses** to see the category totals for the same dates. The tile uses the Shop Expense Totals report's data and access checks. The expense integration test passed on bike_parts.skl for all four payment methods, including approval and cancellation. Manual Desk checks remain pending.
+
+## M6 part 1 — dashboard sales and purchases
+
+Shop Manager, Accountant and Administrator can open **Bike Shop → Dashboard**. Choose Today, Month or Year to see submitted net sales and purchases in BDT through today. Select either amount to inspect matching bills. Credit notes reduce totals. The dashboard and role tests passed on bike_parts.skl. The M1 module passed 11 of 12 tests. Its password-policy check found the site setting disabled. Manual Desk checks in both languages and at mobile widths remain pending.
+
 ## M5 part 6 — operating expenses
 
 Migration and asset build succeeded on `bike_parts.skl`. All 46 app integration tests passed in 43.956 seconds. Test transactions reconciled cash and bank postings, receivables and payables, inventory value and expenses. Each expense payment method posted BDT 125 to the category and credited the mapped account. Cancellation reversed the voucher and removed the amount from category totals. Fresh installation, receipt upload and manual English and Bangla Desk checks on desktop and mobile remain unverified.
@@ -127,7 +147,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 1 | Setup | M0 | Environment verified. App is installed, database responds, M0 found one Company and no POS Profiles. M1 added the first POS Profile and baseline account and payment mappings. |
 | 2 | Architecture | M0 | Rework audit documented and awaiting approval. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
-| 4 | Dashboard | M6 | Pending implementation. |
+| 4 | Dashboard | M6 | Sales, purchases, expenses, gross profit, stock value, receivables and payables implemented. Cash and bank balances, alerts and recent transactions pending. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
 | 7 | Sales returns | M4b | Implemented. Desk and fresh-site acceptance pending. |

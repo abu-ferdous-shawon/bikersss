@@ -8,6 +8,7 @@ from erpnext.accounts.doctype.opening_invoice_creation_tool.opening_invoice_crea
 )
 
 from bikeparts.customers import register_customer
+from bikeparts.dashboard import invoice_totals
 from bikeparts.navigation import get_tiles
 from bikeparts.suppliers import register_supplier
 
@@ -69,12 +70,16 @@ class TestShopAccounts(IntegrationTestCase):
 			("Sales", customer, "Cash", company.default_cash_account, 1),
 			("Purchase", supplier, "Bank Transfer", company.default_bank_account, -1),
 		):
+			key = "receivables" if kind == "Sales" else "payables"
+			frappe.set_user(user.name)
+			before = invoice_totals()[key]["amount"]
 			frappe.set_user("Administrator")
 			tool = frappe.get_single("Opening Invoice Creation Tool")
 			tool.update(dict(company=company.name, invoice_type=kind, create_missing_party=0,
 				invoices=[dict(party=party, outstanding_amount=300)]))
 			[bill] = tool.make_invoices()
 			frappe.set_user(user.name)
+			self.assertAlmostEqual(invoice_totals()[key]["amount"], before + 300)
 			for amount, remaining in ((100, 200), (200, 0)):
 				payment = get_payment_entry(f"{kind} Invoice", bill, bank_account=funds)
 				payment.mode_of_payment = mode
@@ -84,6 +89,7 @@ class TestShopAccounts(IntegrationTestCase):
 				payment.reference_date = today()
 				payment.insert().submit()
 				self.assertEqual(frappe.db.get_value(f"{kind} Invoice", bill, "outstanding_amount"), remaining)
+				self.assertAlmostEqual(invoice_totals()[key]["amount"], before + remaining)
 				rows = frappe.get_all("GL Entry", filters=dict(voucher_type="Payment Entry",
 					voucher_no=payment.name, is_cancelled=0), fields=["account", "party", "debit", "credit"])
 				self.assertEqual([r.debit - r.credit for r in rows if r.account == funds], [direction * amount])
