@@ -1,5 +1,7 @@
 # Shop code map
 
+[README](../README.md) links to the [functionality reference](functionality.md) and [shop user manual](user_manual.md). The reference describes M1–M6 scope and permissions. The manual follows the operating screens and staff handoffs.
+
 ## M6 dashboard
 
 `bikeparts/bikeparts/report/shop_stock_alerts/`, `shop_return_summary/` and `shop_transaction_audit/` provide searchable Desk reports. `bikeparts/reporting.py` shares column definitions, date validation and search. The Reports menu in `bikeparts/navigation.py` also exposes the existing expense totals report. `bikeparts/returns.py` records exceptional approval on the submitted credit note. `bikeparts/test_counter.py` exercises refund, audit, Excel and PDF results. `bikeparts/test_m1.py` exercises permitted report outputs and denied actions.

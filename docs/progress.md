@@ -1,5 +1,9 @@
 # Milestone progress
 
+## M1–M6 staff documentation
+
+The [functionality reference](functionality.md) and [user manual](user_manual.md) document the implemented shop workflows. The instructions use the current tile and action names. The M6 test and acceptance status below applies to this edition.
+
 ## M6 parts 11 and 12 — shop reports and output checks
 
 1. Open **Reports → Shop Stock Alerts** as Inventory Manager or Shop Manager and search by product or SKU. Quantities are current for the shop warehouse. For historical movements, use Stock Ledger.
