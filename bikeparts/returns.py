@@ -90,11 +90,14 @@ def prepare(name: str, lines: list | str, reason: str, refund: str, post: bool =
 	if not post:
 		return amount
 	limit, days = approval_limits()
-	if abs(doc.grand_total) > limit or date_diff(today(), bill.posting_date) > days:
+	requires_approval = abs(doc.grand_total) > limit or date_diff(today(), bill.posting_date) > days
+	if requires_approval:
 		if frappe.session.user != "Administrator" and MANAGER not in frappe.get_roles():
 			frappe.throw(_("Ask a shop manager to submit this return."), frappe.PermissionError)
 	doc.flags.shop_return = _POSTING
 	doc.insert().submit()
+	if requires_approval:
+		doc.add_comment("Info", _("Exceptional return approved."))
 	return doc.name
 
 

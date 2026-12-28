@@ -2,6 +2,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from bikeparts.catalog import add_product
+from bikeparts.dashboard import invoice_totals
 from bikeparts.inventory import APPROVER, get_stock_alerts, get_stock_context, save_stock_draft, set_stock_minimum
 from bikeparts.shop_roles import STOCK
 
@@ -22,6 +23,13 @@ class TestInventory(IntegrationTestCase):
 		set_stock_minimum(sku, 3)
 		alert = next(row for row in get_stock_alerts() if row["sku"] == sku)
 		self.assertEqual(alert["minimum"], 3)
+		self.assertIn(sku, [row["sku"] for row in invoice_totals()["stock_alerts"]["out"]])
+		shop = get_stock_context()
+		frappe.get_doc(doctype="Stock Entry", stock_entry_type="Material Receipt", company=shop["company"],
+			items=[dict(item_code=sku, t_warehouse=shop["warehouse"], qty=3, basic_rate=20)]).insert().submit()
+		alerts = invoice_totals()["stock_alerts"]
+		self.assertIn(sku, [row["sku"] for row in alerts["low"]])
+		self.assertNotIn(sku, [row["sku"] for row in alerts["out"]])
 
 	def test_count_damage_and_loss_post_through_erpnext(self):
 		shop = get_stock_context()

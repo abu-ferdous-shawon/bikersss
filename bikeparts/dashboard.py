@@ -1,10 +1,11 @@
 import frappe
 from frappe import _
 from frappe.desk.query_report import run as run_report
-from frappe.utils import getdate
+from frappe.utils import getdate, now_datetime
 
 from bikeparts.bikeparts.report.shop_expense_totals.shop_expense_totals import execute as expense_totals
-from bikeparts.navigation import can_open_route
+from bikeparts.navigation import can_open_route, money_accounts
+from bikeparts.inventory import get_stock_alerts, get_stock_context
 from bikeparts.shop_roles import ACCOUNTANT, MANAGER
 
 
@@ -26,6 +27,21 @@ def invoice_totals(period="Today"):
 				order_by=None)
 			rows.append({"doctype": doctype, "amount": total[0].amount or 0})
 	data = {"filters": filters, "rows": rows}
+	recent = []
+	for doctype in ("Sales Invoice", "Purchase Invoice", "Payment Entry", "Journal Entry", "Purchase Receipt", "Stock Entry"):
+		if frappe.has_permission(doctype, "read"):
+			for row in frappe.get_list(doctype, filters=filters, fields=["name", "posting_date", "creation"],
+				order_by="posting_date desc, creation desc, name desc", limit=10):
+				row["doctype"] = doctype
+				recent.append(row)
+	data["recent"] = sorted(recent, key=lambda row: (row.posting_date, row.creation, row.name), reverse=True)[:10]
+	if {"Shop Manager", "Inventory Manager", "System Manager"}.intersection(frappe.get_roles()):
+		alerts = get_stock_alerts()
+		data["stock_alerts"] = {
+			"warehouse": get_stock_context()["warehouse"], "as_of": now_datetime(),
+			"low": [row for row in alerts if row["quantity"] > 0],
+			"out": [row for row in alerts if row["quantity"] <= 0],
+		}
 	if can_open_route(["query-report", "Shop Expense Totals"]):
 		report_filters = {"from_date": start, "to_date": end}
 		_, categories = expense_totals(report_filters)
@@ -55,4 +71,18 @@ def invoice_totals(period="Today"):
 				row["outstanding"] for row in result["result"] if isinstance(row, dict) and row.get("voucher_no")
 			)
 			data[key] = {"amount": total, "filters": balance_filters}
+	if can_open_route(["bike-shop", "money"]):
+		accounts = money_accounts(company)
+		for kind in ("Cash", "Bank"):
+			names = [account.name for account in accounts if account.account_type == kind]
+			if not names:
+				continue
+			ledger_filters = dict(company=company, account=names, from_date=start, to_date=end,
+				presentation_currency="BDT", include_default_book_entries=1)
+			result = run_report(
+				"General Ledger", filters=ledger_filters, ignore_prepared_report=True, are_default_filters=False
+			)
+			# ERPNext appends the combined closing row after all account movements.
+			rows = result["result"]
+			data[kind.lower()] = {"amount": rows[-1]["balance"] if rows else 0, "filters": ledger_filters}
 	return data

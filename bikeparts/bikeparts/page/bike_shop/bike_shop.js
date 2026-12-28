@@ -45,11 +45,31 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 				[data.stock_value, "Stock Balance", __("Closing stock value")],
 				[data.receivables, "Accounts Receivable", __("Customer receivables")],
 				[data.payables, "Accounts Payable", __("Supplier payables")],
+				[data.cash, "General Ledger", __("Cash balance")],
+				[data.bank, "General Ledger", __("Bank balance")],
 			]) {
 				if (!metric) continue;
 				$("<button>", { type: "button", class: "bike-shop-tile" })
 					.text(label + " · " + format_currency(metric.amount, "BDT")).appendTo(results)
 					.on("click", () => frappe.set_route("query-report", report, metric.filters));
+			}
+			const alerts = data.stock_alerts;
+			if (alerts) {
+				$("<p>").text(__("Stock at {0} · {1}", [alerts.warehouse,
+					frappe.datetime.str_to_user(alerts.as_of)])).appendTo(results);
+				for (const [label, rows] of [[__("Low Stock"), alerts.low], [__("Out of stock"), alerts.out]]) {
+					$("<button>", { type: "button", class: "bike-shop-tile" })
+						.text(label + " · " + rows.length).appendTo(results)
+						.on("click", () => bikeparts.showStockAlerts(label, rows));
+				}
+			}
+			const recent = $("<section>").appendTo(results);
+			$("<h3>").text(__("Recent transactions")).appendTo(recent);
+			if (!data.recent.length) $("<p>").text(__("No transactions in this period.")).appendTo(recent);
+			for (const row of data.recent) {
+				$("<button>", { type: "button", class: "btn btn-default btn-block" }).appendTo(recent)
+					.text([frappe.datetime.str_to_user(row.posting_date), __(row.doctype), row.name].join(" · "))
+					.on("click", () => frappe.set_route("Form", row.doctype, row.name));
 			}
 		}).trigger("change");
 		return;
@@ -67,6 +87,23 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 			}));
 		}
 		if (!money.accounts.length) $("<p>").text(__("No cash or bank accounts found.")).appendTo(grid);
+		return;
+	}
+
+	const reports = frappe.boot.bikeparts_tiles?.find(t => t.id === "reports");
+	if (reports && frappe.get_route()[1] === "reports") {
+		page.set_title(__("Reports", null, "Bike Shop"));
+		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
+		for (const name of reports.reports) {
+			const filters = name.startsWith("Shop ") ? {} : { company: reports.company };
+			if (name === "POS Register") filters.group_by = "Cashier";
+			if (["Item-wise Sales Register", "Item-wise Purchase Register"].includes(name)) filters.group_by = "Item";
+			if (name === "Gross Profit") {
+				filters.group_by = "Item Code";
+				filters.include_returned_invoices = 1;
+			}
+			tile(__(name), "chart-column", () => frappe.set_route("query-report", name, filters));
+		}
 		return;
 	}
 

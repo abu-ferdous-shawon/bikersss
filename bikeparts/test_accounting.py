@@ -17,6 +17,7 @@ class TestShopAccounts(IntegrationTestCase):
 	def test_opening_balances(self):
 		company = frappe.get_doc("Company", frappe.db.get_single_value("Shop Settings", "company"))
 		clearing = get_temporary_opening_account(company.name)
+		before = invoice_totals()
 		entry = frappe.new_doc("Journal Entry")
 		entry.update(dict(company=company.name, voucher_type="Opening Entry", posting_date=today()))
 		for account, debit, credit in (
@@ -28,6 +29,12 @@ class TestShopAccounts(IntegrationTestCase):
 				credit_in_account_currency=credit))
 		entry.insert().submit()
 		self.assertEqual(entry.is_opening, "Yes")
+		after = invoice_totals()
+		for key, account, change in (
+			("cash", company.default_cash_account, 300), ("bank", company.default_bank_account, 700)
+		):
+			self.assertIn(account, after[key]["filters"]["account"])
+			self.assertAlmostEqual(after[key]["amount"] - before[key]["amount"], change)
 
 		def ledger(doc):
 			return frappe.get_all("GL Entry", filters=dict(voucher_type=doc.doctype, voucher_no=doc.name,

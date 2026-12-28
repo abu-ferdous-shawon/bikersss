@@ -2,6 +2,14 @@
 
 ## M6 dashboard
 
+`bikeparts/bikeparts/report/shop_stock_alerts/`, `shop_return_summary/` and `shop_transaction_audit/` provide searchable Desk reports. `bikeparts/reporting.py` shares column definitions, date validation and search. The Reports menu in `bikeparts/navigation.py` also exposes the existing expense totals report. `bikeparts/returns.py` records exceptional approval on the submitted credit note. `bikeparts/test_counter.py` exercises refund, audit, Excel and PDF results. `bikeparts/test_m1.py` exercises permitted report outputs and denied actions.
+
+`bikeparts/dashboard.py` groups the existing warehouse alerts and lists the latest ten submitted, readable vouchers in the selected period. The Bike Shop page renders both and reuses the alert dialog in `bikeparts/public/js/stock_actions.js`. `bikeparts/test_inventory.py` and `bikeparts/test_counter.py` cover alert transitions and cancellation.
+
+`bikeparts/shop_roles.py` defines the standard report catalog and grants. `bikeparts/patches/grant_standard_reports.py` installs them on existing sites. `bikeparts/navigation.py` supplies permitted reports to the Bike Shop page, with Bangla labels in `bikeparts/translations/bn.csv`. `bikeparts/test_m1.py` checks report visibility and execution by role.
+
+`bikeparts/navigation.py` supplies the permitted cash and bank accounts to both Money and Dashboard. `bikeparts/dashboard.py` reads each account type's closing General Ledger balance. The Bike Shop page opens the matching ledger, with labels in `bikeparts/translations/bn.csv`. `bikeparts/test_accounting.py` checks both balances against a posted opening journal, and `bikeparts/test_m1.py` checks role access.
+
 `bikeparts/dashboard.py` reads outstanding customer and supplier voucher amounts from Accounts Receivable and Accounts Payable. The Bike Shop page opens each filtered report, with Bangla tile labels in `bikeparts/translations/bn.csv`. `bikeparts/shop_roles.py` and `bikeparts/patches/grant_party_balance_reports.py` install report permissions. `bikeparts/test_accounting.py` checks balances through partial and full payment, and `bikeparts/test_m1.py` checks role access and report dates.
 
 `bikeparts/dashboard.py` totals closing values from permitted Stock Balance rows. The Bike Shop page links to that report and `bikeparts/translations/bn.csv` labels the tile. `bikeparts/shop_roles.py` and `bikeparts/patches/grant_stock_balance.py` grant report access. `bikeparts/test_counter.py` compares the value change to a stock ledger movement and `bikeparts/test_m1.py` covers role access.

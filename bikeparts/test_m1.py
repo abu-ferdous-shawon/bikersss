@@ -4,10 +4,12 @@ import frappe
 from frappe.sessions import get as get_session_boot
 from frappe.client import get as get_document
 from frappe.desk.desk_page import get as get_page
-from frappe.desk.query_report import get_report_doc
+from frappe.desk.query_report import export_query, get_report_doc, run as run_report
+from frappe.permissions import can_export
+from frappe.utils.print_format import download_report_pdf
 from frappe.tests import IntegrationTestCase
 from frappe.translate import get_all_translations, get_messages_for_boot
-from frappe.utils import cint
+from frappe.utils import cint, today
 
 from bikeparts.navigation import HOME, SHELL, get_tiles
 from bikeparts.dashboard import invoice_totals
@@ -36,11 +38,15 @@ class TestM1(IntegrationTestCase):
 		self.assertIn("stock_value", manager_data)
 		self.assertIn("receivables", manager_data)
 		self.assertIn("payables", manager_data)
+		self.assertNotIn("cash", manager_data)
+		self.assertNotIn("bank", manager_data)
 		self.as_role(ACCOUNTANT)
 		for period in ("Today", "Month", "Year"):
 			data = invoice_totals(period)
 			self.assertIn("gross_profit", data)
 			self.assertIn("stock_value", data)
+			for key in ("cash", "bank"):
+				self.assertEqual(data[key]["filters"]["to_date"], data["filters"]["posting_date"][1][1])
 			for key in ("receivables", "payables"):
 				self.assertEqual(data[key]["filters"]["report_date"], data["filters"]["posting_date"][1][1])
 			self.assertEqual(len(data["rows"]), 2)
@@ -116,7 +122,8 @@ class TestM1(IntegrationTestCase):
 
 	def test_inventory_role_can_prepare_receipt_and_cannot_post_stock(self):
 		self.as_role(STOCK)
-		products, stock, buy = get_tiles()
+		products, stock, buy, reports = get_tiles()
+		self.assertCountEqual(reports["reports"], ["Stock Balance", "Stock Ledger", "Shop Stock Alerts"])
 		self.assertEqual(buy["id"], "buy")
 		self.assertEqual(stock["id"], "stock")
 		self.assertEqual(products["id"], "products")
@@ -125,10 +132,45 @@ class TestM1(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			get_page("point-of-sale")
 
+	def test_standard_reports_run_for_shop_roles(self):
+		company = frappe.db.get_single_value("Shop Settings", "company")
+		date = today()
+		for role in (STOCK, MANAGER, ACCOUNTANT):
+			self.as_role(role)
+			for name in get_tiles()[-1]["reports"]:
+				with self.subTest(role=role, report=name):
+					filters = dict(company=company, from_date=date, to_date=date)
+					if name == "Profit and Loss Statement":
+						filters.update(filter_based_on="Date Range", period_start_date=date, period_end_date=date,
+							periodicity="Monthly", selected_view="Report")
+					elif name == "Gross Profit":
+						filters.update(group_by="Item Code", include_returned_invoices=1)
+					elif name == "POS Register":
+						filters.update(group_by="Cashier")
+					elif name in ("Item-wise Sales Register", "Item-wise Purchase Register"):
+						filters.update(group_by="Item")
+					result = run_report(name, filters=filters, ignore_prepared_report=True)
+					self.assertIsInstance(result["result"], list)
+					ref = get_report_doc(name).ref_doctype
+					with patch.dict(frappe.local.form_dict, report_name=name, filters=frappe.as_json(filters),
+						file_format_type="Excel"):
+						if not can_export(ref):
+							with self.assertRaises(frappe.PermissionError):
+								export_query()
+						elif result["columns"]:
+							export_query()
+							self.assertTrue(frappe.response.filecontent.startswith(b"PK"))
+					if not frappe.has_permission(ref, "print"):
+						with self.assertRaises(frappe.PermissionError):
+							download_report_pdf(name, filters)
+					elif result["columns"]:
+						download_report_pdf(name, filters, no_letterhead=1, ignore_prepared_report=True)
+						self.assertTrue(frappe.response.filecontent.startswith(b"%PDF"))
+
 	def test_manager_has_sales_report_but_cannot_cancel_invoice(self):
 		self.as_role(MANAGER)
 		self.assertEqual([tile["id"] for tile in get_tiles()], [
-			"sell", "return", "products", "stock", "buy", "customers", "suppliers", "expenses", "dashboard",
+			"sell", "return", "products", "stock", "buy", "customers", "suppliers", "expenses", "dashboard", "reports",
 		])
 		self.assertEqual(get_report_doc("Sales Register").name, "Sales Register")
 		self.assertFalse(frappe.has_permission("Sales Invoice", "cancel"))
@@ -150,7 +192,11 @@ class TestM1(IntegrationTestCase):
 
 	def test_accountant_can_access_gl_and_payment_drafts(self):
 		self.as_role(ACCOUNTANT)
-		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses", "dashboard"])
+		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses", "dashboard", "reports"])
+		reports = get_tiles()[-1]["reports"]
+		self.assertEqual(len(reports), 16)
+		for name in reports:
+			self.assertEqual(get_report_doc(name).name, name)
 		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
 		self.assertTrue(frappe.has_permission("Payment Entry", "create"))
 		self.assertTrue(frappe.has_permission("Payment Entry", "submit"))

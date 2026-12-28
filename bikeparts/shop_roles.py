@@ -6,6 +6,13 @@ CASHIER = "Cashier"
 STOCK = "Inventory Manager"
 ACCOUNTANT = "Accountant"
 SHOP_ROLES = (MANAGER, CASHIER, STOCK, ACCOUNTANT)
+BUSINESS_REPORTS = (
+	"Sales Register", "Item-wise Sales Register", "POS Register", "Purchase Register",
+	"Item-wise Purchase Register", "Customer Ledger Summary", "Supplier Ledger Summary",
+	"Accounts Receivable", "Accounts Payable", "Gross Profit",
+)
+STOCK_REPORTS = ("Stock Balance", "Stock Ledger")
+FINANCE_REPORTS = ("General Ledger", "Profit and Loss Statement")
 SELLING_ROLES = (MANAGER, CASHIER)
 
 VIEW = ("read",)
@@ -99,6 +106,23 @@ def install_roles():
 	grant_gross_profit_report()
 	grant_stock_balance_report()
 	grant_party_balance_reports()
+	grant_standard_reports()
+
+
+def grant_standard_reports():
+	for doctype, roles in (("POS Invoice", (MANAGER, ACCOUNTANT)), ("Stock Ledger Entry", (STOCK,))):
+		setup_custom_perms(doctype)
+		for role in roles:
+			name = ensure_base_permission(doctype, role, ("read", "report"))
+			frappe.db.set_value("Custom DocPerm", name, {"read": 1, "report": 1})
+		frappe.clear_cache(doctype=doctype)
+	for reports, roles in (
+		(BUSINESS_REPORTS, (MANAGER, ACCOUNTANT)),
+		(STOCK_REPORTS, (MANAGER, STOCK, ACCOUNTANT)),
+		(FINANCE_REPORTS, (ACCOUNTANT,)),
+	):
+		for report in reports:
+			add_entry_roles("Report", report, roles)
 
 
 def grant_party_balance_reports():
