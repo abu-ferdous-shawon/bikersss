@@ -4,6 +4,7 @@ from frappe.desk.query_report import run as run_report
 from frappe.utils import today
 
 from bikeparts.bikeparts.doctype.shop_expense.shop_expense import category_group
+from bikeparts.dashboard import invoice_totals
 from bikeparts.shop_roles import ACCOUNTANT, CASHIER, MANAGER
 
 
@@ -41,6 +42,7 @@ class TestShopExpenses(IntegrationTestCase):
 						if isinstance(row, dict) and row.get("category") == category)
 
 				before = reported_amount()
+				dashboard_before = invoice_totals()["expenses"]["amount"]
 				with self.assertRaises(frappe.PermissionError):
 					expense.submit()
 				frappe.set_user(users[MANAGER])
@@ -48,6 +50,7 @@ class TestShopExpenses(IntegrationTestCase):
 				voucher = frappe.get_doc("Journal Entry", expense.reload().journal_entry)
 				self.assertEqual(voucher.docstatus, 1)
 				self.assertEqual(reported_amount(), before + 125)
+				self.assertEqual(invoice_totals()["expenses"]["amount"], dashboard_before + 125)
 				rows = frappe.get_all("GL Entry", filters={"voucher_type": voucher.doctype, "voucher_no": voucher.name,
 					"is_cancelled": 0}, fields=["account", "debit", "credit"])
 				self.assertCountEqual([(row.account, row.debit - row.credit) for row in rows],
@@ -56,3 +59,4 @@ class TestShopExpenses(IntegrationTestCase):
 				expense.cancel()
 				self.assertEqual(voucher.reload().docstatus, 2)
 				self.assertEqual(reported_amount(), before)
+				self.assertEqual(invoice_totals()["expenses"]["amount"], dashboard_before)

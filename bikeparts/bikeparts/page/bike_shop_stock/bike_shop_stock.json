@@ -1,0 +1,19 @@
+{
+ "doctype": "Page",
+ "module": "bikeparts",
+ "name": "bike-shop-stock",
+ "page_name": "bike-shop-stock",
+ "standard": "Yes",
+ "title": "Stock",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Shop Manager"
+  },
+  {
+   "role": "Inventory Manager"
+  }
+ ]
+}

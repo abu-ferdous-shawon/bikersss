@@ -1,6 +1,7 @@
 import frappe
 
 from bikeparts.shop_roles import ACCOUNTANT, MANAGER, SELLING_ROLES, SHOP_ROLES, STOCK
+from bikeparts.shop_roles import BUSINESS_REPORTS, FINANCE_REPORTS, STOCK_REPORTS
 
 HOME = "bike-shop"
 SHELL = "Bike Shop"
@@ -19,12 +20,13 @@ def get_tiles():
 			("sell", SELLING_ROLES, ["point-of-sale"]),
 			("return", SELLING_ROLES, ["List", "Sales Invoice"]),
 			("products", (MANAGER, STOCK), ["List", "Item"]),
-			("stock", (MANAGER, STOCK), ["bike-shop", "stock"]),
+			("stock", (MANAGER, STOCK), ["bike-shop-stock"]),
 			("buy", (MANAGER, STOCK), ["List", "Purchase Order"]),
 			("customers", (*SELLING_ROLES, ACCOUNTANT), ["List", "Customer"]),
 			("suppliers", (MANAGER, ACCOUNTANT), ["List", "Supplier"]),
 			("money", (ACCOUNTANT,), ["bike-shop", "money"]),
 			("expenses", (MANAGER, ACCOUNTANT), ["List", "Shop Expense"]),
+			("dashboard", (MANAGER, ACCOUNTANT), ["bike-shop", "dashboard"]),
 			("settings", (), ["Form", "Shop Settings"]),
 		)
 		if (admin or roles.intersection(allowed)) and can_open_route(route)
@@ -33,11 +35,21 @@ def get_tiles():
 		if tile["id"] == "money":
 			company = frappe.db.get_single_value("Shop Settings", "company")
 			tile["company"] = company
-			tile["accounts"] = frappe.get_list("Account", filters={
-				"company": company, "account_type": ["in", ["Cash", "Bank"]], "is_group": 0,
-			}, fields=["name", "account_name", "account_type"], order_by="account_type desc, name",
-				limit_page_length=0) if company else []
+			tile["accounts"] = money_accounts(company) if company else []
+	if admin or roles.intersection((MANAGER, STOCK, ACCOUNTANT)):
+		reports = [name for name in (*BUSINESS_REPORTS, *STOCK_REPORTS, *FINANCE_REPORTS,
+			"Shop Stock Alerts", "Shop Return Summary", "Shop Expense Totals", "Shop Transaction Audit")
+			if can_open_route(["query-report", name])]
+		if reports:
+			tiles.append({"id": "reports", "route": ["bike-shop", "reports"], "reports": reports,
+				"company": frappe.db.get_single_value("Shop Settings", "company")})
 	return tiles
+
+
+def money_accounts(company):
+	return frappe.get_list("Account", filters={
+		"company": company, "account_type": ["in", ["Cash", "Bank"]], "is_group": 0,
+	}, fields=["name", "account_name", "account_type"], order_by="account_type desc, name", limit=0)
 
 
 def can_open_route(route):

@@ -6,6 +6,13 @@ CASHIER = "Cashier"
 STOCK = "Inventory Manager"
 ACCOUNTANT = "Accountant"
 SHOP_ROLES = (MANAGER, CASHIER, STOCK, ACCOUNTANT)
+BUSINESS_REPORTS = (
+	"Sales Register", "Item-wise Sales Register", "POS Register", "Purchase Register",
+	"Item-wise Purchase Register", "Customer Ledger Summary", "Supplier Ledger Summary",
+	"Accounts Receivable", "Accounts Payable", "Gross Profit",
+)
+STOCK_REPORTS = ("Stock Balance", "Stock Ledger")
+FINANCE_REPORTS = ("General Ledger", "Profit and Loss Statement")
 SELLING_ROLES = (MANAGER, CASHIER)
 
 VIEW = ("read",)
@@ -59,6 +66,7 @@ ACCESS = {
 	"Payment Entry": {ACCOUNTANT: (*DRAFT, "submit")},
 	"Journal Entry": {ACCOUNTANT: DRAFT},
 	"GL Entry": {ACCOUNTANT: REPORT},
+	"Bin": {MANAGER: VIEW, STOCK: VIEW},
 }
 
 for doctype, actions in MANAGER_STOCK_ACCESS.items():
@@ -95,6 +103,51 @@ def install_roles():
 	add_entry_roles("Page", "point-of-sale", SELLING_ROLES)
 	add_entry_roles("Report", "Sales Register", (MANAGER, ACCOUNTANT))
 	add_entry_roles("Report", "General Ledger", (ACCOUNTANT,))
+	grant_gross_profit_report()
+	grant_stock_balance_report()
+	grant_party_balance_reports()
+	grant_standard_reports()
+
+
+def grant_standard_reports():
+	for doctype, roles in (("POS Invoice", (MANAGER, ACCOUNTANT)), ("Stock Ledger Entry", (STOCK,))):
+		setup_custom_perms(doctype)
+		for role in roles:
+			name = ensure_base_permission(doctype, role, ("read", "report"))
+			frappe.db.set_value("Custom DocPerm", name, {"read": 1, "report": 1})
+		frappe.clear_cache(doctype=doctype)
+	for reports, roles in (
+		(BUSINESS_REPORTS, (MANAGER, ACCOUNTANT)),
+		(STOCK_REPORTS, (MANAGER, STOCK, ACCOUNTANT)),
+		(FINANCE_REPORTS, (ACCOUNTANT,)),
+	):
+		for report in reports:
+			add_entry_roles("Report", report, roles)
+
+
+def grant_party_balance_reports():
+	setup_custom_perms("Journal Entry")
+	journal_perm = ensure_base_permission("Journal Entry", MANAGER, VIEW)
+	frappe.db.set_value("Custom DocPerm", journal_perm, "read", 1)
+	frappe.clear_cache(doctype="Journal Entry")
+	name = ensure_base_permission("Purchase Invoice", MANAGER, DRAFT)
+	frappe.db.set_value("Custom DocPerm", name, "report", 1)
+	frappe.clear_cache(doctype="Purchase Invoice")
+	for report in ("Accounts Receivable", "Accounts Payable"):
+		add_entry_roles("Report", report, (MANAGER, ACCOUNTANT))
+
+
+def grant_stock_balance_report():
+	setup_custom_perms("Stock Ledger Entry")
+	for role in (MANAGER, ACCOUNTANT):
+		name = ensure_base_permission("Stock Ledger Entry", role, ("read", "report"))
+		frappe.db.set_value("Custom DocPerm", name, {"read": 1, "report": 1})
+	frappe.clear_cache(doctype="Stock Ledger Entry")
+	add_entry_roles("Report", "Stock Balance", (MANAGER, ACCOUNTANT))
+
+
+def grant_gross_profit_report():
+	add_entry_roles("Report", "Gross Profit", (MANAGER, ACCOUNTANT))
 
 
 def add_entry_roles(doctype, name, roles):

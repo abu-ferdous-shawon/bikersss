@@ -29,12 +29,16 @@ bikeparts.stockDraft = (title, action) => {
 
 bikeparts.lowStock = async () => {
 	const rows = await frappe.xcall("bikeparts.inventory.get_stock_alerts", {}, "GET");
+	bikeparts.showStockAlerts(__("Low Stock"), rows);
+};
+
+bikeparts.showStockAlerts = (title, rows) => {
 	const dialog = new frappe.ui.Dialog({
-		title: __("Low Stock"),
+		title,
 		fields: [{ fieldname: "results", fieldtype: "HTML" }],
 	});
 	const result = dialog.fields_dict.results.$wrapper;
-	if (!rows.length) $("<p>").text(__("No low-stock items.")).appendTo(result);
+	if (!rows.length) $("<p>").text(__("No matching items.")).appendTo(result);
 	else {
 		const table = $("<table>", { class: "table" }).appendTo(result);
 		const addRow = (values) => {

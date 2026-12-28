@@ -4,6 +4,7 @@
  "header_icon": "storefront-soft",
  "items": [
   {"label": "Bike Shop", "link_type": "Page", "link_to": "bike-shop", "type": "Link", "icon": "house", "is_default_module": 1},
+  {"label": "Stock", "link_type": "Page", "link_to": "bike-shop-stock", "type": "Link", "icon": "layers", "is_default_module": 1},
   {"label": "Shop Settings", "link_type": "DocType", "link_to": "Shop Settings", "type": "Link", "icon": "sliders-soft", "is_default_module": 1}
  ],
  "module": "bikeparts",

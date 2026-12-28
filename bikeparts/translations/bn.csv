@@ -311,3 +311,32 @@ Check the refund amount.,ফেরতের টাকা যাচাই কর�
 Use customer credit for unpaid goods.,বকেয়া পণ্যের মূল্য ক্রেতার হিসাবে জমা দিন।
 Ask a shop manager to submit this return.,ফেরতটি নিশ্চিত করতে দোকানের ম্যানেজারকে বলুন।
 Open the original counter bill and choose Return Goods.,মূল কাউন্টার বিল খুলে পণ্য ফেরত দিন বেছে নিন।
+Net sales,নিট বিক্রয়
+Net purchases,নিট ক্রয়
+"Choose Today, Month or Year.",আজ অথবা চলতি মাস বা বছর বেছে নিন।
+Gross Profit,মোট মুনাফা
+Closing stock value,সমাপনী মজুতের মূল্য
+Customer receivables,ক্রেতার কাছে পাওনা
+Supplier payables,সরবরাহকারীকে প্রদেয়
+Cash balance,নগদ স্থিতি
+Bank balance,ব্যাংক স্থিতি
+Recent transactions,সাম্প্রতিক লেনদেন
+No transactions in this period.,এই সময়ে কোনো লেনদেন নেই।
+Stock at {0} · {1},{0} গুদামের মজুত · {1}
+Out of stock,মজুত শেষ
+No matching items.,কোনো পণ্য নেই।
+Item-wise Sales Register,পণ্যভিত্তিক বিক্রয়
+POS Register,ক্যাশিয়ারভিত্তিক বিক্রয়
+Purchase Register,ক্রয়ের খাতা
+Item-wise Purchase Register,পণ্যভিত্তিক ক্রয়
+Customer Ledger Summary,ক্রেতার হিসাবের সারাংশ
+Supplier Ledger Summary,সরবরাহকারীর হিসাবের সারাংশ
+Accounts Receivable,পাওনা হিসাব
+Accounts Payable,দেনা হিসাব
+Stock Balance,মজুতের স্থিতি
+Stock Ledger,মজুতের লেনদেন
+Profit and Loss Statement,লাভ-ক্ষতির বিবরণী
+Shop Stock Alerts,দোকানের মজুত সতর্কতা
+Shop Return Summary,ফেরত ও টাকা ফেরতের সারাংশ
+Shop Transaction Audit,লেনদেনের পরিবর্তনের ইতিহাস
+Exceptional return approved.,বিশেষ ফেরত অনুমোদন করা হয়েছে।

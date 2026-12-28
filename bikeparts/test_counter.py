@@ -1,4 +1,9 @@
 from unittest.mock import patch
+from io import BytesIO
+from openpyxl import load_workbook
+from pypdf import PdfReader
+from frappe.desk.query_report import export_query, run as run_report
+from frappe.utils.print_format import download_report_pdf
 from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import make_closing_entry_from_opening
 import frappe
 from erpnext.selling.page.point_of_sale.point_of_sale import create_opening_voucher
@@ -9,6 +14,7 @@ from frappe.utils import add_days, today
 from bikeparts.catalog import add_product
 from bikeparts.counter import cancel_bill, get_profile, past_sales
 from bikeparts.customers import register_customer
+from bikeparts.dashboard import invoice_totals
 from bikeparts.pricing import save_product_prices
 from bikeparts.returns import options, prepare
 from bikeparts.inventory import damaged_warehouse
@@ -51,6 +57,27 @@ class TestCounter(IntegrationTestCase):
 			payment.amount = {"Cash": cash, "bKash": mobile}.get(payment.mode_of_payment, 0)
 		return doc.insert()
 
+	def test_dashboard_stock_value(self):
+		frappe.set_user("Administrator")
+		before = invoice_totals()["stock_value"]["amount"]
+		frappe.set_user(self.cashier)
+		bill = self.bill().submit()
+		frappe.set_user("Administrator")
+		change = frappe.db.get_value("Stock Ledger Entry", {"voucher_no": bill.name}, "stock_value_difference")
+		self.assertAlmostEqual(change, -40)
+		for period in ("Today", "Month", "Year"):
+			self.assertAlmostEqual(invoice_totals(period)["stock_value"]["amount"], before + change)
+
+	def test_dashboard_gross_profit(self):
+		frappe.set_user("Administrator")
+		before = invoice_totals()["gross_profit"]["amount"]
+		frappe.set_user(self.cashier)
+		self.bill().submit()
+		with self.assertRaises(frappe.PermissionError):
+			invoice_totals()
+		frappe.set_user("Administrator")
+		self.assertAlmostEqual(invoice_totals()["gross_profit"]["amount"], before + 60)
+
 	def test_split_sale_history_and_cancellation(self):
 		self.assertFalse(get_profile(self.profile.name).allow_rate_change)
 		doc = self.bill()
@@ -64,7 +91,11 @@ class TestCounter(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		with self.assertRaises(frappe.ValidationError):
 			cancel_bill(doc.name, " ")
+		self.assertIn(doc.name, [row.name for row in invoice_totals()["recent"]])
 		cancel_bill(doc.name, "Wrong quantity")
+		audit = run_report("Shop Transaction Audit", filters=dict(from_date=today(), to_date=today(), search=doc.name))
+		self.assertTrue(any("Wrong quantity" in row["detail"] for row in audit["result"]))
+		self.assertNotIn(doc.name, [row.name for row in invoice_totals()["recent"]])
 		self.assertEqual(doc.reload().docstatus, 2)
 		self.assertTrue(frappe.db.exists("Comment", {"reference_name": doc.name, "content": ["like", "%Wrong quantity%"]}))
 		self.assertEqual(frappe.db.get_value("Bin", {"item_code": self.item, "warehouse": self.profile.warehouse}, "actual_qty"), 4)
@@ -182,6 +213,35 @@ class TestCounter(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Stock Ledger Entry", {"voucher_no": note.name}, "actual_qty"), 1)
 		self.assertEqual(frappe.db.get_value("GL Entry", {"voucher_no": note.name,
 			"account": note.payments[0].account, "is_cancelled": 0}, "credit"), 100)
+		report = "Shop Return Summary"
+		filters = dict(from_date=today(), to_date=today(), search=note.name)
+		with patch.dict(frappe.local.form_dict, report_name=report, filters=frappe.as_json(filters), file_format_type="Excel"):
+			with self.assertRaises(frappe.PermissionError):
+				export_query()
+			with self.assertRaises(frappe.PermissionError):
+				download_report_pdf(report, filters)
+			frappe.set_user("Administrator")
+			manager = frappe.get_doc(doctype="User", email=f"refund-{frappe.generate_hash(length=10)}@example.invalid",
+				first_name="Report Manager", send_welcome_email=0, roles=[{"role": "Shop Manager"}]).insert()
+			frappe.set_user(manager.name)
+			data = run_report(report, filters=filters)["result"]
+			self.assertEqual([(r["name"], r["cash"], r["credit"]) for r in data if isinstance(r, dict)],
+				[(note.name, 100, 0)])
+			yesterday = add_days(today(), -1)
+			older = run_report(report, filters=dict(from_date=yesterday, to_date=yesterday, search=note.name))
+			self.assertFalse(older["result"])
+			with patch.dict(frappe.local.form_dict, report_name=report, filters=frappe.as_json(filters), file_format_type="Excel"):
+				export_query()
+			workbook = load_workbook(BytesIO(frappe.response.filecontent), read_only=True)
+			values = list(workbook.active.values)
+			self.assertTrue(any(note.name in row and 100 in row for row in values))
+			self.assertIn(100, values[-1])
+			download_report_pdf(report, filters, no_letterhead=1)
+			pdf = PdfReader(BytesIO(frappe.response.filecontent))
+			printed = "".join(page.extract_text() for page in pdf.pages)
+			self.assertGreaterEqual(printed.replace(" ", "").count("100.00"), 2)
+			self.assertIn("Total", printed)
+			frappe.set_user(self.cashier)
 		with self.assertRaises(frappe.ValidationError):
 			prepare(*args, post=True)
 		self.assertEqual(options(doc.name)[0]["available"], 1)
@@ -216,4 +276,8 @@ class TestCounter(IntegrationTestCase):
 			frappe.set_user(manager.name)
 			note = frappe.get_doc("Sales Invoice", prepare(*args, post=True))
 		self.assertEqual(note.paid_amount, 0)
+		audit = run_report("Shop Transaction Audit", filters=dict(from_date=today(), to_date=today(), search=note.name))
+		self.assertTrue(any(row["detail"] == "Exceptional return approved." for row in audit["result"]))
+		result = run_report("Shop Return Summary", filters=dict(from_date=today(), to_date=today(), search=note.name))
+		self.assertEqual([(r["credit"], r["cash"]) for r in result["result"] if isinstance(r, dict)], [(100, 0)])
 		self.assertEqual(doc.reload().outstanding_amount, -25)

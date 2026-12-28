@@ -1,6 +1,6 @@
 ### bikeparts
 
-bikeparts
+Bike Parts & Accessories Shop runs inside ERPNext Desk. Start with the [M1–M6 functionality reference](docs/functionality.md) for scope and role access, or open the [shop user manual](docs/user_manual.md) for instructions from first sign-in through drawer closing and reporting.
 
 ### Installation
 

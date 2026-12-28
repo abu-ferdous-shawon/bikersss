@@ -8,6 +8,17 @@
 		if (!shopUser || frappe.router.doctype_layout) return;
 
 		listview.page.set_title(__("Products"));
+		if (frappe.boot.bikeparts_tiles.some((tile) => tile.id === "stock")) {
+			const group = __("Stock Actions");
+			listview.page.add_inner_button(__("Low Stock"), () => bikeparts.lowStock(), group);
+			for (const [label, action] of [
+				[__("Count Stock"), "count"],
+				[__("Damaged Stock"), "damage"],
+				[__("Lost Stock"), "loss"],
+			]) {
+				listview.page.add_inner_button(label, () => bikeparts.stockDraft(label, action), group);
+			}
+		}
 		if (!listview.can_create) return;
 
 		const addProduct = () => {

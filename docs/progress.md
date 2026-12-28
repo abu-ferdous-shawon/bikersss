@@ -1,5 +1,50 @@
 # Milestone progress
 
+## M1–M6 staff documentation
+
+The [functionality reference](functionality.md) and [user manual](user_manual.md) document the implemented shop workflows. The instructions use the current tile and action names. The M6 test and acceptance status below applies to this edition.
+
+## M6 parts 11 and 12 — shop reports and output checks
+
+1. Open **Reports → Shop Stock Alerts** as Inventory Manager or Shop Manager and search by product or SKU. Quantities are current for the shop warehouse. For historical movements, use Stock Ledger.
+2. Open **Shop Return Summary** as Shop Manager or Accountant. Choose dates and search by original bill or return number. The report totals submitted shop refunds in separate cash and customer-credit columns. **Shop Expense Totals** groups posted expenses by category for its date range.
+3. Open **Shop Transaction Audit** as Shop Manager or Administrator. Search by document, user or reason. Rows link to readable vouchers and include recorded changes, timeline actions and cancellation reasons. New exceptional return approvals add a timeline event. System Managers with Activity Log access also see recorded user activity.
+4. Select **Export → Excel** or **Print → PDF** where the role has access. Compare a filtered refund and the final total with the original credit note. Check the English and Bangla layouts on desktop and mobile, and print a page on the shop printer.
+
+Migration and asset build passed. The report tests exercised role access, date and text filters, allowed Excel/PDF downloads and denied actions. Both files contained the BDT 100 cash refund and matching total. Credit refunds and recorded cancellation and approval events also passed. Of 50 full-suite tests, 49 passed. The existing M1 assertion failed because the site's password policy is disabled. Manual Desk, physical printer and fresh-site checks remain open.
+
+## M6 parts 8–10 — stock alerts, recent transactions and standard reports
+
+1. As Shop Manager, open **Dashboard**. Select **Low Stock** for positive quantities at or below their minimum, or **Out of stock** for zero or negative quantities. Both show the shop warehouse at the displayed time. Accountant-only users do not see stock alerts.
+2. Choose a dashboard period. Under **Recent transactions**, select a voucher to open it. The list shows up to ten permitted submitted sales, purchase invoices, payments, journals, purchase receipts and stock entries across the shop company, ordered by posting date and then creation time.
+3. Open **Bike Shop → Reports**. Accountant has fourteen standard reports, Shop Manager has the twelve business and stock reports, and Inventory Manager has the two inventory reports. Cashier has no Reports tile. Product and cashier views start grouped. Open **Money** for the individual cashbook and bankbook shortcuts.
+
+Stock receipt and cancellation integration checks passed on bike_parts.skl. The standard reports were exercised under the three shop roles. The existing M1 password-policy assertion still finds the site setting disabled. English and Bangla checks on desktop and mobile, and export verification, remain pending.
+
+## M6 part 7 — cash and bank balances
+
+As Accountant or Administrator, open **Bike Shop → Dashboard** and choose **Cash balance** or **Bank balance**. Compare the displayed BDT amount with the closing balance of the filtered General Ledger. Today, Month and Year use the same ending date and show different movement periods. The tiles follow existing Money permissions and appear for account types with visible posting accounts. Manual desktop, mobile and Bangla checks remain pending.
+
+## M6 parts 5 and 6 — customer receivables and supplier payables
+
+Open **Bike Shop → Dashboard → Customer receivables** or **Supplier payables**. Each tile opens the matching company report as of the dashboard end date. Shop Manager has Journal Entry read access because ERPNext loads journal details for these reports. Migration and build passed. The settlement test on bike_parts.skl verified each balance rose by BDT 300, then fell to BDT 200 above baseline after partial payment and returned to baseline after settlement. The dashboard role and date-filter test passed. Manual English and Bangla Desk checks remain pending.
+
+## M6 part 4 — closing stock value
+
+Open **Bike Shop → Dashboard → Closing stock value** for the Stock Balance report by item and warehouse. Today, Month and Year all end today, so their closing value is the same. The report shows movements over the chosen period. Site migration, asset build and both focused tests passed. Selling one unit valued at BDT 40 reduced the dashboard value by BDT 40 for all three periods, matching the submitted stock ledger movement. Manual English and Bangla Desk checks remain pending.
+
+## M6 part 3 — gross profit
+
+Open **Bike Shop → Dashboard → Gross Profit** to inspect selling amounts and buying costs by invoice for the selected period. The dashboard sums the visible item lines from ERPNext's report with returned invoices included. Migration, asset build and both focused integration tests passed on bike_parts.skl. A submitted BDT 100 sale of stock valued at BDT 40 increased gross profit by BDT 60. Manager and Accountant access and Cashier denial passed. Manual Desk checks remain pending.
+
+## M6 part 2 — dashboard expenses
+
+Open **Bike Shop → Dashboard**, choose Today, Month or Year, and select **Expenses** to see the category totals for the same dates. The tile uses the Shop Expense Totals report's data and access checks. The expense integration test passed on bike_parts.skl for all four payment methods, including approval and cancellation. Manual Desk checks remain pending.
+
+## M6 part 1 — dashboard sales and purchases
+
+Shop Manager, Accountant and Administrator can open **Bike Shop → Dashboard**. Choose Today, Month or Year to see submitted net sales and purchases in BDT through today. Select either amount to inspect matching bills. Credit notes reduce totals. The dashboard and role tests passed on bike_parts.skl. The M1 module passed 11 of 12 tests. Its password-policy check found the site setting disabled. Manual Desk checks in both languages and at mobile widths remain pending.
+
 ## M5 part 6 — operating expenses
 
 Migration and asset build succeeded on `bike_parts.skl`. All 46 app integration tests passed in 43.956 seconds. Test transactions reconciled cash and bank postings, receivables and payables, inventory value and expenses. Each expense payment method posted BDT 125 to the category and credited the mapped account. Cancellation reversed the voucher and removed the amount from category totals. Fresh installation, receipt upload and manual English and Bangla Desk checks on desktop and mobile remain unverified.
@@ -127,7 +172,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 1 | Setup | M0 | Environment verified. App is installed, database responds, M0 found one Company and no POS Profiles. M1 added the first POS Profile and baseline account and payment mappings. |
 | 2 | Architecture | M0 | Rework audit documented and awaiting approval. |
 | 3 | UI and navigation | M1 | M1 shell implemented. Eight large tiles, role-filtered destinations and a restricted shop sidebar. Feature-specific screens and field simplification follow their milestones. |
-| 4 | Dashboard | M6 | Pending implementation. |
+| 4 | Dashboard | M6 | Metrics, stock alerts and recent transactions implemented. Manual Desk checks pending. |
 | 5 | Inventory | M2 | Product registration, barcodes, base pricing, compatibility, photos, thresholds, stock counts, adjustments, damaged transfers and loss write-offs are ready for UI review. |
 | 6 | Sales and POS | M4a | Counter changes and affected tests written. Migration, build, test execution and owner verification pending. |
 | 7 | Sales returns | M4b | Implemented. Desk and fresh-site acceptance pending. |
@@ -136,7 +181,7 @@ M0 rework audit for approval. Bench commands confirmed `/home/shawon/office/my-b
 | 10 | Suppliers | M2 | Pending configuration and views. Payments and reports continue in M5/M6. |
 | 11 | Accounting | M5 | Account setup, opening entries, party payments, filtered cash and bank books, drawer closing and reconciliation with test transactions. |
 | 12 | Expenses | M5 | Six-input expense entry, approval, voucher posting and reversal, category and date-range totals. |
-| 13 | Reports | M6 | Pending report selection, implementation and export verification. |
+| 13 | Reports | M6 | Standard and shop reports implemented. Automated output and permission checks passed. Manual layout and printer checks pending. |
 | 14 | Settings | M1 | M1 baseline implemented. Shop Settings, locale/session defaults, native administrator shortcuts, counter profile, payment accounts and expense categories. Actual bank details and branding await client data. Receipt formats follow in M4 and restore rehearsal in M8. |
 | 15 | Roles | M1 | M1 roles and server-side action permissions implemented. Four assignable Role Profiles use Frappe’s existing Administrator account for full administration. Operational voucher submit and cancel permissions and sensitive-action guards follow the owning milestones. |
 | 16 | Printing | M4c | Receipt, A4 invoice and barcode labels implemented. Physical device validation pending. |
