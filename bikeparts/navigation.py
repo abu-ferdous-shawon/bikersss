@@ -1,4 +1,5 @@
 import frappe
+from bikeparts.fields import SHOP_LIST_COLUMNS
 
 from bikeparts.shop_roles import ACCOUNTANT, MANAGER, SELLING_ROLES, SHOP_ROLES, STOCK
 from bikeparts.shop_roles import BUSINESS_REPORTS, FINANCE_REPORTS, STOCK_REPORTS
@@ -72,6 +73,7 @@ def configure_desk(bootinfo):
 		return
 
 	bootinfo.bikeparts_tiles = get_tiles()
+	bootinfo.bikeparts_record_types = [*SHOP_LIST_COLUMNS, "Shop Settings"]
 	bootinfo.home_page = HOME
 	if "System Manager" in frappe.get_roles():
 		bootinfo.bikeparts_settings = frappe.has_permission("Shop Settings")

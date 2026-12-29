@@ -1,5 +1,29 @@
 # Milestone progress
 
+## Daily forms and lists
+
+Applied shop-specific default columns for 15 record types on `bike_parts.skl`. Sales, purchasing, accounting and stock forms hide optional fields identified in the field map. Customer and supplier history rows open the underlying bill. Migration, asset build, both new installed-metadata tests and a mocked bill-history navigation and pagination check passed. Of the 52 existing integration tests, 51 passed. The locale test still expects the development site's disabled password-policy setting to be enabled. Desktop and phone visual review is pending.
+
+## Products screen review
+
+Products uses the Bike Shop style for the catalog list and item sections. Add Product groups identification and stock details, permitted prices and motorcycle fitment. Product actions wrap on phones. The asset build, all 12 catalog tests, JavaScript syntax checks, Bangla heading check and mocked role-based dialog checks passed. Desktop and phone visual review is pending.
+
+## Stock screen review
+
+Stock separates out-of-stock and low-stock alerts from count, damage and loss drafts. Each alert shows the product, SKU when distinct, quantity on hand and minimum. Adjustment dialogs explain which quantity to enter in English and Bangla. The app asset build, both inventory integration tests, JavaScript syntax checks and a mocked Stock page check passed. Desktop and phone visual review is pending.
+
+## Return screen review
+
+The Return tile opens a bill finder with a filtered list option. The return dialog identifies the original bill, groups each item's quantity and condition, and separates refund details. The asset build, JavaScript syntax checks, mocked bill-finder navigation and all 14 counter integration tests passed. Desktop and phone visual review is pending.
+
+## Sell screen review
+
+Sell uses the Bike Shop palette for the counter-opening instructions, product selector, cart and checkout action. The opening instructions are translated into Bangla. Product search and group selection stack on phones. The asset build, JavaScript syntax check, stylesheet publication check and all 14 counter integration tests passed on `bike_parts.skl`. Visual and keyboard review is pending.
+
+## Home and Dashboard review
+
+Home groups permitted shortcuts by task and highlights Sell beside Return. Dashboard has period-filtered amount cards, stock alerts and a dated transaction list. The Bike Shop asset build and JavaScript syntax check passed on the development bench. On `bike_parts.skl`, 51 of 52 integration tests passed. The locale test stopped at the site's disabled password-policy setting before its Bangla assertion. Desktop, phone and keyboard review in English and Bangla is pending.
+
 ## M1–M6 staff documentation
 
 The [functionality reference](functionality.md) and [user manual](user_manual.md) document the implemented shop workflows. The instructions use the current tile and action names. The M6 test and acceptance status below applies to this edition.

@@ -30,3 +30,83 @@
 	outline: 2px solid currentColor;
 	outline-offset: 3px;
 }
+
+.shop-section, .shop-toolbar {
+	max-width: 64rem;
+	margin: 1rem 0;
+	padding: clamp(1rem, 2vw, 1.5rem);
+	background: #f2f7f5;
+	color: #193933;
+	border-radius: 1rem;
+}
+
+.shop-section h2 {
+	margin: 0 0 .85rem;
+	color: #193933;
+	font-size: 1.35rem;
+}
+
+.shop-section .bike-shop-grid {
+	max-width: none;
+	padding: 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.shop-section button, .shop-toolbar .bike-shop-tile {
+	background: #fff;
+	color: #173d35;
+	border: 1px solid #75988f;
+	overflow-wrap: anywhere;
+}
+
+.shop-section button:hover, .shop-toolbar button:hover {
+	background: #deeee7;
+}
+
+.shop-section .shop-sell {
+	background: #075443;
+	color: #fff;
+	font-size: 1.4rem;
+}
+
+.shop-section .shop-sell:hover { background: #093e33; }
+.shop-section .shop-sell:disabled { background: #d6e2df; color: #435953; cursor: default; }
+.shop-section .shop-sell .icon { --icon-stroke: white; }
+.shop-section button:focus-visible, .shop-toolbar :focus-visible {
+	outline: 3px solid #1745a1;
+	outline-offset: 3px;
+}
+
+.shop-toolbar, .shop-toolbar .bike-shop-tile {
+	display: flex;
+	align-items: center;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 1rem;
+	min-height: auto;
+}
+
+.shop-toolbar label { margin: 0; color: inherit; }
+.shop-stock-balances { width: 100%; overflow-wrap: anywhere; }
+.shop-stock-balances thead th { background: #e4f4ee; color: #173d35; }
+.shop-stock-balances td, .shop-stock-balances thead th:not(:first-child) { text-align: end; }
+.shop-stock-balances small { font-weight: normal; }
+.shop-section .shop-amount { align-items: flex-start; text-align: start; }
+.shop-amount strong { font-size: 1.45rem; }
+.shop-activity { list-style: none; margin: 0; padding: 0; }
+.shop-activity button {
+	display: grid;
+	grid-template-columns: 2fr 1.5fr 1fr;
+	gap: .5rem;
+	width: 100%;
+	padding: .85rem;
+	text-align: start;
+	border-radius: .5rem;
+}
+.shop-activity li + li { margin-top: .4rem; }
+@media (max-width: 36rem) {
+	.shop-section .bike-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+	.shop-section .bike-shop-tile { padding: .65rem; }
+	.shop-activity button { grid-template-columns: 1fr auto; }
+	.shop-activity strong { grid-column: 1 / -1; }
+}

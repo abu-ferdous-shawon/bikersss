@@ -10,9 +10,16 @@ window.addEventListener(
 	true
 );
 frappe.provide("bikeparts");
+$(document).on("page-change", () => {
+	const [view, doctype] = frappe.get_route();
+	const shopRecord = frappe.boot?.bikeparts_record_types?.includes(doctype);
+	document.body.classList.toggle("bikeparts-record-list", Boolean(shopRecord && view === "List"));
+	document.body.classList.toggle("bikeparts-record-form", Boolean(shopRecord && view === "Form"));
+});
 bikeparts.showInvoiceHistory = async (title, doctype, filters) => {
 	const dialog = new frappe.ui.Dialog({ title, fields: [{ fieldname: "history", fieldtype: "HTML" }] });
 	const body = dialog.fields_dict.history.$wrapper;
+	const bills = $("<ul>", { class: "bikeparts-bill-history" }).appendTo(body);
 	let offset = 0;
 	const more = async () => {
 		dialog.disable_primary_action();
@@ -24,8 +31,15 @@ bikeparts.showInvoiceHistory = async (title, doctype, filters) => {
 			if (!rows.length && !offset) $("<p>").text(__("No transactions")).appendTo(body);
 			for (const row of rows.slice(0, 20)) {
 				const amount = filters.outstanding_amount ? row.outstanding_amount : row.grand_total;
-				const line = $("<p>").text([frappe.datetime.str_to_user(row.posting_date), row.name,
-					format_currency(amount, row.currency)].join(" · ")).appendTo(body);
+				const line = $("<li>").appendTo(bills);
+				const open = $("<button>", { type: "button", class: "bikeparts-history-record" })
+					.appendTo(line).on("click", () => {
+						dialog.hide();
+						frappe.set_route("Form", doctype, row.name);
+					});
+				$("<strong>").text(row.name).appendTo(open);
+				$("<time>", { datetime: row.posting_date }).text(frappe.datetime.str_to_user(row.posting_date)).appendTo(open);
+				$("<span>").text(format_currency(amount, row.currency)).appendTo(open);
 				if (filters.outstanding_amount && frappe.model.can_create("Payment Entry")) {
 					const label = doctype === "Sales Invoice" ? __("Receive Payment") : __("Pay Supplier");
 					frappe.ui.button({ label, variant: "outline", css_class: "ml-2" })

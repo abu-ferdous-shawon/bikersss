@@ -44,6 +44,54 @@ LISTS = {
 	"Customer": {"customer_name", "customer_group", "mobile_no"},
 }
 
+# Desk supplies the record title, document number and status separately.
+SHOP_LIST_COLUMNS = {
+	"Item": {"item_group", "stock_uom"},
+	"Customer": {"customer_group", "mobile_no"},
+	"Supplier": {"mobile_no", "email_id"},
+	"Sales Invoice": {"posting_date", "grand_total", "outstanding_amount"},
+	"POS Invoice": {"posting_date", "grand_total"},
+	"Purchase Order": {"transaction_date", "schedule_date", "grand_total"},
+	"Purchase Receipt": {"posting_date", "grand_total"},
+	"Purchase Invoice": {"posting_date", "bill_no", "grand_total", "outstanding_amount"},
+	"Payment Entry": {"posting_date", "payment_type", "paid_amount"},
+	"Journal Entry": {"posting_date", "voucher_type", "total_debit"},
+	"Shop Expense": {"posting_date", "category", "amount"},
+	"Stock Entry": {"posting_date", "from_warehouse", "to_warehouse"},
+	"Stock Reconciliation": {"posting_date", "difference_amount"},
+	"POS Opening Entry": {"period_start_date", "user", "pos_profile"},
+	"POS Closing Entry": {"period_end_date", "user", "grand_total"},
+}
+
+
+def simplify_shop_views():
+	branding = {"letter_head", "select_print_heading", "print_heading"}
+	trade_extras = branding | {"tc_name", "terms", "shipping_rule", "incoterm", "named_place", "auto_repeat"}
+	sales_extras = trade_extras | {
+		"utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+		"sales_partner", "commission_rate", "total_commission", "subscription",
+	}
+	hide = {
+		"Sales Invoice": sales_extras, "POS Invoice": sales_extras,
+		"Purchase Order": trade_extras, "Purchase Receipt": trade_extras,
+		"Purchase Invoice": trade_extras | {"subscription"},
+		"Payment Entry": branding | {"auto_repeat"}, "Journal Entry": branding | {"auto_repeat"},
+		"Stock Entry": branding,
+	}
+	for parent in ("Sales Invoice", "POS Invoice", "Purchase Order", "Purchase Receipt", "Purchase Invoice"):
+		hide[parent + " Item"] = {"page_break", "weight_per_unit", "weight_uom", "total_weight"}
+	for doctype in dict.fromkeys((*SHOP_LIST_COLUMNS, *hide)):
+		columns = SHOP_LIST_COLUMNS.get(doctype)
+		for df in frappe.get_meta(doctype, cached=False).fields:
+			if df.fieldname in hide.get(doctype, ()) and not (df.hidden or df.reqd or df.mandatory_depends_on):
+				make_property_setter(doctype, df.fieldname, "hidden", 1, "Check")
+			if columns is None:
+				continue
+			show = int(df.fieldname in columns)
+			if show != int(df.in_list_view or 0):
+				make_property_setter(doctype, df.fieldname, "in_list_view", show, "Check")
+		frappe.clear_cache(doctype=doctype)
+
 
 def apply_lists():
 	for doctype, columns in LISTS.items():

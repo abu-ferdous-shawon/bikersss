@@ -9,31 +9,44 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	page.main.empty();
 	page.set_title(money ? __("Money", null, "Bike Shop") : __("Bike Shop"));
 	const grid = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
-	const tile = (label, icon, click) => {
-		const button = $("<button>", { class: "bike-shop-tile", type: "button" }).appendTo(grid);
+	const section = (parent, heading) => {
+		const block = $("<section>", { class: "shop-section" }).appendTo(parent);
+		$("<h2>").text(heading).appendTo(block);
+		return block;
+	};
+	const tile = (label, icon, click, parent = grid) => {
+		const button = $("<button>", { class: "bike-shop-tile", type: "button" }).appendTo(parent);
 		$("<span>", { "aria-hidden": "true" }).html(frappe.utils.icon(icon, "lg")).appendTo(button);
 		$("<span>").text(label).appendTo(button);
-		button.on("click", click);
+		return button.on("click", click);
 	};
 
 	if (frappe.get_route()[1] === "dashboard" && frappe.boot.bikeparts_tiles?.some(t => t.id === "dashboard")) {
 		page.set_title(__("Dashboard"));
 		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
-		const select = $("<select>", { class: "form-control", "aria-label": __("Period") }).appendTo(grid);
+		grid.attr("class", "shop-toolbar");
+		const field = $("<label>").text(__("Period")).appendTo(grid);
+		const select = $("<select>", { class: "form-control" }).appendTo(field);
 		for (const period of ["Today", "Month", "Year"]) {
 			$("<option>").val(period).text(__(period)).appendTo(select);
 		}
-		const results = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
+		const results = $("<div>").appendTo(page.main);
 		let request = 0;
 		select.on("change", async () => {
 			const current = ++request;
 			results.empty();
 			const data = await frappe.xcall("bikeparts.dashboard.invoice_totals", { period: select.val() });
 			if (current !== request) return;
+			const totals = $("<div>", { class: "bike-shop-grid" }).appendTo(section(results, __("Totals")));
+			const amountCard = (label, amount) => {
+				const card = $("<button>", { type: "button", class: "bike-shop-tile shop-amount" }).appendTo(totals);
+				$("<span>").text(label).appendTo(card);
+				$("<strong>").text(format_currency(amount, "BDT")).appendTo(card);
+				return card;
+			};
 			for (const row of data.rows) {
 				const label = row.doctype === "Sales Invoice" ? __("Net sales") : __("Net purchases");
-				$("<button>", { type: "button", class: "bike-shop-tile" })
-					.text(label + " · " + format_currency(row.amount, "BDT")).appendTo(results)
+				amountCard(label, row.amount)
 					.on("click", () => {
 						frappe.route_options = data.filters;
 						frappe.set_route("List", row.doctype);
@@ -49,29 +62,58 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 				[data.bank, "General Ledger", __("Bank balance")],
 			]) {
 				if (!metric) continue;
-				$("<button>", { type: "button", class: "bike-shop-tile" })
-					.text(label + " · " + format_currency(metric.amount, "BDT")).appendTo(results)
+				amountCard(label, metric.amount)
 					.on("click", () => frappe.set_route("query-report", report, metric.filters));
 			}
 			const alerts = data.stock_alerts;
 			if (alerts) {
+				const stock = section(results, __("Stock alerts"));
 				$("<p>").text(__("Stock at {0} · {1}", [alerts.warehouse,
-					frappe.datetime.str_to_user(alerts.as_of)])).appendTo(results);
+					frappe.datetime.str_to_user(alerts.as_of)])).appendTo(stock);
+				const counts = $("<div>", { class: "bike-shop-grid" }).appendTo(stock);
 				for (const [label, rows] of [[__("Low Stock"), alerts.low], [__("Out of stock"), alerts.out]]) {
 					$("<button>", { type: "button", class: "bike-shop-tile" })
-						.text(label + " · " + rows.length).appendTo(results)
+						.text(label + " · " + rows.length).appendTo(counts)
 						.on("click", () => bikeparts.showStockAlerts(label, rows));
 				}
 			}
-			const recent = $("<section>").appendTo(results);
-			$("<h3>").text(__("Recent transactions")).appendTo(recent);
+			const recent = section(results, __("Recent transactions"));
 			if (!data.recent.length) $("<p>").text(__("No transactions in this period.")).appendTo(recent);
+			const list = $("<ul>", { class: "shop-activity" }).appendTo(recent);
 			for (const row of data.recent) {
-				$("<button>", { type: "button", class: "btn btn-default btn-block" }).appendTo(recent)
-					.text([frappe.datetime.str_to_user(row.posting_date), __(row.doctype), row.name].join(" · "))
+				const item = $("<li>").appendTo(list);
+				const link = $("<button>", { type: "button" }).appendTo(item)
 					.on("click", () => frappe.set_route("Form", row.doctype, row.name));
+				$("<strong>").text(row.name).appendTo(link);
+				$("<span>").text(__(row.doctype)).appendTo(link);
+				$("<time>", { datetime: row.posting_date }).text(frappe.datetime.str_to_user(row.posting_date)).appendTo(link);
 			}
 		}).trigger("change");
+		return;
+	}
+
+	const returnTile = frappe.boot.bikeparts_tiles?.find(t => t.id === "return");
+	if (frappe.get_route()[1] === "return" && returnTile) {
+		page.set_title(__("Return", null, "Bike Shop"));
+		grid.attr("class", "shop-toolbar");
+		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
+		const block = section(page.main, __("Find the original bill"));
+		const filters = { docstatus: 1, is_return: 0, pos_profile: "Bike Parts Counter", is_pos: 1, update_stock: 1 };
+		const bill = frappe.ui.form.make_control({
+			parent: block, render_input: true,
+			df: { fieldtype: "Link", fieldname: "original_bill", label: __("Original bill"),
+				options: "Sales Invoice", only_select: true, get_query: () => ({ filters }) },
+		});
+		const buttons = $("<div>", { class: "bike-shop-grid" }).appendTo(block);
+		const open = tile(__("Open bill"), "file-text", () => {
+			const name = bill.get_value();
+			if (name) frappe.set_route("Form", "Sales Invoice", name);
+		}, buttons).addClass("shop-sell").prop("disabled", true);
+		bill.df.onchange = () => open.prop("disabled", !bill.get_value());
+		tile(__("Browse bills"), "list", () => {
+			frappe.route_options = { ...filters };
+			frappe.set_route(returnTile.route);
+		}, buttons);
 		return;
 	}
 
@@ -123,10 +165,21 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	};
 	const tiles = frappe.boot.bikeparts_tiles || [];
 	if (!tiles.length) grid.text(__("Ask your administrator to give you access to the shop."));
-	for (const { id, route } of tiles) {
-		tile(...actions[id], () => {
-			if (id === "return") frappe.route_options = { docstatus: 1, is_return: 0, pos_profile: "Bike Parts Counter" };
-			frappe.set_route(route);
-		});
+	grid.removeClass("bike-shop-grid");
+	for (const [heading, ids] of [
+		[__("Counter"), ["sell", "return"]],
+		[__("Stock & Purchases"), ["products", "stock", "buy"]],
+		[__("Customers & Suppliers"), ["customers", "suppliers"]],
+		[__("Money & Reports"), ["dashboard", "money", "expenses", "reports", "settings"]],
+	]) {
+		const allowed = ids.map(id => tiles.find(t => t.id === id)).filter(Boolean);
+		if (!allowed.length) continue;
+		const buttons = $("<div>", { class: "bike-shop-grid" }).appendTo(section(grid, heading));
+		for (const { id, route } of allowed) {
+			const button = tile(...actions[id], () => {
+				frappe.set_route(id === "return" ? ["bike-shop", "return"] : route);
+			}, buttons);
+			if (id === "sell") button.addClass("shop-sell");
+		}
 	}
 };
