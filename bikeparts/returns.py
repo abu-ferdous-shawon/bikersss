@@ -78,9 +78,9 @@ def prepare(name: str, lines: list | str, reason: str, refund: str, post: bool =
 	amount = -(doc.rounded_total or doc.grand_total)
 	if amount < 0:
 		frappe.throw(_("Check the refund amount."))
+	returned = frappe.db.get_values("Sales Invoice", {"return_against": name, "docstatus": 1, "is_return": 1},
+		["grand_total", "rounded_total"], as_dict=True, for_update=post)
 	if refund == "Cash":
-		returned = frappe.db.get_all("Sales Invoice", filters={"return_against": name, "docstatus": 1},
-			fields=["grand_total", "rounded_total"])
 		remaining = (bill.rounded_total or bill.grand_total) + sum(r.rounded_total or r.grand_total for r in returned)
 		if amount > flt(remaining - max(0, bill.outstanding_amount), doc.precision("grand_total")):
 			frappe.throw(_("Use customer credit for unpaid goods."))
@@ -90,7 +90,8 @@ def prepare(name: str, lines: list | str, reason: str, refund: str, post: bool =
 	if not post:
 		return amount
 	limit, days = approval_limits()
-	requires_approval = abs(doc.grand_total) > limit or date_diff(today(), bill.posting_date) > days
+	total_returned = abs(doc.grand_total) + sum(abs(row.grand_total) for row in returned)
+	requires_approval = flt(total_returned, doc.precision("grand_total")) > limit or date_diff(today(), bill.posting_date) > days
 	if requires_approval:
 		if frappe.session.user != "Administrator" and MANAGER not in frappe.get_roles():
 			frappe.throw(_("Ask a shop manager to submit this return."), frappe.PermissionError)

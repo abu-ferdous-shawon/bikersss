@@ -20,13 +20,14 @@ def invoice_totals(period="Today"):
 	if not company:
 		frappe.throw(_("Set the company in Shop Settings first."))
 	filters = {"company": company, "docstatus": 1, "posting_date": ["between", [start, end]]}
+	trade_filters = {**filters, "is_opening": ["!=", "Yes"]}
 	rows = []
 	for doctype in ("Sales Invoice", "Purchase Invoice"):
 		if frappe.has_permission(doctype, "read"):
-			total = frappe.get_list(doctype, filters=filters, fields=[{"SUM": "base_net_total", "as": "amount"}],
+			total = frappe.get_list(doctype, filters=trade_filters, fields=[{"SUM": "base_net_total", "as": "amount"}],
 				order_by=None)
 			rows.append({"doctype": doctype, "amount": total[0].amount or 0})
-	data = {"filters": filters, "rows": rows}
+	data = {"filters": trade_filters, "rows": rows}
 	recent = []
 	for doctype in ("Sales Invoice", "Purchase Invoice", "Payment Entry", "Journal Entry", "Purchase Receipt", "Stock Entry"):
 		if frappe.has_permission(doctype, "read"):

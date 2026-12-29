@@ -5,6 +5,8 @@ frappe.ui.form.on("Item", {
 		const prices = frm.get_field("prices_html")?.$wrapper;
 		prices?.prev(".bikeparts-price-action").remove();
 		const shopUser = frappe.boot.bikeparts_tiles?.some((tile) => tile.id === "products");
+		$(frm.wrapper).toggleClass("bikeparts-product-form", Boolean(shopUser));
+		if (shopUser) frappe.require("/assets/bikeparts/css/products.css");
 		if (!shopUser || frappe.boot.read_only || frm.is_new() || !frm.has_perm("write")) return;
 		frm.toggle_display("image", true);
 		if (frm.doc.barcodes?.length && frm.has_perm("print")) {

@@ -312,6 +312,31 @@ Use customer credit for unpaid goods.,বকেয়া পণ্যের ম�
 Ask a shop manager to submit this return.,ফেরতটি নিশ্চিত করতে দোকানের ম্যানেজারকে বলুন।
 Open the original counter bill and choose Return Goods.,মূল কাউন্টার বিল খুলে পণ্য ফেরত দিন বেছে নিন।
 Net sales,নিট বিক্রয়
+Counter,কাউন্টার
+Find the original bill,মূল বিল খুঁজুন
+Original bill,মূল বিল
+Open bill,বিল খুলুন
+Browse bills,বিলের তালিকা দেখুন
+Quantity to return,ফেরতের পরিমাণ
+Refund details,টাকা ফেরতের বিবরণ
+Return against {0},{0} বিলের পণ্য ফেরত
+"Choose your checkout setup to see payment methods, then enter the money in your drawer.",পেমেন্ট পদ্ধতি দেখতে চেকআউট সেটআপ বেছে নিন। তারপর ড্রয়ারে থাকা টাকার পরিমাণ লিখুন।
+Stock & Purchases,মজুত ও কেনাকাটা
+Customers & Suppliers,ক্রেতা ও সরবরাহকারী
+Money & Reports,টাকা ও প্রতিবেদন
+Totals,মোট হিসাব
+Stock alerts,মজুত সতর্কতা
+Stock adjustments,মজুত সমন্বয়
+Product details,পণ্যের বিবরণ
+Product prices,পণ্যের দাম
+Bike fitment,বাইকের সঙ্গে সামঞ্জস্য
+Enter the total you counted on the shelf.,তাকে গুনে পাওয়া মোট পরিমাণ লিখুন।
+Enter the number of damaged units.,ক্ষতিগ্রস্ত পণ্যের পরিমাণ লিখুন।
+Enter the number of missing units.,হারানো পণ্যের পরিমাণ লিখুন।
+Period,সময়কাল
+Today,আজ
+Month,মাস
+Year,বছর
 Net purchases,নিট ক্রয়
 "Choose Today, Month or Year.",আজ অথবা চলতি মাস বা বছর বেছে নিন।
 Gross Profit,মোট মুনাফা
@@ -336,7 +361,11 @@ Accounts Payable,দেনা হিসাব
 Stock Balance,মজুতের স্থিতি
 Stock Ledger,মজুতের লেনদেন
 Profit and Loss Statement,লাভ-ক্ষতির বিবরণী
+Balance Sheet,আর্থিক অবস্থার বিবরণী
 Shop Stock Alerts,দোকানের মজুত সতর্কতা
 Shop Return Summary,ফেরত ও টাকা ফেরতের সারাংশ
 Shop Transaction Audit,লেনদেনের পরিবর্তনের ইতিহাস
 Exceptional return approved.,বিশেষ ফেরত অনুমোদন করা হয়েছে।
+Maximum Cashier Discount (%),ক্যাশিয়ারের সর্বোচ্চ ছাড় (%)
+Enter a cashier discount limit between 0 and 100.,ক্যাশিয়ারের ছাড়ের সীমা ০ থেকে ১০০ এর মধ্যে দিন।
+Bill discount: {0}%,বিলের ছাড়: {0}%

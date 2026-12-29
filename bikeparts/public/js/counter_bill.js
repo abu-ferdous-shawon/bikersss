@@ -32,19 +32,21 @@ async function open_shop_return(name) {
 	const rows = await frappe.xcall(method + "options", {name});
 	if (!rows.length) return frappe.msgprint(__("All goods have been returned."));
 	const fields = rows.flatMap((row, i) => [
-		{fieldtype: "Float", fieldname: "qty_" + i, label: __("{0} · up to {1}", [
+		{fieldtype: "Section Break", label: __("{0} · up to {1}", [
 			frappe.utils.escape_html(row.product + " (" + row.code + ")"),
 			frappe.utils.escape_html(row.available + " " + __(row.uom)),
 		])},
+		{fieldtype: "Float", fieldname: "qty_" + i, label: __("Quantity to return")},
 		{fieldtype: "Check", fieldname: "damaged_" + i, label: __("Damaged Goods")},
 	]);
-	fields.push({fieldtype: "Select", fieldname: "refund", label: __("Refund Method"),
+	fields.push({fieldtype: "Section Break", label: __("Refund details")},
+		{fieldtype: "Select", fieldname: "refund", label: __("Refund Method"),
 		options: ["Cash", "Customer Credit"], reqd: 1},
 		{fieldtype: "Select", fieldname: "reason", label: __("Return Reason"),
 			options: ["", __("Wrong Part"), __("Damaged Goods"), __("Other")], reqd: 1},
 		{fieldtype: "Small Text", fieldname: "detail", label: __("Reason Details"),
 			depends_on: doc => doc.reason === __("Other"), mandatory_depends_on: doc => doc.reason === __("Other")});
-	const dialog = new frappe.ui.Dialog({title: __("Return Goods"), fields,
+	const dialog = new frappe.ui.Dialog({title: __("Return against {0}", [frappe.utils.escape_html(name)]), fields,
 		primary_action_label: __("Review Refund"), async primary_action(values) {
 			const lines = rows.map((row, i) => ({row: row.row, available: row.available,
 				qty: values["qty_" + i], damaged: values["damaged_" + i]})).filter(row => row.qty);

@@ -1,0 +1,52 @@
+.shop-opening-guide {
+	margin: 0 0 1rem;
+	padding: .9rem 1rem;
+	border-inline-start: .3rem solid #18765e;
+	border-radius: .4rem;
+	background: #e4f4ee;
+	color: #173d35;
+}
+.shop-opening .control-label { font-weight: 650; }
+.shop-opening [data-fieldname="balance_details"] .form-grid {
+	border: 1px solid #75988f;
+	border-radius: .65rem;
+}
+.shop-checkout .point-of-sale-app {
+	background: var(--subtle-fg);
+	gap: .85rem;
+}
+.shop-checkout .point-of-sale-app > section {
+	border: 1px solid #75988f;
+	border-radius: .85rem;
+}
+.shop-checkout .items-selector > .filter-section,
+.shop-checkout .cart-container .cart-label {
+	background: #e4f4ee;
+	color: #173d35;
+}
+.shop-checkout .point-of-sale-app .item-wrapper {
+	border: 1px solid #75988f;
+	border-radius: .65rem;
+}
+.shop-checkout .point-of-sale-app .customer-cart-container .checkout-btn,
+.shop-open-action.es-button {
+	min-height: 44px;
+	/* Both POS keypad layouts set button colors through deeply nested selectors. */
+	background: #075443 !important;
+	color: white !important;
+	font-weight: 650;
+}
+.shop-checkout :focus-visible, .shop-opening :focus-visible, .shop-open-action:focus-visible {
+	outline: 3px solid #376cd4;
+	outline-offset: 2px;
+}
+@media (max-width: 620px) {
+	.shop-checkout .point-of-sale-app > section { grid-column: 1 / -1 !important; min-width: 0; }
+	.shop-checkout .items-selector > .filter-section { gap: .5rem; }
+	.shop-checkout .items-selector > .filter-section > .label,
+	.shop-checkout .items-selector > .filter-section > .search-field,
+	.shop-checkout .items-selector > .filter-section > .item-group-field {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+}

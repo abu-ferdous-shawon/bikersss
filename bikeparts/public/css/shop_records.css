@@ -1,0 +1,49 @@
+.bikeparts-record-list .list-row-head,
+.bikeparts-record-form .form-section > .section-head {
+	background: #e4f4ee;
+	color: #173d35;
+	border-inline-start: .25rem solid #18765e;
+	padding-inline-start: .75rem;
+}
+.bikeparts-record-list .list-row-container + .list-row-container {
+	border-block-start: 1px solid var(--border-color);
+}
+.bikeparts-record-list .list-subject a { font-weight: 650; }
+.bikeparts-record-list .list-row-col.text-right { font-variant-numeric: tabular-nums; }
+.bikeparts-bill-history {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.bikeparts-bill-history li {
+	padding: .5rem 0;
+	border-block-end: 1px solid var(--border-color);
+}
+.bikeparts-history-record {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: .75rem;
+	width: 100%;
+	padding: .65rem;
+	border: 0;
+	border-radius: .5rem;
+	background: var(--card-bg);
+	color: var(--text-color);
+	text-align: start;
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+}
+.bikeparts-history-record:hover { background: var(--control-bg); }
+.bikeparts-history-record:focus-visible,
+.bikeparts-record-list .list-row-container:focus-within,
+.bikeparts-record-form .form-control:focus-visible {
+	outline: 2px solid #376cd4;
+	outline-offset: -2px;
+}
+@media (max-width: 36rem) {
+	.bikeparts-history-record { grid-template-columns: 1fr auto; }
+	.bikeparts-history-record strong { grid-column: 1 / -1; }
+	.bikeparts-record-list .list-row { min-height: 44px; }
+	.bikeparts-record-form .form-section > .section-head { padding-block: .65rem; }
+}

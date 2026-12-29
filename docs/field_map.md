@@ -1,3 +1,9 @@
+### Shop forms and record lists
+
+Desk lists use task-specific default columns. Products show category and unit alongside the product name and SKU. Party lists show contact details. Bills show the posting date and total, plus outstanding amounts on sales and purchase invoices. Orders include the required-by date. Stock lists show warehouses or count differences, and cash sessions show staff and shift dates. Saved list layouts can override these defaults.
+
+Trade forms hide optional shipping terms, contract text, print branding and repeat-document links. Product rows omit print page breaks and shipping weights. Sales forms also hide marketing attribution and sales commission fields. Payment, journal and stock forms omit optional print branding. These display settings use Property Setters. Stored values, accounting inputs, document links and standard print formats remain available to their existing consumers.
+
 ### M5 expense entry
 
 Shop Expense has six staff inputs. Date defaults to today and Payment Method to Cash. Category selects a posting account below Shop Expenses. Amount is in BDT, Description explains the expense and Expense Receipt holds an optional attachment. The server resolves the company, cost center and payment account. The submitted form links to its accounting voucher.

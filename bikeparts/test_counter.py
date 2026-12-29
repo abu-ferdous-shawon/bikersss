@@ -118,9 +118,21 @@ class TestCounter(IntegrationTestCase):
 		row.price_list_rate = 80
 		row.discount_percentage = 10
 		row.rate = 72
+		frappe.db.set_single_value("Shop Settings", "cashier_discount_limit", 10)
 		doc.submit()
 		self.assertEqual(doc.reload().selling_price_list, WHOLESALE)
 		self.assertEqual(doc.outstanding_amount, 47)
+
+	def test_fixed_bill_discount_combines_with_line_discount(self):
+		frappe.db.set_single_value("Shop Settings", "cashier_discount_limit", 10)
+		customer = register_customer(f"Discount {frappe.generate_hash(length=10)}", "retail")
+		doc = self.bill(customer=customer, cash=25, mobile=0)
+		doc.items[0].discount_percentage = 5
+		doc.items[0].rate = 95
+		doc.apply_discount_on = "Net Total"
+		doc.discount_amount = 6
+		with self.assertRaisesRegex(frappe.PermissionError, "price approver"):
+			doc.submit()
 
 	def test_cashier_can_close_the_counter(self):
 		self.bill().submit()
@@ -245,6 +257,22 @@ class TestCounter(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			prepare(*args, post=True)
 		self.assertEqual(options(doc.name)[0]["available"], 1)
+
+	def test_split_return_requires_manager(self):
+		customer = register_customer(f"Split {frappe.generate_hash(length=10)}", "retail")
+		doc = self.bill(customer=customer, cash=200, mobile=0)
+		doc.items[0].qty = 2
+		doc.save().submit()
+		with patch("bikeparts.returns.approval_limits", return_value=(100, 7)):
+			line = dict(options(doc.name)[0], qty=1)
+			prepare(doc.name, [line], "Wrong part", "Cash", post=True)
+			line = dict(options(doc.name)[0], qty=1)
+			args = (doc.name, [line], "Wrong part", "Customer Credit")
+			with self.assertRaisesRegex(frappe.PermissionError, "shop manager"):
+				prepare(*args, post=True)
+			frappe.set_user("Administrator")
+			note = prepare(*args, post=True)
+			self.assertTrue(frappe.db.exists("Comment", {"reference_name": note, "content": ["like", "%approved%"]}))
 
 	def test_return_age_and_amount_boundaries(self):
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc

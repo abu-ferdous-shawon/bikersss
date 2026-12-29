@@ -1,5 +1,21 @@
 # Shop code map
 
+`bikeparts/fields.py` defines shop record columns and optional form fields to hide. The `simplify_shop_views` patch and install hook apply these settings. `bikeparts/navigation.py` supplies the shop record types to `shop_shell.js`, and `public/css/shop_records.css` styles record lists, forms and clickable bill histories.
+
+`bikeparts/public/js/item_list.js` groups the Add Product fields and gates pricing by role. It shares `bikeparts/public/css/products.css` with `bikeparts/public/js/item.js` for catalog headers, keyboard focus and mobile product actions.
+
+`bikeparts/bikeparts/page/bike_shop_stock/bike_shop_stock.js` groups stock alerts and permitted adjustment actions. Its stylesheet shares the Home styles. `bikeparts/public/js/stock_actions.js` displays product balances and collects count, damage and loss drafts, with instructions translated in `bikeparts/translations/bn.csv`.
+
+`bikeparts/bikeparts/page/bike_shop/bike_shop.js` groups permitted Home shortcuts and renders Dashboard amount cards, stock alerts and dated transaction links. Its sibling `bike_shop.css` styles these screens for desktop, phone and keyboard use. `bikeparts/translations/bn.csv` contains the Bangla labels.
+
+`bikeparts/patches/grant_balance_sheet.py` grants existing sites Accountant access to Balance Sheet, listed through `FINANCE_REPORTS` in `bikeparts/shop_roles.py`.
+
+`bikeparts/dashboard.py` shares opening-invoice exclusions between trade totals and their drill-downs. `test_accounting.py` checks imported dues against both trade and party balances.
+
+`bikeparts/returns.py` checks cumulative submitted credit notes under the original bill lock. `test_counter.py` covers mixed cash and customer-credit returns.
+
+`bikeparts/counter.py` checks combined line and bill discounts against the limit in `shop_settings.json`. The Shop Settings controller validates the limit, `bn.csv` supplies Bangla labels, and `test_counter.py` covers the ceiling.
+
 [README](../README.md) links to the [functionality reference](functionality.md) and [shop user manual](user_manual.md). The reference describes M1–M6 scope and permissions. The manual follows the operating screens and staff handoffs.
 
 ## M6 dashboard
@@ -54,8 +70,8 @@ The M4b return flow uses the following files.
 | --- | --- |
 | `bikeparts/returns.py`, `bikeparts/counter.py` | Build a credit note from the submitted sale, check permissions, quantities and approval limits, and guard direct submission. |
 | `bikeparts/patches/install_returns.py`, `bikeparts/patches.txt`, `bikeparts/hooks.py` | Install the reason and refund method fields on existing and fresh sites. |
-| `bikeparts/navigation.py`, `bikeparts/bikeparts/page/bike_shop/bike_shop.js` | Open submitted counter bills from the role-filtered Return tile. |
-| `bikeparts/public/js/counter_bill.js`, `bikeparts/translations/bn.csv` | Show return quantities, condition, reason, refund preview and linked history in Desk. |
+| `bikeparts/navigation.py`, `bikeparts/bikeparts/page/bike_shop/bike_shop.js` | Open the role-filtered Return screen, search for an original counter bill, or browse the matching invoice list. |
+| `bikeparts/public/js/counter_bill.js`, `bikeparts/translations/bn.csv` | Group quantity and condition by product, collect refund details and show refund preview and history in English and Bangla. |
 | `bikeparts/test_counter.py`, `bikeparts/test_m1.py` | Exercise refunds, damaged stock, stale submissions, manager approval and tile permissions. |
 | `docs/field_map.md`, `docs/progress.md` | Record return fields and the manual acceptance check. |
 
@@ -66,7 +82,7 @@ The M4b return flow uses the following files.
 | `bikeparts/setup.py` | Seeds the counter profile with discount and partial-payment support. |
 | `bikeparts/patches/install_counter.py`, `bikeparts/patches.txt` | Installs counter permissions and updates existing profiles and customer price defaults. |
 | `bikeparts/navigation.py` | Shows Sell to selling roles with page and submit access. |
-| `bikeparts/public/js/counter.js` | Adds price-tier selection and product search focus to the standard POS. |
+| `bikeparts/public/js/counter.js`, `bikeparts/public/css/counter.css` | Style the Sell screen and counter-opening dialog, explain the opening float, and support keyboard checkout, price-tier selection and product search focus. |
 | `bikeparts/public/js/counter_bill.js` | Collects the cancellation reason and confirmation on a submitted counter bill. |
 | `bikeparts/wording.py`, `bikeparts/translations/bn.csv` | Supplies English and Bangla counter wording. |
 | `bikeparts/test_counter.py` | Exercises posting, history, permissions, split tender, walk-in credit blocking and cancellation. |

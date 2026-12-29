@@ -4,8 +4,9 @@
  "module": "bikeparts",
  "issingle": 1,
  "track_changes": 1,
- "field_order": ["company", "pos_profile", "returns_section", "return_approval_amount", "return_approval_days"],
+ "field_order": ["company", "pos_profile", "cashier_discount_limit", "returns_section", "return_approval_amount", "return_approval_days"],
  "fields": [
+  {"fieldname": "cashier_discount_limit", "fieldtype": "Percent", "label": "Maximum Cashier Discount (%)", "default": "0"},
   {"fieldname": "company", "fieldtype": "Link", "label": "Shop Business", "options": "Company", "reqd": 1},
   {"fieldname": "pos_profile", "fieldtype": "Link", "label": "Checkout Setup", "options": "POS Profile"},
   {"fieldname": "returns_section", "fieldtype": "Section Break", "label": "Return Approval"},
