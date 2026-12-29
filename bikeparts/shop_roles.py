@@ -12,7 +12,7 @@ BUSINESS_REPORTS = (
 	"Accounts Receivable", "Accounts Payable", "Gross Profit",
 )
 STOCK_REPORTS = ("Stock Balance", "Stock Ledger")
-FINANCE_REPORTS = ("General Ledger", "Profit and Loss Statement")
+FINANCE_REPORTS = ("General Ledger", "Profit and Loss Statement", "Balance Sheet")
 SELLING_ROLES = (MANAGER, CASHIER)
 
 VIEW = ("read",)

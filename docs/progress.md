@@ -269,6 +269,14 @@ Supplier and customer invoice histories now open compact, paged dialogs. Count, 
 
 Migration and app build succeeded on bike_parts.skl. All 31 app tests passed, including supplier registration permissions, role navigation, stock posting, product image reference and compatibility, and customer mobile lookup. Desktop/mobile browser checks across roles and languages remain pending.
 
+December 29 follow-up: Shop Settings now sets a cashier discount ceiling (default 0%). Counter submission checks line and bill discounts together and records approved exceptions.
+
+Counter return approval now uses the total value of submitted returns against the original bill, including cash refunds and customer credit.
+
+Dashboard sales and purchase totals and their invoice lists exclude opening invoices. Opening dues still contribute to customer and supplier balances.
+
+The shop Reports menu includes ERPNext Balance Sheet for Accountant, with a Bangla label and a role grant for existing sites.
+
 ## M4a counter sales · 24 December 2026
 
 Added counter closing permission for Cashier and Shop Manager (patch grant_counter_closing) and fixed a joined row in bn.csv. Migration, build, the counter, M1 and customer tests, and the closing and wholesale checks passed on bike_parts.skl. Fresh-site installation is pending. Cashier discounts are not yet capped.

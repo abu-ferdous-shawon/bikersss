@@ -148,13 +148,18 @@ def validate_sale(doc, method=None):
 	modes = {row.mode_of_payment for row in profile.payments}
 	if any(row.amount < 0 or row.mode_of_payment not in modes for row in doc.payments):
 		frappe.throw(_("Choose a payment method from this counter."))
+	limit = flt(frappe.db.get_single_value("Shop Settings", "cashier_discount_limit"))
+	basis = doc.net_total if doc.apply_discount_on == "Net Total" else doc.grand_total
+	before_discount = flt(basis) + flt(doc.discount_amount)
+	bill_percent = max(flt(doc.additional_discount_percentage),
+		100 * flt(doc.discount_amount) / before_discount if before_discount > 0 else 0)
 	for row in doc.items:
 		if row.qty <= 0 or row.warehouse != profile.warehouse or row.rate < 0:
 			frappe.throw(_("Use a positive quantity and the counter store."))
-		check_rate(doc, row)
+		check_rate(doc, row, limit, bill_percent)
 
 
-def check_rate(doc, row):
+def check_rate(doc, row, limit, bill_percent):
 	ctx = frappe._dict(
 		price_list=doc.selling_price_list, customer=doc.customer, transaction_date=doc.posting_date,
 		qty=row.qty, uom=row.uom, stock_uom=row.stock_uom, conversion_factor=row.conversion_factor,
@@ -164,7 +169,8 @@ def check_rate(doc, row):
 	precision = row.precision("rate")
 	discount = flt(row.discount_percentage)
 	expected = flt(flt(list_rate) * (1 - discount / 100), precision)
-	if (list_rate is not None and 0 <= discount <= 100
+	combined = discount + (100 - discount) * bill_percent / 100
+	if (list_rate is not None and 0 <= discount <= 100 and round(combined, 8) <= limit
 		and flt(row.price_list_rate, precision) == flt(list_rate, precision)
 		and flt(row.rate, precision) == expected):
 		return
@@ -172,7 +178,7 @@ def check_rate(doc, row):
 		frappe.throw(_("Ask a price approver to change this rate."), frappe.PermissionError)
 	doc.add_comment("Info", _("Price override for {0}. List {1}, sold at {2}.").format(
 		escape(row.item_code), list_rate if list_rate is not None else "—", row.rate,
-	))
+	) + " " + _("Bill discount: {0}%").format(flt(bill_percent, 4)))
 
 
 def validate_cancellation(doc, method=None):

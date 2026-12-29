@@ -336,7 +336,11 @@ Accounts Payable,দেনা হিসাব
 Stock Balance,মজুতের স্থিতি
 Stock Ledger,মজুতের লেনদেন
 Profit and Loss Statement,লাভ-ক্ষতির বিবরণী
+Balance Sheet,আর্থিক অবস্থার বিবরণী
 Shop Stock Alerts,দোকানের মজুত সতর্কতা
 Shop Return Summary,ফেরত ও টাকা ফেরতের সারাংশ
 Shop Transaction Audit,লেনদেনের পরিবর্তনের ইতিহাস
 Exceptional return approved.,বিশেষ ফেরত অনুমোদন করা হয়েছে।
+Maximum Cashier Discount (%),ক্যাশিয়ারের সর্বোচ্চ ছাড় (%)
+Enter a cashier discount limit between 0 and 100.,ক্যাশিয়ারের ছাড়ের সীমা ০ থেকে ১০০ এর মধ্যে দিন।
+Bill discount: {0}%,বিলের ছাড়: {0}%

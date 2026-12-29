@@ -79,14 +79,18 @@ class TestShopAccounts(IntegrationTestCase):
 		):
 			key = "receivables" if kind == "Sales" else "payables"
 			frappe.set_user(user.name)
-			before = invoice_totals()[key]["amount"]
+			before = invoice_totals()
 			frappe.set_user("Administrator")
 			tool = frappe.get_single("Opening Invoice Creation Tool")
 			tool.update(dict(company=company.name, invoice_type=kind, create_missing_party=0,
 				invoices=[dict(party=party, outstanding_amount=300)]))
 			[bill] = tool.make_invoices()
 			frappe.set_user(user.name)
-			self.assertAlmostEqual(invoice_totals()[key]["amount"], before + 300)
+			after = invoice_totals()
+			self.assertEqual(after["rows"], before["rows"])
+			self.assertFalse(frappe.get_list(f"{kind} Invoice", filters={**after["filters"], "name": bill}))
+			before = before[key]["amount"]
+			self.assertAlmostEqual(after[key]["amount"], before + 300)
 			for amount, remaining in ((100, 200), (200, 0)):
 				payment = get_payment_entry(f"{kind} Invoice", bill, bank_account=funds)
 				payment.mode_of_payment = mode

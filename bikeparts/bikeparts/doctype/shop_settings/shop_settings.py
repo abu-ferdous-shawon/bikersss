@@ -6,6 +6,8 @@ from frappe.utils import flt
 
 class ShopSettings(Document):
 	def validate(self):
+		if not 0 <= flt(self.cashier_discount_limit) <= 100:
+			frappe.throw(_("Enter a cashier discount limit between 0 and 100."))
 		if self.company and frappe.get_cached_value("Company", self.company, "default_currency") != "BDT":
 			frappe.throw(_("Choose a business that uses Bangladeshi taka (BDT)."))
 

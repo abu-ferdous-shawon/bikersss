@@ -1,5 +1,13 @@
 # Shop code map
 
+`bikeparts/patches/grant_balance_sheet.py` grants existing sites Accountant access to Balance Sheet, listed through `FINANCE_REPORTS` in `bikeparts/shop_roles.py`.
+
+`bikeparts/dashboard.py` shares opening-invoice exclusions between trade totals and their drill-downs. `test_accounting.py` checks imported dues against both trade and party balances.
+
+`bikeparts/returns.py` checks cumulative submitted credit notes under the original bill lock. `test_counter.py` covers mixed cash and customer-credit returns.
+
+`bikeparts/counter.py` checks combined line and bill discounts against the limit in `shop_settings.json`. The Shop Settings controller validates the limit, `bn.csv` supplies Bangla labels, and `test_counter.py` covers the ceiling.
+
 [README](../README.md) links to the [functionality reference](functionality.md) and [shop user manual](user_manual.md). The reference describes M1–M6 scope and permissions. The manual follows the operating screens and staff handoffs.
 
 ## M6 dashboard

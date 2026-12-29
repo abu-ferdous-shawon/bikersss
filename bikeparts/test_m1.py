@@ -137,10 +137,12 @@ class TestM1(IntegrationTestCase):
 		date = today()
 		for role in (STOCK, MANAGER, ACCOUNTANT):
 			self.as_role(role)
-			for name in get_tiles()[-1]["reports"]:
+			reports = get_tiles()[-1]["reports"]
+			self.assertEqual("Balance Sheet" in reports, role == ACCOUNTANT)
+			for name in reports:
 				with self.subTest(role=role, report=name):
 					filters = dict(company=company, from_date=date, to_date=date)
-					if name == "Profit and Loss Statement":
+					if name in ("Profit and Loss Statement", "Balance Sheet"):
 						filters.update(filter_based_on="Date Range", period_start_date=date, period_end_date=date,
 							periodicity="Monthly", selected_view="Report")
 					elif name == "Gross Profit":
@@ -194,7 +196,7 @@ class TestM1(IntegrationTestCase):
 		self.as_role(ACCOUNTANT)
 		self.assertEqual([tile["id"] for tile in get_tiles()], ["customers", "suppliers", "money", "expenses", "dashboard", "reports"])
 		reports = get_tiles()[-1]["reports"]
-		self.assertEqual(len(reports), 16)
+		self.assertEqual(len(reports), 17)
 		for name in reports:
 			self.assertEqual(get_report_doc(name).name, name)
 		self.assertEqual(get_report_doc("General Ledger").name, "General Ledger")
