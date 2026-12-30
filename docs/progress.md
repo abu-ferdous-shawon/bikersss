@@ -1,5 +1,13 @@
 # Milestone progress
 
+## Desktop shop buttons
+
+Shop toolbar primary actions and dropdown arrows use teal. Refresh, More, filters, clear and sort buttons use a light green surface. The theme ships as a content-hashed Desk asset. Verified the development site's CSS hook, resolved link, compiled rules, asset build and shop-shell integration test. Visual verification in English and Bangla remains pending.
+
+The desktop toolbar now styles both segments of Add Customer and equivalent shop actions directly. The build and shop-shell test passed. A selector check against representative toolbar markup matched the label and chevron and excluded Filter. Visual confirmation is pending.
+
+At 1024px and wider, the solid primary action used by Add Customer and dialog saves uses a teal fill with white text. The app build, shop-shell test and published stylesheet check passed. Verified the Customer list uses the Desk solid primary button and the installed component reads the themed colour variables. English and Bangla desktop visual review is pending.
+
 ## UI redesign · Sell on desktop
 
 The M4 Counter screenshot exposed a profile-name restriction on the desktop styles. Sell now applies its desktop layout for users with the Sell tile across their POS profiles. The build and split-sale test passed. The delivered POS script activated the desktop class for the M4 profile in a mocked controller check. Desktop visual confirmation is pending.

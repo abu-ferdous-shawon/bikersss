@@ -1,12 +1,18 @@
 # Shop code map
 
-Desktop Sell layout is in `bikeparts/public/css/counter.css` under the 1024px media query. `bikeparts/public/js/counter.js` activates it for the Bike Parts Counter or staff with the Sell tile using another POS profile. It uses shared tokens from `bikeparts/public/css/shop_ui.css`. ERPNext supplies the product photos, cart controls and checkout action.
+Desk loads the versioned desktop theme through `bikeparts/hooks.py`. Its source is `bikeparts/public/css/bikeparts_shop.bundle.css`. The old `bikeparts/public/css/shop_ui.css` URL imports the theme for compatibility.
+
+`bikeparts/public/js/customer_list.js` and `bikeparts/public/js/supplier_list.js` mark their shop list wrappers for the shared desktop split-button styling in `bikeparts/public/css/bikeparts_shop.bundle.css`.
+
+`bikeparts/public/js/shop_shell.js` marks active shop routes for desktop button styling and clears the marker on leaving them. `bikeparts/public/css/bikeparts_shop.bundle.css` themes Desk solid primary buttons such as Add Customer and Save Customer through the Espresso button colour variables.
+
+Desktop Sell layout is in `bikeparts/public/css/counter.css` under the 1024px media query. `bikeparts/public/js/counter.js` activates it for the Bike Parts Counter or staff with the Sell tile using another POS profile. It uses shared tokens from `bikeparts/public/css/bikeparts_shop.bundle.css`. ERPNext supplies the product photos, cart controls and checkout action.
 
 The Dashboard shortcut in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` uses the Bike Shop subview `shop-overview` to avoid a Desk shell and DocType name collision.
 
-Dashboard layout and period refresh are in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` and the adjacent `bike_shop.css`. Metric cards and retry states use `bikeparts/public/js/shop_ui.js` and `bikeparts/public/css/shop_ui.css`. Dashboard labels are in `bikeparts/translations/bn.csv`.
+Dashboard layout and period refresh are in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` and the adjacent `bike_shop.css`. Metric cards and retry states use `bikeparts/public/js/shop_ui.js` and `bikeparts/public/css/bikeparts_shop.bundle.css`. Dashboard labels are in `bikeparts/translations/bn.csv`.
 
-Home uses `bikeparts/public/css/shop_ui.css` for scoped colours, typography and cards. `bikeparts/hooks.py` loads the stylesheet and includes the shared card renderer, `bikeparts/public/js/shop_ui.js`, in the Bike Shop page script. The Home branch in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` places server-approved tiles in task groups, with desktop and phone positioning in the adjacent `bike_shop.css`. Home labels and descriptions are in `bikeparts/translations/bn.csv`.
+Home uses `bikeparts/public/css/bikeparts_shop.bundle.css` for scoped colours, typography and cards. `bikeparts/hooks.py` loads the stylesheet and includes the shared card renderer, `bikeparts/public/js/shop_ui.js`, in the Bike Shop page script. The Home branch in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` places server-approved tiles in task groups, with desktop and phone positioning in the adjacent `bike_shop.css`. Home labels and descriptions are in `bikeparts/translations/bn.csv`.
 
 `bikeparts/fields.py` defines shop record columns and optional form fields to hide. The `simplify_shop_views` patch and install hook apply these settings. `bikeparts/navigation.py` supplies the shop record types to `shop_shell.js`, and `public/css/shop_records.css` styles record lists, forms and clickable bill histories.
 

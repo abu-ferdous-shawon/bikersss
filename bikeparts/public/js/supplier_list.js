@@ -6,6 +6,7 @@
 		onload(listview) {
 			originalOnload?.call(this, listview);
 			if (!frappe.boot.bikeparts_tiles?.some((tile) => tile.id === "suppliers")) return;
+			$(listview.page.wrapper).addClass("bikeparts-shop-actions");
 			listview.page.set_title(__("Suppliers"));
 			if (!listview.can_create) return;
 			const register = () => {

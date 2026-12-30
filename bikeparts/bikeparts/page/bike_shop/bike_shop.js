@@ -49,7 +49,9 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 			if (current !== request) return;
 			results.empty();
 			const metricGroups = new Map();
+			const periodAmounts = [];
 			const amountCard = (label, amount, heading = __("Period totals")) => {
+				if (heading === __("Period totals")) periodAmounts.push({ label, value: Number(amount) });
 				if (!metricGroups.has(heading)) {
 					metricGroups.set(heading, $("<div>", { class: "shop-dashboard-metrics" }).appendTo(section(results, heading)));
 				}
@@ -76,6 +78,25 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 				const heading = metric === data.expenses || metric === data.gross_profit ? __("Period totals") : __("Closing balances");
 				amountCard(label, metric.amount, heading)
 					.on("click", () => frappe.set_route("query-report", report, metric.filters));
+			}
+			if (periodAmounts.length) {
+				const chart = $("<figure>", { class: "shop-period-chart" }).appendTo(results);
+				$("<figcaption>").text(__("Period comparison")).appendTo(chart);
+				const amounts = periodAmounts.map(row => row.value);
+				const minimum = Math.min(0, ...amounts);
+				const range = Math.max(0, ...amounts) - minimum || 1;
+				const zero = -minimum / range * 100;
+				for (const { label, value } of periodAmounts) {
+					const row = $("<div>", { class: "shop-chart-row" }).appendTo(chart);
+					$("<span>").text(label).appendTo(row);
+					const track = $("<div>", { class: "shop-chart-track", "aria-hidden": "true" }).appendTo(row);
+					$("<i>", { class: "shop-chart-zero" }).css("left", zero + "%").appendTo(track);
+					$("<span>", { class: value < 0 ? "shop-chart-negative" : "" }).css({
+						left: (Math.min(0, value) - minimum) / range * 100 + "%",
+						width: Math.abs(value) / range * 100 + "%",
+					}).appendTo(track);
+					$("<strong>").text(format_currency(value, "BDT")).appendTo(row);
+				}
 			}
 			const alerts = data.stock_alerts;
 			if (alerts) {
@@ -109,6 +130,7 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 		grid.attr("class", "shop-toolbar");
 		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
 		const block = section(page.main, __("Find the original bill"));
+		block.addClass("shop-return-search");
 		const filters = { docstatus: 1, is_return: 0, pos_profile: "Bike Parts Counter", is_pos: 1, update_stock: 1 };
 		const bill = frappe.ui.form.make_control({
 			parent: block, render_input: true,
@@ -125,6 +147,35 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 			frappe.route_options = { ...filters };
 			frappe.set_route(returnTile.route);
 		}, buttons);
+		if (window.matchMedia("(min-width: 1024px)").matches) {
+			const recent = section(page.main, __("Recent bills")).addClass("shop-ui shop-return-recent");
+			const body = $("<div>").appendTo(recent);
+			const loadBills = async () => {
+				bikeparts.shopState(body.empty(), __("Loading recent bills…"));
+				let bills;
+				try {
+					bills = await frappe.xcall("frappe.client.get_list", {
+						doctype: "Sales Invoice", filters,
+						fields: ["name", "customer_name", "posting_date", "grand_total", "currency"],
+						order_by: "posting_date desc, posting_time desc, creation desc", limit_page_length: 10,
+					});
+				} catch {
+					bikeparts.shopState(body.empty(), __("Could not load recent bills."), loadBills);
+					return;
+				}
+				body.empty();
+				if (!bills.length) bikeparts.shopState(body, __("No recent counter bills found."));
+				for (const row of bills) {
+					const link = $("<button>", { type: "button", class: "shop-ui-card shop-return-bill" })
+						.appendTo(body).on("click", () => frappe.set_route("Form", "Sales Invoice", row.name));
+					$("<strong>").text(row.name).appendTo(link);
+					$("<span>").text(row.customer_name).appendTo(link);
+					$("<time>", { datetime: row.posting_date }).text(frappe.datetime.str_to_user(row.posting_date)).appendTo(link);
+					$("<strong>").text(format_currency(row.grand_total, row.currency)).appendTo(link);
+				}
+			};
+			loadBills();
+		}
 		return;
 	}
 

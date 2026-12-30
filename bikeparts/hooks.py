@@ -316,7 +316,7 @@ after_install = [
     "bikeparts.patches.install_drawer_closing.execute",
 ]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
-app_include_css = ["/assets/bikeparts/css/shop_records.css", "/assets/bikeparts/css/shop_ui.css"]
+app_include_css = ["/assets/bikeparts/css/shop_records.css", "bikeparts_shop.bundle.css"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {

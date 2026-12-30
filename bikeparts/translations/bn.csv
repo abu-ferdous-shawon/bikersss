@@ -313,6 +313,11 @@ Ask a shop manager to submit this return.,ফেরতটি নিশ্চি�
 Open the original counter bill and choose Return Goods.,মূল কাউন্টার বিল খুলে পণ্য ফেরত দিন বেছে নিন।
 Net sales,নিট বিক্রয়
 Counter,কাউন্টার
+Period comparison,নির্বাচিত সময়ের হিসাবের তুলনা
+Recent bills,সাম্প্রতিক বিল
+Loading recent bills…,সাম্প্রতিক বিল লোড হচ্ছে…
+Could not load recent bills.,সাম্প্রতিক বিল লোড করা যায়নি।
+No recent counter bills found.,সাম্প্রতিক কোনো কাউন্টার বিল পাওয়া যায়নি।
 Loading dashboard…,ড্যাশবোর্ড লোড হচ্ছে…
 Could not load the dashboard.,ড্যাশবোর্ড লোড করা যায়নি।
 Try again,আবার চেষ্টা করুন

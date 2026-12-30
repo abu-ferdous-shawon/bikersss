@@ -165,3 +165,44 @@
 	gap: .75rem;
 }
 .shop-dashboard .shop-activity button { min-height: 44px; }
+@media (min-width: 1024px) {
+	.shop-return-search.shop-section { max-width: none; background: #f4eef2; }
+	.shop-return-search.shop-section h2 { color: #754464; }
+	.shop-return-search .form-control { min-height: 52px; font-size: 1.15rem; }
+	.shop-return-search .bike-shop-grid { display: flex; }
+	.shop-return-search .bike-shop-tile { flex-direction: row; min-height: 44px; }
+	.shop-return-search .shop-sell { background: #754464; font-size: 1rem; }
+	.shop-return-recent.shop-section { max-width: none; background: var(--shop-paper); }
+	.shop-return-recent h2 { color: var(--shop-return); }
+	.shop-return-recent .shop-return-bill {
+		display: grid;
+		grid-template-columns: minmax(10rem, 1.2fr) minmax(9rem, 1fr) 8rem minmax(6rem, .65fr);
+		width: 100%;
+		min-height: 48px;
+		margin-block: .5rem;
+		overflow-wrap: anywhere;
+	}
+	.shop-return-bill strong:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 1023.98px) {
+	.shop-return-recent { display: none; }
+}
+.shop-dashboard .shop-period-chart { display: none; }
+@media (min-width: 1024px) {
+	.shop-dashboard .shop-period-chart {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 1.25rem;
+		background: var(--shop-card);
+		border: 1px solid var(--shop-edge);
+		border-radius: .75rem;
+	}
+	.shop-period-chart figcaption { font-size: 1.25rem; font-weight: 650; color: var(--shop-accent); }
+	.shop-chart-row { display: grid; grid-template-columns: minmax(8rem, 1fr) 4fr minmax(9rem, 1fr); align-items: center; gap: 1rem; }
+	.shop-chart-row strong { text-align: end; font-variant-numeric: tabular-nums; }
+	.shop-chart-track { position: relative; background: var(--shop-paper); height: 1rem; }
+	.shop-chart-track > span { position: absolute; height: 100%; background: var(--shop-accent); border-radius: .2rem; }
+	.shop-chart-track > .shop-chart-negative { background: #904634; }
+	.shop-chart-zero { position: absolute; z-index: 1; height: 100%; border-left: 1px solid var(--shop-muted); }
+}

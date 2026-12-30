@@ -13,6 +13,15 @@ frappe.provide("bikeparts");
 $(document).on("page-change", () => {
 	const [view, doctype] = frappe.get_route();
 	const shopRecord = frappe.boot?.bikeparts_record_types?.includes(doctype);
+	const tiles = frappe.boot?.bikeparts_tiles;
+	const shopScreen = Array.isArray(tiles) && (
+		["bike-shop", "bike-shop-stock"].includes(view)
+		|| (view === "point-of-sale" && tiles.some(tile => tile.id === "sell"))
+		|| (shopRecord && ["List", "Form", "Tree"].includes(view))
+		|| (view === "query-report" && tiles.some(tile => tile.reports?.includes(doctype)
+			|| (tile.id === "money" && doctype === "General Ledger")))
+	);
+	document.body.classList.toggle("bikeparts-button-screen", shopScreen);
 	document.body.classList.toggle("bikeparts-record-list", Boolean(shopRecord && view === "List"));
 	document.body.classList.toggle("bikeparts-record-form", Boolean(shopRecord && view === "Form"));
 });
