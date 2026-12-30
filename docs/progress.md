@@ -1,5 +1,17 @@
 # Milestone progress
 
+## UI redesign · Sell on desktop
+
+The M4 Counter screenshot exposed a profile-name restriction on the desktop styles. Sell now applies its desktop layout for users with the Sell tile across their POS profiles. The build and split-sale test passed. The delivered POS script activated the desktop class for the M4 profile in a mocked controller check. Desktop visual confirmation is pending.
+
+At widths of 1024px and above, the Bike Parts Counter places search and item group below the catalog heading, fits picture cards to the available space, and sizes the adjacent cart to the viewport with a scrollable item list and sticky checkout action. The app build, published stylesheet check and three focused counter tests passed on bike_parts.skl (pack barcode, split sale and customer price tier). Manual desktop checks in English and Bangla are pending, including a long cart and search focus after scanning.
+
+## UI redesign · Dashboard
+
+The Home Dashboard tile now opens `/desk/bike-shop/shop-overview`. The installed Desk router interpreted the previous destination as the Dashboard DocType list. The tile and router check reproduced the collision and verified the corrected destination. Build, site cache refresh and the focused Dashboard access test passed. Manual click verification is pending.
+
+Dashboard places period totals and closing balances above authorized stock alerts and recent transactions. A failed load offers a retry for the selected period. The app build and three affected Dashboard integration tests passed on bike_parts.skl. The assembled Desk script rendered totals, omitted restricted stock alerts, showed empty activity and recovered from a failed request in a mocked DOM. English and Bangla desktop and phone review is pending.
+
 ## UI redesign · Home
 
 After a manual check showed only the Counter heading, the card renderer moved into the Bike Shop page payload. The rebuilt development site passed three Home integration tests. Its assembled page script rendered 12, three and zero cards for corresponding permission inputs in a mocked DOM and routed every rendered card correctly. Desktop and phone visual confirmation is pending.

@@ -1,4 +1,4 @@
-.shop-ui {
+.shop-ui, .shop-checkout, .shop-desktop-sell {
 	--shop-paper: #f7f5ef;
 	--shop-card: #fff;
 	--shop-ink: #202b28;
@@ -6,6 +6,9 @@
 	--shop-pine: #174d40;
 	--shop-edge: #becbc3;
 	--shop-gap: 1rem;
+	--shop-sell: #196044;
+}
+.shop-ui {
 	color: var(--shop-ink);
 	background: var(--shop-paper);
 	font-family: system-ui, "Noto Sans Bengali", "Nirmala UI", sans-serif;
@@ -71,3 +74,23 @@
 }
 .shop-ui .shop-ui-featured strong { font-size: 2rem; }
 .shop-ui .shop-ui-featured .shop-ui-copy > span { color: #e4efe8; }
+.shop-ui .shop-ui-metric {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: space-between;
+	overflow-wrap: anywhere;
+}
+.shop-ui .shop-ui-metric strong { font-size: clamp(1.45rem, 2.1vw, 2rem); font-variant-numeric: tabular-nums; }
+.shop-ui .shop-ui-control {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	min-height: 44px;
+	padding: .5rem 1rem;
+	border: 1px solid var(--shop-edge);
+	border-radius: .75rem;
+	background: var(--shop-card);
+	color: var(--shop-ink);
+}
+.shop-ui .shop-ui-state { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.shop-ui :is(button, select):focus-visible { outline: 3px solid #174ea6; outline-offset: 3px; }

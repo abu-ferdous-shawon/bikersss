@@ -7,7 +7,7 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	const page = wrapper.shop;
 	const money = frappe.get_route()[1] === "money" && frappe.boot.bikeparts_tiles?.find(t => t.id === "money");
 	page.main.empty();
-	$(wrapper).removeClass("shop-ui shop-home");
+	$(wrapper).removeClass("shop-ui shop-home shop-dashboard");
 	page.set_title(money ? __("Money", null, "Bike Shop") : __("Bike Shop"));
 	const grid = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
 	const section = (parent, heading) => {
@@ -22,28 +22,38 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 		return button.on("click", click);
 	};
 
-	if (frappe.get_route()[1] === "dashboard" && frappe.boot.bikeparts_tiles?.some(t => t.id === "dashboard")) {
+	const dashboardView = "shop-overview";
+	if ([dashboardView, "dashboard"].includes(frappe.get_route()[1]) && frappe.boot.bikeparts_tiles?.some(t => t.id === "dashboard")) {
 		page.set_title(__("Dashboard"));
-		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop"));
-		grid.attr("class", "shop-toolbar");
+		$(wrapper).addClass("shop-ui shop-dashboard");
+		grid.attr("class", "shop-dashboard-controls");
+		tile(__("Home"), "arrow-left", () => frappe.set_route("bike-shop")).attr("class", "shop-ui-control");
 		const field = $("<label>").text(__("Period")).appendTo(grid);
 		const select = $("<select>", { class: "form-control" }).appendTo(field);
 		for (const period of ["Today", "Month", "Year"]) {
 			$("<option>").val(period).text(__(period)).appendTo(select);
 		}
-		const results = $("<div>").appendTo(page.main);
+		const results = $("<div>", { class: "shop-dashboard-results" }).appendTo(page.main);
 		let request = 0;
 		select.on("change", async () => {
 			const current = ++request;
 			results.empty();
-			const data = await frappe.xcall("bikeparts.dashboard.invoice_totals", { period: select.val() });
+			bikeparts.shopState(results, __("Loading dashboard…"));
+			let data;
+			try {
+				data = await frappe.xcall("bikeparts.dashboard.invoice_totals", { period: select.val() });
+			} catch {
+				if (current === request) bikeparts.shopState(results.empty(), __("Could not load the dashboard."), () => select.trigger("change"));
+				return;
+			}
 			if (current !== request) return;
-			const totals = $("<div>", { class: "bike-shop-grid" }).appendTo(section(results, __("Totals")));
-			const amountCard = (label, amount) => {
-				const card = $("<button>", { type: "button", class: "bike-shop-tile shop-amount" }).appendTo(totals);
-				$("<span>").text(label).appendTo(card);
-				$("<strong>").text(format_currency(amount, "BDT")).appendTo(card);
-				return card;
+			results.empty();
+			const metricGroups = new Map();
+			const amountCard = (label, amount, heading = __("Period totals")) => {
+				if (!metricGroups.has(heading)) {
+					metricGroups.set(heading, $("<div>", { class: "shop-dashboard-metrics" }).appendTo(section(results, heading)));
+				}
+				return bikeparts.shopMetric(label, format_currency(amount, "BDT")).appendTo(metricGroups.get(heading));
 			};
 			for (const row of data.rows) {
 				const label = row.doctype === "Sales Invoice" ? __("Net sales") : __("Net purchases");
@@ -63,7 +73,8 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 				[data.bank, "General Ledger", __("Bank balance")],
 			]) {
 				if (!metric) continue;
-				amountCard(label, metric.amount)
+				const heading = metric === data.expenses || metric === data.gross_profit ? __("Period totals") : __("Closing balances");
+				amountCard(label, metric.amount, heading)
 					.on("click", () => frappe.set_route("query-report", report, metric.filters));
 			}
 			const alerts = data.stock_alerts;
@@ -71,10 +82,9 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 				const stock = section(results, __("Stock alerts"));
 				$("<p>").text(__("Stock at {0} · {1}", [alerts.warehouse,
 					frappe.datetime.str_to_user(alerts.as_of)])).appendTo(stock);
-				const counts = $("<div>", { class: "bike-shop-grid" }).appendTo(stock);
+				const counts = $("<div>", { class: "shop-dashboard-metrics" }).appendTo(stock);
 				for (const [label, rows] of [[__("Low Stock"), alerts.low], [__("Out of stock"), alerts.out]]) {
-					$("<button>", { type: "button", class: "bike-shop-tile" })
-						.text(label + " · " + rows.length).appendTo(counts)
+					bikeparts.shopMetric(label, rows.length).appendTo(counts)
 						.on("click", () => bikeparts.showStockAlerts(label, rows));
 				}
 			}
@@ -197,8 +207,11 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 		const buttons = $("<div>", { class: "shop-home-cards" }).appendTo(block);
 		for (const { id, route } of allowed) {
 			const [label, icon] = actions[id];
+			// Desk reads bike-shop/dashboard as the Dashboard record list inside the Bike Shop shell.
+			const destination = id === "dashboard" ? ["bike-shop", dashboardView]
+				: id === "return" ? ["bike-shop", "return"] : route;
 			const card = bikeparts.shopCard({ label, icon, description: descriptions[id],
-				open: () => frappe.set_route(id === "return" ? ["bike-shop", "return"] : route),
+				open: () => frappe.set_route(destination),
 			}).appendTo(buttons);
 			if (id === "sell") card.addClass("shop-ui-featured");
 		}
