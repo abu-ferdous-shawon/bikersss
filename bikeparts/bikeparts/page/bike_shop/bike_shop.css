@@ -1,3 +1,35 @@
+.shop-home .shop-home-layout {
+	display: grid;
+	gap: 1.5rem;
+	padding: clamp(1rem, 2vw, 1.5rem);
+	background: var(--shop-paper);
+}
+.shop-home .shop-home-layout h2 {
+	margin: 0 0 .65rem;
+	font-size: 1.25rem;
+	color: var(--shop-ink);
+}
+.shop-home .shop-home-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: .75rem;
+}
+.shop-home .shop-home-counter .shop-home-cards { grid-template-columns: 1fr; }
+.shop-home .shop-home-goods .shop-ui-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+	.shop-home .shop-home-layout:has(.shop-home-counter):has(:is(.shop-home-goods, .shop-home-people)) {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+	}
+	.shop-home .shop-home-counter { grid-column: 1; grid-row: span 2; }
+	.shop-home .shop-home-management { grid-column: 1 / -1; }
+	.shop-home .shop-home-goods .shop-home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 47.99rem) {
+	.shop-home .shop-home-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+	.shop-home .shop-home-cards .shop-ui-card { flex-direction: column; align-items: flex-start; }
+	.shop-home .shop-home-counter .shop-ui-card:not(.shop-ui-featured) { flex-direction: row; align-items: center; }
+}
+
 .bike-shop-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

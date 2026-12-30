@@ -316,7 +316,7 @@ after_install = [
     "bikeparts.patches.install_drawer_closing.execute",
 ]
 app_include_js = ["/assets/bikeparts/js/stock_actions.js", "/assets/bikeparts/js/shop_shell.js"]
-app_include_css = ["/assets/bikeparts/css/shop_records.css"]
+app_include_css = ["/assets/bikeparts/css/shop_records.css", "/assets/bikeparts/css/shop_ui.css"]
 setup_wizard_complete = ["bikeparts.setup.configure_shop", "bikeparts.inventory.setup_stock_masters"]
 
 doc_events = {
@@ -334,7 +334,7 @@ doc_events = {
 	"Stock Reconciliation": {"before_submit": "bikeparts.inventory.validate_stock_posting"},
 }
 
-page_js = {"point-of-sale": "public/js/counter.js"}
+page_js = {"point-of-sale": "public/js/counter.js", "bike-shop": "public/js/shop_ui.js"}
 jinja = {"methods": ["bikeparts.printing.shop_barcode_image"]}
 extend_doctype_class = {"Sales Invoice": ["bikeparts.counter.CounterPriceListMixin"]}
 override_whitelisted_methods = {

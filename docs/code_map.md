@@ -1,5 +1,7 @@
 # Shop code map
 
+Home uses `bikeparts/public/css/shop_ui.css` for scoped colours, typography and cards. `bikeparts/hooks.py` loads the stylesheet and includes the shared card renderer, `bikeparts/public/js/shop_ui.js`, in the Bike Shop page script. The Home branch in `bikeparts/bikeparts/page/bike_shop/bike_shop.js` places server-approved tiles in task groups, with desktop and phone positioning in the adjacent `bike_shop.css`. Home labels and descriptions are in `bikeparts/translations/bn.csv`.
+
 `bikeparts/fields.py` defines shop record columns and optional form fields to hide. The `simplify_shop_views` patch and install hook apply these settings. `bikeparts/navigation.py` supplies the shop record types to `shop_shell.js`, and `public/css/shop_records.css` styles record lists, forms and clickable bill histories.
 
 `bikeparts/public/js/item_list.js` groups the Add Product fields and gates pricing by role. It shares `bikeparts/public/css/products.css` with `bikeparts/public/js/item.js` for catalog headers, keyboard focus and mobile product actions.

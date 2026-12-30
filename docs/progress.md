@@ -1,5 +1,11 @@
 # Milestone progress
 
+## UI redesign · Home
+
+After a manual check showed only the Counter heading, the card renderer moved into the Bike Shop page payload. The rebuilt development site passed three Home integration tests. Its assembled page script rendered 12, three and zero cards for corresponding permission inputs in a mocked DOM and routed every rendered card correctly. Desktop and phone visual confirmation is pending.
+
+Home groups server-approved tasks into Counter, Goods, People and Shop management. Sell leads the counter column. Task cards include translated descriptions and the groups stack on phones. The final app asset build, JavaScript syntax checks, Bangla checks for all 16 descriptions and group labels, and three focused Home role/navigation tests passed on the development bench. Manual review at 1366px and 390px in English and Bangla is pending.
+
 ## Daily forms and lists
 
 Applied shop-specific default columns for 15 record types on `bike_parts.skl`. Sales, purchasing, accounting and stock forms hide optional fields identified in the field map. Customer and supplier history rows open the underlying bill. Migration, asset build, both new installed-metadata tests and a mocked bill-history navigation and pagination check passed. Of the 52 existing integration tests, 51 passed. The locale test still expects the development site's disabled password-policy setting to be enabled. Desktop and phone visual review is pending.

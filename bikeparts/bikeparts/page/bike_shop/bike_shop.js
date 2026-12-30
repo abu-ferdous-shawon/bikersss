@@ -7,6 +7,7 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 	const page = wrapper.shop;
 	const money = frappe.get_route()[1] === "money" && frappe.boot.bikeparts_tiles?.find(t => t.id === "money");
 	page.main.empty();
+	$(wrapper).removeClass("shop-ui shop-home");
 	page.set_title(money ? __("Money", null, "Bike Shop") : __("Bike Shop"));
 	const grid = $("<div>", { class: "bike-shop-grid" }).appendTo(page.main);
 	const section = (parent, heading) => {
@@ -163,23 +164,43 @@ frappe.pages["bike-shop"].on_page_show = (wrapper) => {
 		reports: [__("Reports", null, "Bike Shop"), "chart-column"],
 		settings: [__("Settings", null, "Bike Shop"), "settings"],
 	};
+	const descriptions = {
+		sell: __("Scan parts and make a bill."),
+		return: __("Find a bill to return parts."),
+		products: __("Find a part by name or code."),
+		stock: __("Check stock and record counts."),
+		buy: __("Order and receive parts."),
+		customers: __("Find customer details and bills."),
+		suppliers: __("Find supplier details and bills."),
+		dashboard: __("See the shop totals."),
+		money: __("Open cash and bank books."),
+		expenses: __("Review shop spending."),
+		reports: __("Open shop reports."),
+		settings: __("Manage shop setup."),
+	};
 	const tiles = frappe.boot.bikeparts_tiles || [];
-	if (!tiles.length) grid.text(__("Ask your administrator to give you access to the shop."));
-	grid.removeClass("bike-shop-grid");
-	for (const [heading, ids] of [
-		[__("Counter"), ["sell", "return"]],
-		[__("Stock & Purchases"), ["products", "stock", "buy"]],
-		[__("Customers & Suppliers"), ["customers", "suppliers"]],
-		[__("Money & Reports"), ["dashboard", "money", "expenses", "reports", "settings"]],
+	$(wrapper).addClass("shop-ui shop-home");
+	grid.attr("class", "shop-home-layout");
+	if (!tiles.length) {
+		$("<p>", { class: "shop-ui-state" }).text(__("Ask your administrator to give you access to the shop.")).appendTo(grid);
+	}
+	for (const [group, heading, ids] of [
+		["counter", __("Counter"), ["sell", "return"]],
+		["goods", __("Goods"), ["products", "stock", "buy"]],
+		["people", __("People"), ["customers", "suppliers"]],
+		["management", __("Shop management"), ["dashboard", "money", "expenses", "reports", "settings"]],
 	]) {
 		const allowed = ids.map(id => tiles.find(t => t.id === id)).filter(Boolean);
 		if (!allowed.length) continue;
-		const buttons = $("<div>", { class: "bike-shop-grid" }).appendTo(section(grid, heading));
+		const block = $("<section>", { class: "shop-home-" + group }).appendTo(grid);
+		$("<h2>").text(heading).appendTo(block);
+		const buttons = $("<div>", { class: "shop-home-cards" }).appendTo(block);
 		for (const { id, route } of allowed) {
-			const button = tile(...actions[id], () => {
-				frappe.set_route(id === "return" ? ["bike-shop", "return"] : route);
-			}, buttons);
-			if (id === "sell") button.addClass("shop-sell");
+			const [label, icon] = actions[id];
+			const card = bikeparts.shopCard({ label, icon, description: descriptions[id],
+				open: () => frappe.set_route(id === "return" ? ["bike-shop", "return"] : route),
+			}).appendTo(buttons);
+			if (id === "sell") card.addClass("shop-ui-featured");
 		}
 	}
 };
