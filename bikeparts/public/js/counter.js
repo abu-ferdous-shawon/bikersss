@@ -20,6 +20,8 @@
 			erpnext.PointOfSale.Controller = class extends Base {
 				make_app() {
 					$(wrapper).toggleClass("shop-checkout", this.pos_profile === "Bike Parts Counter");
+					$(wrapper).toggleClass("shop-desktop-sell", this.pos_profile === "Bike Parts Counter"
+						|| Boolean(frappe.boot.bikeparts_tiles?.some(tile => tile.id === "sell")));
 					super.make_app();
 					if (this.pos_profile === "Bike Parts Counter") {
 						$(wrapper).find(".checkout-btn").attr({ role: "button", tabindex: 0 });
